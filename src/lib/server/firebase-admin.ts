@@ -46,7 +46,12 @@ export async function verifyAdminRequest(request: Request) {
   if (!match) throw new Error("UNAUTHENTICATED");
 
   const { auth } = getAdminServices();
-  const decoded = await auth.verifyIdToken(match[1], true);
+  let decoded;
+  try {
+    decoded = await auth.verifyIdToken(match[1], true);
+  } catch {
+    throw new Error("UNAUTHENTICATED");
+  }
   if (!decoded.email_verified) throw new Error("EMAIL_NOT_VERIFIED");
   return decoded;
 }
