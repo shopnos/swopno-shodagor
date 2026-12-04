@@ -32,10 +32,11 @@ Open http://localhost:3000.
 
 - [x] Initial Next.js application structure
 - [x] Bengali mobile-first storefront landing page
-- [ ] Automated build and type-check verification
+- [x] Automated build and type-check verification
 - [x] Firebase browser SDK setup (waits for project web-app config)
-- [ ] Firebase Authentication and Security Rules
-- [ ] Authentication and role-based access control
+- [x] Firebase email/password client helpers and deny-all Firestore rules baseline (not deployed)
+- [ ] Enable Firebase Authentication in Console and configure trusted role-claim assignment
+- [ ] Complete server-verified role-based access control and role-aware Firestore Rules
 - [x] Initial product, category and variant TypeScript data contracts
 - [ ] Firestore collections, indexes and secure rules
 - [ ] Cart, COD checkout and order management
