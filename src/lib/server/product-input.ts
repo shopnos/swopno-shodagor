@@ -78,6 +78,8 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
 
   if (!Array.isArray(input.colors) || input.colors.length < 1 || input.colors.length > 100) errors.push("Variable products need 1 to 100 colour/design groups.");
   const colors = Array.isArray(input.colors) ? input.colors as ProductColor[] : [];
+  const totalSizes = colors.reduce((total, color) => total + (Array.isArray(color?.sizes) ? color.sizes.length : 0), 0);
+  if (totalSizes > 400) errors.push("A product may contain at most 400 SKU variations per save.");
   const seenSkus = new Set<string>();
   for (const color of colors) {
     if (!color || typeof color !== "object" || typeof color.id !== "string" || !color.id || typeof color.name !== "string" || !color.name.trim() || color.name.length > 80) {
