@@ -78,3 +78,10 @@ Store public enablement flags separately from provider credentials. Defaults: `b
 - POS and online orders share one stock mutation service.
 - Returns and cancellations create explicit inventory movements.
 - Keep Firestore deny-all rules until authenticated, role-aware rules are tested.
+
+
+## Storefront read adapter
+
+The development branch now includes `src/lib/catalog/firestore.ts` and the dynamic route `/products/[slug]`. The route queries only documents whose `status` is `active`. For variable products without the new embedded `colors[]` array, the adapter reads the legacy `variants` subcollection and groups rows by `optionName`, retaining each legacy variant document ID as the size/SKU ID.
+
+This is a read-only compatibility layer. It does not write products, reserve stock, create orders, or migrate legacy documents. The public query will return data only after a reviewed Firestore Rules change permits public reads of active products. The current deny-all rules intentionally block it, so a permission-denied response is expected until rules are tested and deployed. Do not enable broad client reads or writes as a workaround.
