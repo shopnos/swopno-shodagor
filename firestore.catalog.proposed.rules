@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function hasRole(role) {
+      return signedIn() && request.auth.token.role == role;
+    }
+    function isCatalogManager() {
+      return hasRole('super_admin') || hasRole('manager');
+    }
+    function isCatalogStaff() {
+      return isCatalogManager() || hasRole('packer');
+    }
+    function validProduct(data) {
+      return data.keys().hasAll(['name', 'slug', 'status'])
+        && data.status in ['draft', 'active', 'archived']
+        && (!data.keys().hasAny(['productType']) || data.productType in ['simple', 'variable']);
+    }
+    function activeProduct(productId) {
+      return exists(/databases/$(database)/documents/products/$(productId))
+        && get(/databases/$(database)/documents/products/$(productId)).data.status == 'active';
+    }
+
+    match /products/{productId} {
+      allow get, list: if resource.data.status == 'active' || isCatalogStaff();
+      allow create: if isCatalogManager() && validProduct(request.resource.data);
+      allow update: if isCatalogManager() && validProduct(request.resource.data);
+      allow delete: if hasRole('super_admin');
+
+      match /variants/{variantId} {
+        allow read: if activeProduct(productId) || isCatalogStaff();
+        allow create, update, delete: if isCatalogManager();
+      }
+    }
+
+    match /categories/{categoryId} {
+      allow get, list: if resource.data.isActive == true || isCatalogStaff();
+      allow create, update: if isCatalogManager();
+      allow delete: if hasRole('super_admin');
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
