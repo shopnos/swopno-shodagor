@@ -90,3 +90,8 @@ This is a read-only compatibility layer. It does not write products, reserve sto
 ## Security Rules test command
 
 Run `npm run test:rules` to start the local Firestore Emulator and execute tests against `firestore.catalog.proposed.rules`. The CI workflow runs this suite before TypeScript, lint and production build. The emulator tests do not connect to or modify the live Firebase project. `firestore.rules` remains deny-all.
+
+
+## Server-managed SKU index
+
+New product creation reserves every SKU in `skuIndex/{sha256(sku)}` in the same trusted Firestore transaction that creates the product and audit event. This prevents two new product saves from claiming the same normalized SKU concurrently. The index is private server-managed data and is not readable or writable by browser clients. Before importing existing catalogue data, run a controlled migration to index legacy SKUs and resolve duplicates; the new-product endpoint cannot detect legacy SKUs that have not yet been indexed.
