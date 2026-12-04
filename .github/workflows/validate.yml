@@ -51,6 +51,13 @@ jobs:
             }));
           }
           NODE
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Firestore Rules emulator tests
+        run: npm run test:rules
       - name: TypeScript check
         run: npm run typecheck
       - name: ESLint
