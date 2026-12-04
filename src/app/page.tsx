@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const categories = [
   { name: "নারী", detail: "পোশাক ও প্রয়োজনীয় সামগ্রী", icon: "✿" },
   { name: "পুরুষ", detail: "ফ্যাশন ও লাইফস্টাইল", icon: "◈" },
@@ -16,12 +18,12 @@ export default function HomePage() {
     <main>
       <div className="announcement">স্বপ্ন সওদাগরে স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
       <header className="site-header">
-        <a className="brand" href="/" aria-label="স্বপ্ন সওদাগর হোম">
+        <Link className="brand" href="/" aria-label="স্বপ্ন সওদাগর হোম">
           <span className="brand-mark">স্ব</span>
           <span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span>
-        </a>
+        </Link>
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
-          <a href="/">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
+          <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
         </nav>
         <a className="header-action" href="#categories">শপিং শুরু করুন <span>↗</span></a>
       </header>
@@ -57,7 +59,7 @@ export default function HomePage() {
         <p className="coming-note">অনলাইন শপের পণ্য ও ক্যাটাগরি সংযুক্তির কাজ চলছে। শিগগিরই পূর্ণাঙ্গ কেনাকাটার সুবিধা চালু হবে।</p>
       </section>
 
-      <footer id="contact"><div><a className="brand footer-brand" href="/"><span className="brand-mark">স্ব</span><span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span></a><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} স্বপ্ন সওদাগর</span><span>বাংলাদেশ</span></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">স্ব</span><span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} স্বপ্ন সওদাগর</span><span>বাংলাদেশ</span></div></footer>
     </main>
   );
 }
