@@ -56,6 +56,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      # The emulator suite verifies public catalog access and role boundaries.
       - name: Firestore Rules emulator tests
         run: npm run test:rules
       - name: TypeScript check
