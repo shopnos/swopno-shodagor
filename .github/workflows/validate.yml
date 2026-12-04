@@ -65,5 +65,6 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
+      # Build the checkout preview as part of the full route validation.
       - name: Production build
         run: npm run build
