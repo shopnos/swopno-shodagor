@@ -14,7 +14,7 @@ let env;
 before(async () => {
   env = await initializeTestEnvironment({
     projectId,
-    firestore: { rules: readFileSync("firestore.rules", "utf8") },
+    firestore: { rules: readFileSync("firestore.catalog.proposed.rules", "utf8") },
   });
   await env.withSecurityRulesDisabled(async (context) => {
     const firestore = context.firestore();
