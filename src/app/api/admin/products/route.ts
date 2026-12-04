@@ -1,0 +1,100 @@
+import { NextResponse } from "next/server";
+import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
+import { validateProductCreateInput } from "@/lib/server/product-input";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  try {
+    const decoded = await verifyAdminRequest(request);
+    if (decoded.role !== "super_admin" && decoded.role !== "manager") {
+      return NextResponse.json({ error: "You do not have permission to create products." }, { status: 403 });
+    }
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    }
+
+    const validation = validateProductCreateInput(body);
+    if (!validation.valid) {
+      return NextResponse.json({ error: "Product validation failed.", details: validation.errors }, { status: 422 });
+    }
+
+    const { db } = getAdminServices();
+    const productRef = db.collection("products").doc();
+    const product = validation.value;
+    const slugBase = product.name.toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 70);
+    const slug = `${slugBase || "product"}-${productRef.id.slice(0, 8)}`;
+    const now = new Date();
+
+    const document = {
+      id: productRef.id,
+      slug,
+      name: product.name,
+      shortDescription: "",
+      description: "",
+      categoryId: "",
+      categoryName: "",
+      status: "draft",
+      productType: product.productType,
+      featured: false,
+      tags: [],
+      imageUrls: product.imageUrls,
+      ...(product.productType === "simple" ? {
+        sku: product.sku,
+        price: product.price,
+        ...(product.salePrice !== undefined ? { salePrice: product.salePrice } : {}),
+        stockQuantity: product.stockQuantity,
+        reservedQuantity: 0,
+      } : {
+        colors: product.colors.map((color) => ({
+          ...color,
+          sizes: color.sizes.map((size) => ({
+            ...size,
+            sku: size.sku.trim().toUpperCase(),
+            reservedQuantity: size.reservedQuantity ?? 0,
+            isActive: size.isActive !== false,
+          })),
+        })),
+      }),
+      ...(product.videoUrl ? { videoUrl: product.videoUrl } : {}),
+      variantCount: product.productType === "variable"
+        ? product.colors.reduce((count, color) => count + color.sizes.length, 0)
+        : 0,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: decoded.uid,
+      updatedBy: decoded.uid,
+    };
+
+    await productRef.create(document);
+    await db.collection("auditLogs").add({
+      action: "catalog_product_created",
+      actorUid: decoded.uid,
+      targetId: productRef.id,
+      targetType: "product",
+      createdAt: now,
+    });
+
+    return NextResponse.json({
+      success: true,
+      product: { id: productRef.id, slug, status: "draft", productType: product.productType },
+      message: "পণ্য Draft হিসেবে সংরক্ষিত হয়েছে।",
+    }, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "UNKNOWN_ERROR";
+    if (message === "UNAUTHENTICATED") return NextResponse.json({ error: "Sign in is required." }, { status: 401 });
+    if (message === "EMAIL_NOT_VERIFIED") return NextResponse.json({ error: "Verify the account email first." }, { status: 403 });
+    console.error("Admin product creation failed:", message);
+    return NextResponse.json({ error: "Product could not be saved. Check server configuration and logs." }, { status: 500 });
+  }
+}
