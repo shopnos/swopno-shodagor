@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
 import { validateProductCreateInput } from "@/lib/server/product-input";
@@ -76,13 +77,32 @@ export async function POST(request: Request) {
       updatedBy: decoded.uid,
     };
 
-    await productRef.create(document);
-    await db.collection("auditLogs").add({
-      action: "catalog_product_created",
-      actorUid: decoded.uid,
-      targetId: productRef.id,
-      targetType: "product",
-      createdAt: now,
+    const skus = product.productType === "simple"
+      ? [product.sku as string]
+      : product.colors.flatMap((color) => color.sizes.map((size) => size.sku.trim().toUpperCase()));
+    const uniqueSkus = [...new Set(skus)];
+    if (uniqueSkus.length !== skus.length) {
+      return NextResponse.json({ error: "Duplicate SKU found in this product." }, { status: 422 });
+    }
+
+    await db.runTransaction(async (transaction) => {
+      const skuRefs = uniqueSkus.map((sku) => ({
+        sku,
+        ref: db.collection("skuIndex").doc(createHash("sha256").update(sku).digest("hex")),
+      }));
+      const existing = await Promise.all(skuRefs.map(({ ref }) => transaction.get(ref)));
+      if (existing.some((snapshot) => snapshot.exists)) throw new Error("DUPLICATE_SKU");
+      transaction.create(productRef, document);
+      for (const { sku, ref } of skuRefs) {
+        transaction.create(ref, { sku, productId: productRef.id, createdAt: now });
+      }
+      transaction.create(db.collection("auditLogs").doc(), {
+        action: "catalog_product_created",
+        actorUid: decoded.uid,
+        targetId: productRef.id,
+        targetType: "product",
+        createdAt: now,
+      });
     });
 
     return NextResponse.json({
@@ -94,6 +114,7 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : "UNKNOWN_ERROR";
     if (message === "UNAUTHENTICATED") return NextResponse.json({ error: "Sign in is required." }, { status: 401 });
     if (message === "EMAIL_NOT_VERIFIED") return NextResponse.json({ error: "Verify the account email first." }, { status: 403 });
+    if (message === "DUPLICATE_SKU") return NextResponse.json({ error: "One or more SKU values already exist." }, { status: 409 });
     console.error("Admin product creation failed:", message);
     return NextResponse.json({ error: "Product could not be saved. Check server configuration and logs." }, { status: 500 });
   }
