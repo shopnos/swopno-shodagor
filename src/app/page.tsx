@@ -1,0 +1,63 @@
+const categories = [
+  { name: "নারী", detail: "পোশাক ও প্রয়োজনীয় সামগ্রী", icon: "✿" },
+  { name: "পুরুষ", detail: "ফ্যাশন ও লাইফস্টাইল", icon: "◈" },
+  { name: "শিশু", detail: "শিশুদের পোশাক ও পণ্য", icon: "♡" },
+  { name: "ঘরের বাজার", detail: "ঘর ও দৈনন্দিন ব্যবহার", icon: "⌂" },
+];
+
+const benefits = [
+  { title: "ক্যাশ অন ডেলিভারি", text: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।" },
+  { title: "সহজ অর্ডার", text: "মোবাইল থেকেই অল্প সময়ে অর্ডার।" },
+  { title: "সারা বাংলাদেশে", text: "দেশজুড়ে ডেলিভারির সুবিধা।" },
+];
+
+export default function HomePage() {
+  return (
+    <main>
+      <div className="announcement">স্বপ্ন সওদাগরে স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
+      <header className="site-header">
+        <a className="brand" href="/" aria-label="স্বপ্ন সওদাগর হোম">
+          <span className="brand-mark">স্ব</span>
+          <span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span>
+        </a>
+        <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
+          <a href="/">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
+        </nav>
+        <a className="header-action" href="#categories">শপিং শুরু করুন <span>↗</span></a>
+      </header>
+
+      <section className="hero">
+        <div className="hero-copy">
+          <span className="eyebrow"><i /> আপনার পছন্দ, আমাদের অগ্রাধিকার</span>
+          <h1>প্রতিদিনের কেনাকাটায়<br /><em>বিশ্বাসের ঠিকানা</em></h1>
+          <p>পছন্দের পণ্য খুঁজে নিন সহজেই। ঘরে বসে অর্ডার করুন, পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
+          <div className="hero-actions">
+            <a className="primary-button" href="#categories">এখনই কেনাকাটা করুন <span>→</span></a>
+            <a className="text-link" href="#about">আরও জানুন</a>
+          </div>
+          <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
+        </div>
+        <div className="hero-art" aria-label="স্বপ্ন সওদাগর অনলাইন শপের পরিচিতি">
+          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
+          <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
+          <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>স্বপ্ন<br />সওদাগর</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
+          <span className="floating-dot dot-one">✦</span><span className="floating-dot dot-two">✿</span>
+        </div>
+      </section>
+
+      <section className="benefits" id="about">
+        {benefits.map((item, index) => <article className="benefit" key={item.title}><span className="benefit-number">0{index + 1}</span><div><h2>{item.title}</h2><p>{item.text}</p></div></article>)}
+      </section>
+
+      <section className="categories-section" id="categories">
+        <div className="section-heading"><div><span className="eyebrow">আপনার পছন্দের বিভাগ</span><h2>ক্যাটাগরি অনুযায়ী <em>কিনুন</em></h2></div><span className="section-side-note">পছন্দের পণ্য খুঁজে নিন</span></div>
+        <div className="category-grid">
+          {categories.map((category, index) => <a className={`category-card category-${index + 1}`} href="#contact" key={category.name}><span className="category-icon">{category.icon}</span><span className="category-info"><strong>{category.name}</strong><small>{category.detail}</small></span><span className="category-arrow">↗</span></a>)}
+        </div>
+        <p className="coming-note">অনলাইন শপের পণ্য ও ক্যাটাগরি সংযুক্তির কাজ চলছে। শিগগিরই পূর্ণাঙ্গ কেনাকাটার সুবিধা চালু হবে।</p>
+      </section>
+
+      <footer id="contact"><div><a className="brand footer-brand" href="/"><span className="brand-mark">স্ব</span><span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span></a><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} স্বপ্ন সওদাগর</span><span>বাংলাদেশ</span></div></footer>
+    </main>
+  );
+}
