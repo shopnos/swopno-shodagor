@@ -66,5 +66,6 @@ jobs:
       - name: ESLint
         run: npm run lint
       # Build the checkout preview as part of the full route validation.
+      # Ensure dynamic storefront and checkout routes prerender successfully.
       - name: Production build
         run: npm run build
