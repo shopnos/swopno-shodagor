@@ -52,7 +52,7 @@ Netlify Functions and Firebase Admin SDK are a candidate to avoid Firebase Cloud
 - `src/lib/server/firebase-admin.ts` initializes Firebase Admin using server-only environment variables and verifies revoked Firebase ID tokens.
 - `POST /api/admin/bootstrap` reserves a single bootstrap owner, requires a verified email, checks the one-time secret, sets the `super_admin` custom claim and writes an audit event.
 - `POST /api/admin/products` accepts only `super_admin` or `manager`, validates the submitted product on the server, saves it as a draft and writes an audit event.
-- SKU uniqueness is enforced for new products through a server-managed `skuIndex` collection in the same Firestore transaction as the product save.
+- SKU uniqueness for new products is enforced through a server-managed `skuIndex` collection in the same Firestore transaction as the product save. Existing legacy SKUs must be indexed before importing overlapping catalogue records.
 - `src/lib/catalog/admin-api.ts` provides browser adapters for the two endpoints. The Add Product component still needs to be placed in a routed Admin page and wired to `createAdminProduct`.
 
 ## Required hosting configuration
@@ -61,7 +61,8 @@ Set these as server-side environment variables in the hosting provider. Do not a
 
 - `FIREBASE_PROJECT_ID=swopno-shodagor`
 - `FIREBASE_SERVICE_ACCOUNT_JSON`: the complete service-account JSON, stored as a secret.
-- `ADMIN_BOOTSTRAP_SECRET`: a long, randomly generated one-time secret.
+- `ADMIN_BOOTSTRAP_SECRET`: a random one-time secret of at least 32 characters.
+- `ADMIN_BOOTSTRAP_EMAIL`: the exact verified Firebase email address permitted to claim the first Super Admin role.
 
 The public Firebase web configuration remains separate and is still needed for browser sign-in. After configuring the server variables and deploying a protected preview, the owner signs in with a verified Firebase account and calls the bootstrap adapter once. Sign out and sign in again afterward so the browser receives the new custom claim. Remove or rotate `ADMIN_BOOTSTRAP_SECRET` immediately after successful bootstrap.
 
