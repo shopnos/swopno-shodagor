@@ -1,55 +1,80 @@
 # Firestore data model
 
-This document defines the initial application data contract. It is a planning artifact until Firebase Authentication, trusted server operations, Firestore indexes and Security Rules are implemented and reviewed.
+This is the application data contract. It is a design document until Firebase collections, trusted writes, indexes and Security Rules are implemented and tested.
 
-## Collections
+## Product document: `products/{productId}`
 
-| Collection | Document purpose |
+Common fields: `id`, `slug`, `name`, `shortDescription`, `description`, `categoryId`, `categoryName`, `status`, `productType` (`simple` or `variable`), `featured`, `tags`, `imageUrls`, optional `videoUrl`, `createdAt`, `updatedAt`.
+
+### Simple product
+A simple product has no colour/size selectors. It uses parent-level `sku`, `price`, optional `salePrice`, `stockQuantity`, and `reservedQuantity`. Do not create child variation rows for it.
+
+### Variable product
+A variable product stores `colors[]`; each colour/design has `id`, `name`, optional `swatchImageUrl`, `imageUrls[]`, and `sizes[]`. Every size entry is an independent purchasable SKU with `id`, `size`, `sku`, `price`, optional `salePrice`, `stockQuantity`, `reservedQuantity`, and `isActive`.
+
+Example:
+```json
+{
+  "productType": "variable",
+  "videoUrl": "https://www.youtube.com/watch?v=VIDEO_ID",
+  "colors": [{
+    "id": "navy",
+    "name": "Navy Blue",
+    "swatchImageUrl": "https://cdn.example.com/navy-swatch.jpg",
+    "imageUrls": ["https://cdn.example.com/navy-main.jpg"],
+    "sizes": [{
+      "id": "navy-m",
+      "size": "M",
+      "sku": "SHIRT-NAVY-M",
+      "price": 950,
+      "salePrice": 850,
+      "stockQuantity": 8,
+      "reservedQuantity": 1,
+      "isActive": true
+    }]
+  }]
+}
+```
+
+## Compatibility and migration
+
+Existing records without `productType` must be read as `variable` during migration because the current catalog contract stores purchasable records in the variants subcollection. Do not silently classify old products as simple. Existing `products/{productId}/variants/{variantId}` records remain readable until a controlled migration maps each legacy `optionName` group to a colour and each legacy `size` record to a size-level SKU. Keep a stable mapping of old variant IDs to new colour/size IDs so historical order references remain valid.
+
+New writes should use the new parent -> colour -> size shape. If legacy variant subcollections are still needed by old features, use an explicit dual-read adapter and migrate transactionally; do not maintain two independent stock sources.
+
+## Optional product video
+
+`videoUrl` is optional. Validate and normalize supported YouTube watch, youtu.be and embed URLs on the server before saving. Never render arbitrary iframe origins. If absent, omit the video gallery item.
+
+## Other collections
+
+| Collection | Purpose |
 | --- | --- |
-| `users` | Customer/admin profile; authorization comes from verified Auth claims, not editable profile fields. |
-| `products` | Parent product, SEO fields, category reference, status and gallery. |
-| `products/{productId}/variants` | Purchasable SKU for one colour/design and one size. |
-| `categories` | Hierarchical product categories. |
-| `orders` | COD order, customer/address snapshots, totals, shipping and status history. |
+| `users` | Profiles; roles come from verified Auth claims, not editable profile fields. |
+| `categories` | Hierarchical categories. |
+| `orders` | COD orders with immutable line-item, price, customer and delivery snapshots. |
 | `carts` | Optional signed-in customer cart. |
-| `wishlists` | Customer saved product/variant references. |
-| `coupons` | Coupon rules, validity and usage limits. |
-| `reviews` | Customer product reviews and moderation status. |
+| `wishlists` | Customer saved product/SKU references. |
+| `coupons` | Coupon rules and usage limits. |
+| `reviews` | Product reviews and moderation. |
 | `settings` | Public storefront settings separated from private operational settings. |
 | `inventoryMovements` | Append-only stock adjustment, sale, return and reservation records. |
-| `posSales` | Point-of-sale transactions linked to inventory movements. |
-| `importJobs` | CSV import status, validation summary and row-level errors. |
-| `auditLogs` | Append-only record of privileged administrative actions. |
-| `counters` | Server-managed order/reference counters where required. |
-| `integrations` | Server-only integration configuration; never expose provider secrets to clients. |
+| `posSales` | POS transactions linked to inventory movements. |
+| `importJobs` | CSV import state and row-level errors. |
+| `auditLogs` | Append-only privileged action records. |
+| `counters` | Server-managed counters. |
+| `integrations` | Server-only provider configuration; never expose secrets to clients. |
 
-## Product and variant rules
+## Integration settings
 
-- A product document represents the parent item and is not itself a purchasable SKU.
-- Each variant document represents exactly one combination of colour/design and size.
-- Every variant has a unique SKU, selling price in integer BDT, stock quantity, reserved quantity, active state and optional image URLs.
-- The product's `variantCount` is a denormalized display field and must be maintained by trusted server code.
-- SKU uniqueness must be checked by trusted server code using a dedicated SKU index/registry or transaction-safe strategy. A client-side check is not sufficient.
-- A product is purchasable only when its status is active and at least one active variant has available stock, unless a future explicit back-order policy is enabled.
+Store public enablement flags separately from provider credentials. Defaults: `bkashEnabled=false`, `smsEnabled=false`, `courierEnabled=false`, `fraudCheckerEnabled=false`. Secrets and API credentials must remain server-only. COD is the default checkout mode.
 
 ## Order and inventory invariants
 
-- The browser must never be trusted to calculate final prices, discounts, delivery charges or order totals.
-- A trusted server operation must re-read product/variant prices and stock, validate coupon and shipping rules, create the order snapshot and reserve/deduct inventory atomically.
-- Order line items store immutable snapshots of product name, variant name, SKU, image, unit price, quantity and line total. Later product edits must not rewrite historical orders.
-- Inventory adjustments must create corresponding `inventoryMovements` records with reason, quantity delta, actor and timestamp.
-- POS and online orders must use the same inventory source and trusted stock mutation logic.
-- Cancellation, refusal, return and refund workflows must release or restore stock through explicit inventory movements, not by silently editing quantities.
-
-## Security boundaries
-
-- Keep the existing Firestore deny-all rules until complete authenticated rules are ready.
-- Customer profile fields are not proof of role. Admin/manager/packer privileges must be based on verified Firebase Auth custom claims and checked by trusted server code.
-- Customers may read only their own private records. Public product/category reads may be opened only for active published records.
-- Clients must not directly write order totals, stock quantities, inventory movements, role claims, audit logs, counters or integration secrets.
-- Never deploy permissive test rules to production.
-- Cloud Functions or another trusted server environment may require a Firebase billing-plan change. Do not enable billing or deploy paid services without explicit owner approval.
-
-## Implementation status
-
-The TypeScript catalog contracts and basic variant input validation helper exist in `src/types/catalog.ts` and `src/lib/catalog/validation.ts`. This document does not mean the collections or rules have been deployed to Firebase.
+- The browser never calculates authoritative totals or stock changes.
+- Trusted server code re-reads price and stock, validates quantity, creates order snapshots and reserves/deducts inventory atomically.
+- Every colour-size combination has independent SKU, price, sale price and stock.
+- Simple products use the parent SKU and stock only.
+- POS and online orders share one stock mutation service.
+- Returns and cancellations create explicit inventory movements.
+- Keep Firestore deny-all rules until authenticated, role-aware rules are tested.
