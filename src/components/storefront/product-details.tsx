@@ -21,7 +21,9 @@ function youtubeEmbed(url?: string): string | null {
 }
 
 export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
-  // Legacy product documents have no productType; treat them as variable during migration.\n  const productType = product.productType ?? "variable";\n  const colors = productType === "variable" ? (product.colors ?? []) : [];
+  // Legacy product documents have no productType; treat them as variable during migration.
+  const productType = product.productType ?? "variable";
+  const colors = productType === "variable" ? (product.colors ?? []) : [];
   const [colorId, setColorId] = useState(colors[0]?.id ?? "");
   const activeColor = colors.find((color) => color.id === colorId) ?? colors[0];
   const [sizeId, setSizeId] = useState(activeColor?.sizes[0]?.id ?? "");
