@@ -1,17 +1,40 @@
 import type { Timestamp } from "firebase/firestore";
 
 export type ProductStatus = "draft" | "active" | "archived";
+export type ProductType = "simple" | "variable";
 
+/** A purchasable size under one colour/design. Stock and prices are SKU-specific. */
+export type ProductSizeVariant = {
+  id: string;
+  sku: string;
+  size: string;
+  price: number;
+  salePrice?: number;
+  stockQuantity: number;
+  reservedQuantity: number;
+  isActive: boolean;
+};
+
+/** One colour/design option. Swatch image is independent of the product gallery. */
+export type ProductColor = {
+  id: string;
+  name: string;
+  swatchImageUrl?: string;
+  imageUrls: string[];
+  sizes: ProductSizeVariant[];
+  sortOrder: number;
+};
+
+/** Legacy flat variant document retained for backward compatibility during migration. */
 export type ProductVariant = {
   id: string;
   productId: string;
   sku: string;
-  /** Customer-facing colour or design name, for example Navy Blue. */
   optionName: string;
-  /** Size label, for example M, XL, or 6-7 years. */
   size: string;
   price: number;
   compareAtPrice?: number;
+  salePrice?: number;
   stockQuantity: number;
   reservedQuantity: number;
   imageUrls: string[];
@@ -30,10 +53,20 @@ export type Product = {
   categoryId: string;
   categoryName: string;
   status: ProductStatus;
+  productType: ProductType;
   featured: boolean;
   tags: string[];
   imageUrls: string[];
-  /** Variant documents live at products/{productId}/variants/{variantId}. */
+  /** Base SKU/price/stock fields are used only by simple products. */
+  sku?: string;
+  price?: number;
+  salePrice?: number;
+  stockQuantity?: number;
+  reservedQuantity?: number;
+  /** Parent -> colour/design -> size/SKU. Used by variable products. */
+  colors?: ProductColor[];
+  videoUrl?: string;
+  /** Legacy variants subcollection count. */
   variantCount: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
