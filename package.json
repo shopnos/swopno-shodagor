@@ -27,5 +27,9 @@
     "typescript": "^5.0.0",
     "@firebase/rules-unit-testing": "^6.0.0",
     "firebase-tools": "^15.38.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6",
+    "tar": "^8.0.2"
   }
 }
