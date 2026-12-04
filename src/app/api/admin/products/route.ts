@@ -57,11 +57,19 @@ export async function POST(request: Request) {
         stockQuantity: product.stockQuantity,
         reservedQuantity: 0,
       } : {
-        colors: product.colors.map((color) => ({
-          ...color,
+        colors: product.colors.map((color, colorIndex) => ({
+          id: color.id,
+          name: color.name.trim(),
+          ...(color.swatchImageUrl ? { swatchImageUrl: color.swatchImageUrl } : {}),
+          imageUrls: [...color.imageUrls],
+          sortOrder: Number.isSafeInteger(color.sortOrder) && color.sortOrder >= 0 ? color.sortOrder : colorIndex,
           sizes: color.sizes.map((size) => ({
-            ...size,
+            id: size.id,
+            size: size.size.trim(),
             sku: size.sku.trim().toUpperCase(),
+            price: size.price,
+            ...(size.salePrice !== undefined ? { salePrice: size.salePrice } : {}),
+            stockQuantity: size.stockQuantity,
             reservedQuantity: size.reservedQuantity ?? 0,
             isActive: size.isActive !== false,
           })),
