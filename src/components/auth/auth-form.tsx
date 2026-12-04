@@ -55,7 +55,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     try {
       if (mode === "login") {
         await loginWithEmail(email, password);
-        router.push("/");
+        router.push("/account");
         router.refresh();
       } else if (mode === "register") {
         await registerWithEmail(email, password);
