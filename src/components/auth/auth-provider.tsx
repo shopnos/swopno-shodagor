@@ -49,8 +49,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Authentication could not be initialized.");
-      setLoading(false);
+      const message =
+        cause instanceof Error ? cause.message : "Authentication could not be initialized.";
+      queueMicrotask(() => {
+        if (!active) return;
+        setError(message);
+        setLoading(false);
+      });
     }
 
     return () => {
