@@ -1,0 +1,129 @@
+"use client";
+
+import { useMemo, useState, type FormEvent } from "react";
+import type { ProductColor, ProductType, ProductSizeVariant } from "@/types/catalog";
+import { validateColorSizes } from "@/lib/catalog/validation";
+
+export type ProductDraft = {
+  name: string;
+  productType: ProductType;
+  sku?: string;
+  price?: number;
+  salePrice?: number;
+  stockQuantity?: number;
+  videoUrl?: string;
+  imageUrls: string[];
+  colors: ProductColor[];
+};
+
+const blankSize = (): ProductSizeVariant => ({
+  id: crypto.randomUUID(), size: "", sku: "", price: 0, stockQuantity: 0,
+  reservedQuantity: 0, isActive: true,
+});
+const blankColor = (): ProductColor => ({
+  id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], sizes: [blankSize()], sortOrder: 0,
+});
+
+export function AdminAddProductForm({ onSave }: { onSave: (draft: ProductDraft) => Promise<void> | void }) {
+  const [name, setName] = useState("");
+  const [productType, setProductType] = useState<ProductType>("simple");
+  const [sku, setSku] = useState("");
+  const [price, setPrice] = useState(0);
+  const [salePrice, setSalePrice] = useState<number | undefined>();
+  const [stockQuantity, setStockQuantity] = useState(0);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [imageUrlsText, setImageUrlsText] = useState("");
+  const [colors, setColors] = useState<ProductColor[]>([blankColor()]);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const variationErrors = useMemo(() => productType === "variable" ? validateColorSizes(colors) : [], [productType, colors]);
+
+  function updateColor(index: number, patch: Partial<ProductColor>) {
+    setColors((current) => current.map((color, i) => i === index ? { ...color, ...patch } : color));
+  }
+  function updateSize(colorIndex: number, sizeIndex: number, patch: Partial<ProductSizeVariant>) {
+    setColors((current) => current.map((color, ci) => ci !== colorIndex ? color : {
+      ...color, sizes: color.sizes.map((size, si) => si === sizeIndex ? { ...size, ...patch } : size),
+    }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!name.trim()) return setError("পণ্যের নাম লিখুন।");
+    if (productType === "simple") {
+      if (!sku.trim() || !Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0) {
+        return setError("Simple Product-এর SKU, মূল্য ও স্টক সঠিকভাবে দিন।");
+      }
+      if (salePrice !== undefined && (salePrice < 0 || salePrice >= price)) return setError("Sale Price মূল্যের চেয়ে কম হতে হবে।");
+    } else if (variationErrors.length) return setError(variationErrors.join(" "));
+    if (videoUrl && !/^https?:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)/i.test(videoUrl.trim())) {
+      return setError("সঠিক YouTube URL দিন।");
+    }
+    setSaving(true);
+    try {
+      await onSave({
+        name: name.trim(), productType,
+        ...(productType === "simple" ? { sku: sku.trim().toUpperCase(), price, salePrice, stockQuantity } : {}),
+        videoUrl: videoUrl.trim() || undefined,
+        imageUrls: imageUrlsText.split("\n").map((url) => url.trim()).filter(Boolean),
+        colors: productType === "variable" ? colors : [],
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "পণ্য সংরক্ষণ করা যায়নি।");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="admin-product-form" onSubmit={submit}>
+      <h1>নতুন পণ্য যোগ করুন</h1>
+      <label>পণ্যের নাম<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+      <fieldset><legend>পণ্যের ধরন</legend>
+        <label><input type="radio" checked={productType === "simple"} onChange={() => setProductType("simple")} /> Simple Product</label>
+        <label><input type="radio" checked={productType === "variable"} onChange={() => setProductType("variable")} /> Variable Product</label>
+      </fieldset>
+
+      {productType === "simple" ? (
+        <section className="form-grid">
+          <label>SKU<input value={sku} onChange={(e) => setSku(e.target.value)} required /></label>
+          <label>মূল্য (৳)<input type="number" min="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} /></label>
+          <label>Sale Price (৳)<input type="number" min="0" value={salePrice ?? ""} onChange={(e) => setSalePrice(e.target.value === "" ? undefined : Number(e.target.value))} /></label>
+          <label>স্টক<input type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(Number(e.target.value))} /></label>
+        </section>
+      ) : (
+        <section>
+          <h2>Color / Design এবং Size Variations</h2>
+          {colors.map((color, ci) => (
+            <fieldset key={color.id} className="variation-editor">
+              <legend>Color / Design {ci + 1}</legend>
+              <label>নাম<input value={color.name} onChange={(e) => updateColor(ci, { name: e.target.value })} placeholder="যেমন Navy Blue" /></label>
+              <label>Swatch Image URL<input type="url" value={color.swatchImageUrl ?? ""} onChange={(e) => updateColor(ci, { swatchImageUrl: e.target.value })} placeholder="https://..." /></label>
+              <label>এই রঙের Product Image URL (প্রতি লাইনে একটি)<textarea value={color.imageUrls.join("\n")} onChange={(e) => updateColor(ci, { imageUrls: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })} /></label>
+              {color.sizes.map((size, si) => (
+                <div className="form-grid size-editor" key={size.id}>
+                  <label>Size<input value={size.size} onChange={(e) => updateSize(ci, si, { size: e.target.value })} placeholder="M / L / XL" /></label>
+                  <label>SKU<input value={size.sku} onChange={(e) => updateSize(ci, si, { sku: e.target.value })} /></label>
+                  <label>মূল্য<input type="number" min="0" value={size.price} onChange={(e) => updateSize(ci, si, { price: Number(e.target.value) })} /></label>
+                  <label>Sale Price<input type="number" min="0" value={size.salePrice ?? ""} onChange={(e) => updateSize(ci, si, { salePrice: e.target.value === "" ? undefined : Number(e.target.value) })} /></label>
+                  <label>স্টক<input type="number" min="0" value={size.stockQuantity} onChange={(e) => updateSize(ci, si, { stockQuantity: Number(e.target.value) })} /></label>
+                  <button type="button" onClick={() => updateColor(ci, { sizes: color.sizes.filter((_, i) => i !== si) })} disabled={color.sizes.length === 1}>Size বাদ দিন</button>
+                </div>
+              ))}
+              <button type="button" onClick={() => updateColor(ci, { sizes: [...color.sizes, blankSize()] })}>+ Size যোগ করুন</button>
+              <button type="button" onClick={() => setColors((current) => current.filter((_, i) => i !== ci))} disabled={colors.length === 1}>Color বাদ দিন</button>
+            </fieldset>
+          ))}
+          <button type="button" onClick={() => setColors((current) => [...current, blankColor()])}>+ Color / Design যোগ করুন</button>
+        </section>
+      )}
+
+      <label>YouTube Video URL (ঐচ্ছিক)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." /></label>
+      <label>Product Image URLs (প্রতি লাইনে একটি)<textarea value={imageUrlsText} onChange={(e) => setImageUrlsText(e.target.value)} /></label>
+      {error && <p role="alert" className="form-error">{error}</p>}
+      <button type="submit" disabled={saving || (productType === "variable" && variationErrors.length > 0)}>{saving ? "সংরক্ষণ হচ্ছে..." : "পণ্য সংরক্ষণ করুন"}</button>
+    </form>
+  );
+}
