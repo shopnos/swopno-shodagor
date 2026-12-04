@@ -34,8 +34,8 @@ Open http://localhost:3000.
 - [x] Bengali mobile-first storefront landing page
 - [x] Automated build and type-check verification
 - [x] Firebase browser SDK setup (waits for project web-app config)
-- [x] Firebase email/password client helpers and deny-all Firestore rules baseline (not deployed)
-- [ ] Enable Firebase Authentication in Console and configure trusted role-claim assignment
+- [x] Firebase email/password client helpers, Bengali login/registration/password-reset pages and email-verification flow (not deployed)\n- [x] Firebase Authentication Console setup guide
+- [ ] Owner: enable Firebase Email/Password provider in Console and add Web App configuration to the approved hosting environment\n- [ ] Configure trusted server-side role-claim assignment
 - [ ] Complete server-verified role-based access control and role-aware Firestore Rules
 - [x] Initial product, category and variant TypeScript data contracts
 - [ ] Firestore collections, indexes and secure rules
