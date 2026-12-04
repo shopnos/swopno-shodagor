@@ -26,6 +26,6 @@
     "tailwindcss": "^4.1.0",
     "typescript": "^5.0.0",
     "@firebase/rules-unit-testing": "^6.0.0",
-    "firebase-tools": "^14.22.0"
+    "firebase-tools": "^15.38.1"
   }
 }
