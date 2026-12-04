@@ -27,7 +27,7 @@ function getErrorMessage(error: unknown): string {
     const code = String(error.code);
     if (messages[code]) return messages[code];
   }
-  if (error instanceof Error && error.message.includes("Firebase is not configured")) {
+  if (error instanceof Error && error.message === "EMAIL_NOT_VERIFIED") {\n    return "আপনার ইমেইল এখনো যাচাই করা হয়নি। রেজিস্ট্রেশনের সময় পাঠানো verification link-এ ক্লিক করে আবার লগইন করুন।";\n  }\n  if (error instanceof Error && error.message.includes("Firebase is not configured")) {
     return "Firebase এখনো সংযুক্ত করা হয়নি। Console-এর Web App configuration যোগ করার পর এই সুবিধা চালু হবে।";
   }
   return "অনুরোধটি সম্পন্ন হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।";
