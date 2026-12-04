@@ -58,7 +58,7 @@ export async function verifyAdminRequest(request: Request) {
 
 export function isBootstrapSecretValid(provided: string | null) {
   const expected = process.env.ADMIN_BOOTSTRAP_SECRET;
-  if (!expected || !provided) return false;
+  if (!expected || expected.length < 32 || !provided) return false;
   const left = Buffer.from(expected, "utf8");
   const right = Buffer.from(provided, "utf8");
   return left.length === right.length && timingSafeEqual(left, right);
