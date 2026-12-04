@@ -77,7 +77,7 @@ Store public enablement flags separately from provider credentials. Defaults: `b
 - Simple products use the parent SKU and stock only.
 - POS and online orders share one stock mutation service.
 - Returns and cancellations create explicit inventory movements.
-- The development branch now has role-aware catalog rules in `firestore.rules`, with emulator tests in `tests/firestore.rules.test.mjs`. Only active products/categories are publicly readable; catalog writes require `super_admin` or `manager` custom claims, and all other collections remain denied. Run `npm run test:rules` before any rules deployment. These repository rules have not been deployed to the Firebase project.
+- The development branch keeps `firestore.rules` deny-all. A separate proposal, `firestore.catalog.proposed.rules`, defines role-aware catalog access and is tested by `tests/firestore.rules.test.mjs`. Only active products/categories are publicly readable; catalog writes require `super_admin` or `manager` custom claims, and all other collections remain denied. The proposal is not deployed. Do not replace the Firebase project's current rules until the user explicitly approves deployment.
 
 
 ## Storefront read adapter
@@ -89,4 +89,4 @@ This is a read-only compatibility layer. It does not write products, reserve sto
 
 ## Security Rules test command
 
-Run `npm run test:rules` to start the local Firestore Emulator and execute the catalog access tests. The CI workflow runs this suite before TypeScript, lint and production build. The emulator tests do not connect to or modify the live Firebase project.
+Run `npm run test:rules` to start the local Firestore Emulator and execute tests against `firestore.catalog.proposed.rules`. The CI workflow runs this suite before TypeScript, lint and production build. The emulator tests do not connect to or modify the live Firebase project. `firestore.rules` remains deny-all.
