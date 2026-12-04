@@ -33,9 +33,11 @@ Open http://localhost:3000.
 - [x] Initial Next.js application structure
 - [x] Bengali mobile-first storefront landing page
 - [ ] Automated build and type-check verification
-- [ ] Firebase client/server configuration
+- [x] Firebase browser SDK setup (waits for project web-app config)
+- [ ] Firebase Authentication and Security Rules
 - [ ] Authentication and role-based access control
-- [ ] Product, variant and inventory data model
+- [x] Initial product, category and variant TypeScript data contracts
+- [ ] Firestore collections, indexes and secure rules
 - [ ] Cart, COD checkout and order management
 - [ ] Admin dashboard
 - [ ] CSV validation and import workflow
