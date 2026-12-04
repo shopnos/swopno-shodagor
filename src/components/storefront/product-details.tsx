@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Product, ProductColor, ProductSizeVariant } from "@/types/catalog";
+import type { Product, ProductColor } from "@/types/catalog";
 import { getAvailableStock } from "@/lib/catalog/validation";
 
 type Props = {
@@ -34,7 +34,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
   const availableStock = productType === "simple"
     ? Math.max(0, (product.stockQuantity ?? 0) - (product.reservedQuantity ?? 0))
     : selectedSize ? getAvailableStock(selectedSize) : 0;
-  const unitPrice = product.productType === "simple"
+  const unitPrice = productType === "simple"
     ? (product.salePrice ?? product.price ?? 0)
     : selectedSize ? (selectedSize.salePrice ?? selectedSize.price) : 0;
   const gallery = useMemo(() => {
@@ -43,7 +43,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
     return images.length ? images : ["/placeholder-product.png"];
   }, [product.imageUrls, productType, activeColor]);
   const embedUrl = youtubeEmbed(product.videoUrl);
-  const canBuy = product.status === "active" && availableStock > 0 && (product.productType === "simple" || Boolean(selectedSize?.isActive));
+  const canBuy = product.status === "active" && availableStock > 0 && (productType === "simple" || Boolean(selectedSize?.isActive));
 
   function chooseColor(color: ProductColor) {
     setColorId(color.id);
@@ -87,7 +87,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
         <p className={availableStock > 0 ? "stock-available" : "stock-empty"}>{availableStock > 0 ? `স্টকে আছে: ${availableStock}` : "স্টক নেই"}</p>
         {product.shortDescription && <p>{product.shortDescription}</p>}
 
-        {product.productType === "variable" && <>
+        {productType === "variable" && <>
           <div className="color-swatches"><h2>Color / Design</h2><div className="swatch-row">
             {colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -123,7 +123,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
             <img src={gallery[0]} alt="" />
             <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("en-US")} · স্টক {availableStock}</p></div>
           </div>
-          {product.productType === "variable" && <>
+          {productType === "variable" && <>
             <h3>Color / Design</h3><div className="swatch-row compact">{colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {color.swatchImageUrl ? <img src={color.swatchImageUrl} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}<span>{color.name}</span>{activeColor?.id === color.id && <b>✓</b>}
@@ -134,7 +134,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
             })}</div>
           </>}
           <div className="quantity-control"><span>পরিমাণ</span><div><button type="button" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button><strong>{quantity}</strong><button type="button" disabled={quantity >= availableStock} onClick={() => setQuantity((q) => Math.min(availableStock, q + 1))}>+</button></div></div>
-          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("en-US")}</strong></div><button type="button" disabled={!canBuy || quantity > availableStock || (product.productType === "variable" && !selectedSize)} onClick={proceed}>Checkout-এ এগিয়ে যান</button></div>
+          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("en-US")}</strong></div><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>Checkout-এ এগিয়ে যান</button></div>
         </section>
       </div>}
     </main>
