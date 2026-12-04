@@ -14,6 +14,10 @@ export async function POST(request: Request) {
     if (!decoded.uid || !decoded.email) {
       return NextResponse.json({ error: "A verified Firebase account is required." }, { status: 403 });
     }
+    const allowedEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
+    if (!allowedEmail || decoded.email.toLowerCase() !== allowedEmail) {
+      return NextResponse.json({ error: "This account is not authorized for the initial bootstrap." }, { status: 403 });
+    }
 
     const { auth, db } = getAdminServices();
     const stateRef = db.doc("_system/adminBootstrap");
