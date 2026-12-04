@@ -24,7 +24,7 @@ const blankColor = (): ProductColor => ({
   id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], sizes: [blankSize()], sortOrder: 0,
 });
 
-export function AdminAddProductForm({ onSave }: { onSave: (draft: ProductDraft) => Promise<void> | void }) {
+export function AdminAddProductForm({ onSave, onUploadSwatch }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadSwatch?: (file: File) => Promise<string> }) {
   const [name, setName] = useState("");
   const [productType, setProductType] = useState<ProductType>("simple");
   const [sku, setSku] = useState("");
@@ -101,6 +101,13 @@ export function AdminAddProductForm({ onSave }: { onSave: (draft: ProductDraft) 
               <legend>Color / Design {ci + 1}</legend>
               <label>নাম<input value={color.name} onChange={(e) => updateColor(ci, { name: e.target.value })} placeholder="যেমন Navy Blue" /></label>
               <label>Swatch Image URL<input type="url" value={color.swatchImageUrl ?? ""} onChange={(e) => updateColor(ci, { swatchImageUrl: e.target.value })} placeholder="https://..." /></label>
+              <label>অথবা Swatch Image Upload<input type="file" accept="image/*" disabled={!onUploadSwatch} onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file || !onUploadSwatch) return;
+                try { updateColor(ci, { swatchImageUrl: await onUploadSwatch(file) }); }
+                catch (cause) { setError(cause instanceof Error ? cause.message : "Swatch image upload ব্যর্থ হয়েছে।"); }
+              }} /></label>
+              {!onUploadSwatch && <small>Upload সংযোগের জন্য Firebase Storage adapter প্রয়োজন; আপাতত image URL দেওয়া যাবে।</small>}
               <label>এই রঙের Product Image URL (প্রতি লাইনে একটি)<textarea value={color.imageUrls.join("\n")} onChange={(e) => updateColor(ci, { imageUrls: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })} /></label>
               {color.sizes.map((size, si) => (
                 <div className="form-grid size-editor" key={size.id}>
