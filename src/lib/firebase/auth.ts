@@ -3,6 +3,7 @@
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -23,23 +24,32 @@ function getConfiguredAuth() {
 
 /** Create an email/password account. Role assignment is never done here. */
 export async function registerWithEmail(email: string, password: string): Promise<User> {
-  const normalizedEmail = email.trim().toLowerCase();
   const credential = await createUserWithEmailAndPassword(
     getConfiguredAuth(),
-    normalizedEmail,
+    email.trim().toLowerCase(),
     password,
   );
+  try {
+    await sendEmailVerification(credential.user);
+  } catch (error) {
+    await signOut(getConfiguredAuth());
+    throw error;
+  }
+  await signOut(getConfiguredAuth());
   return credential.user;
 }
 
-/** Sign in an existing account using Firebase Authentication. */
+/** Sign in only after the account email has been verified. */
 export async function loginWithEmail(email: string, password: string): Promise<User> {
-  const normalizedEmail = email.trim().toLowerCase();
   const credential = await signInWithEmailAndPassword(
     getConfiguredAuth(),
-    normalizedEmail,
+    email.trim().toLowerCase(),
     password,
   );
+  if (!credential.user.emailVerified) {
+    await signOut(getConfiguredAuth());
+    throw new Error("EMAIL_NOT_VERIFIED");
+  }
   return credential.user;
 }
 
@@ -64,6 +74,13 @@ export function subscribeToAuthenticatedUser(
     (user) => {
       if (!user) {
         callback(null);
+        return;
+      }
+
+      if (!user.emailVerified) {
+        void signOut(getConfiguredAuth()).then(() => callback(null)).catch((error: unknown) => {
+          onError?.(error instanceof Error ? error : new Error("Unable to sign out unverified user."));
+        });
         return;
       }
 
