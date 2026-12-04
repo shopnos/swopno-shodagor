@@ -21,7 +21,7 @@ function youtubeEmbed(url?: string): string | null {
 }
 
 export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
-  const colors = product.productType === "variable" ? (product.colors ?? []) : [];
+  // Legacy product documents have no productType; treat them as variable during migration.\n  const productType = product.productType ?? "variable";\n  const colors = productType === "variable" ? (product.colors ?? []) : [];
   const [colorId, setColorId] = useState(colors[0]?.id ?? "");
   const activeColor = colors.find((color) => color.id === colorId) ?? colors[0];
   const [sizeId, setSizeId] = useState(activeColor?.sizes[0]?.id ?? "");
@@ -31,17 +31,17 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
   const [imageIndex, setImageIndex] = useState(0);
 
   const selectedSize = activeColor?.sizes.find((size) => size.id === sizeId);
-  const availableStock = product.productType === "simple"
+  const availableStock = productType === "simple"
     ? Math.max(0, (product.stockQuantity ?? 0) - (product.reservedQuantity ?? 0))
     : selectedSize ? getAvailableStock(selectedSize) : 0;
   const unitPrice = product.productType === "simple"
     ? (product.salePrice ?? product.price ?? 0)
     : selectedSize ? (selectedSize.salePrice ?? selectedSize.price) : 0;
   const gallery = useMemo(() => {
-    const images = product.productType === "variable" && activeColor?.imageUrls.length
+    const images = productType === "variable" && activeColor?.imageUrls.length
       ? activeColor.imageUrls : product.imageUrls;
     return images.length ? images : ["/placeholder-product.png"];
-  }, [product.imageUrls, product.productType, activeColor]);
+  }, [product.imageUrls, productType, activeColor]);
   const embedUrl = youtubeEmbed(product.videoUrl);
   const canBuy = product.status === "active" && availableStock > 0 && (product.productType === "simple" || Boolean(selectedSize?.isActive));
 
