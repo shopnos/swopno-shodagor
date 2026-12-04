@@ -56,9 +56,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         router.refresh();
       } else if (mode === "register") {
         await registerWithEmail(email, password);
-        setNotice("অ্যাকাউন্ট তৈরি হয়েছে। আপাতত আপনার অ্যাকাউন্টে কোনো প্রশাসনিক ভূমিকা দেওয়া হয়নি।");
-        router.push("/");
-        router.refresh();
+        setNotice("অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইলে পাঠানো verification link-এ ক্লিক করে ইমেইল যাচাই করুন। যাচাইয়ের পর লগইন করতে পারবেন।");
       } else {
         await requestPasswordReset(email);
         setNotice("পাসওয়ার্ড রিসেটের নির্দেশনা থাকলে আপনার ইমেইলে পাঠানো হয়েছে।");
