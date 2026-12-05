@@ -40,10 +40,16 @@ export default function AdminProductsPage() {
   }, [loading, user, router]);
 
   useEffect(() => {
-    if (!loading && user && (user.role === "super_admin" || user.role === "manager")) {
-      void loadProducts();
-    }
-  }, [loading, user, loadProducts]);
+    if (loading || !user || (user.role !== "super_admin" && user.role !== "manager")) return;
+    let cancelled = false;
+    getAdminProducts()
+      .then((items) => { if (!cancelled) setProducts(items); })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : "পণ্যের তালিকা লোড করা যায়নি।");
+      })
+      .finally(() => { if (!cancelled) setBusy(false); });
+    return () => { cancelled = true; };
+  }, [loading, user]);
 
   if (loading || !user) {
     return <main className="grid min-h-screen place-items-center bg-[#f7f5ef] p-6 text-[#172c27]">অ্যাকাউন্ট যাচাই হচ্ছে...</main>;
