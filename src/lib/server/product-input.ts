@@ -26,6 +26,41 @@ function validImageUrl(value: unknown): value is string {
   }
 }
 
+function validMediaUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}mport type { ProductColor, ProductSizeVariant, ProductType } from "@/types/catalog";
+
+export type ProductCreateInput = {
+  name: string;
+  productType: ProductType;
+  sku?: string;
+  price?: number;
+  salePrice?: number;
+  stockQuantity?: number;
+  videoUrl?: string;
+  imageUrls: string[];
+  colors: ProductColor[];
+};
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function validImageUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 function validYouTubeUrl(value: string) {
   try {
     const url = new URL(value);
@@ -64,7 +99,7 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
   const imageUrls = Array.isArray(input.imageUrls) ? input.imageUrls : [];
   if (imageUrls.length > 20 || imageUrls.some((url) => !validImageUrl(url))) errors.push("Product images must be valid HTTP(S) URLs (maximum 20).");
   const videoUrl = typeof input.videoUrl === "string" && input.videoUrl.trim() ? input.videoUrl.trim() : undefined;
-  if (videoUrl && (videoUrl.length > 2048 || !validYouTubeUrl(videoUrl))) errors.push("Video URL must use a supported YouTube domain.");
+  if (videoUrl && (videoUrl.length > 2048 || !validMediaUrl(videoUrl))) errors.push("Video URL must be a valid HTTPS URL.");
 
   if (input.productType === "simple") {
     const sku = typeof input.sku === "string" ? input.sku.trim().toUpperCase() : "";
