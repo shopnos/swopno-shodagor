@@ -113,7 +113,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
       {videoOpen && hasVideo && <div className="media-modal" role="dialog" aria-modal="true" aria-label="পণ্যের ভিডিও" onClick={() => setVideoOpen(false)}>
         <div className="media-modal-content" onClick={(event) => event.stopPropagation()}>
           <button type="button" onClick={() => setVideoOpen(false)} aria-label="বন্ধ করুন">×</button>
-          {hostedVideo && product.videoUrl ? <video src={product.videoUrl} controls playsInline preload="metadata" /> : embedUrl ? <iframe src={embedUrl} title={product.name + " product video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : null}
+          {hostedVideo && product.videoUrl ? <video src={product.videoUrl} controls playsInline preload="metadata" /> : embedUrl ? {hostedVideo && product.videoUrl ? <video src={product.videoUrl} controls playsInline preload="metadata" /> : embedUrl ? <iframe src={embedUrl} title={product.name + " product video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : null} : null}
         </div>
       </div>}
 
