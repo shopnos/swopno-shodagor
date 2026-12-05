@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AdminAddProductForm, type ProductDraft } from "@/components/admin/add-product-form";
 import { useAuth } from "@/components/auth/auth-provider";
-import { createAdminProduct } from "@/lib/catalog/admin-api";\nimport { uploadProductImage } from "@/lib/firebase/storage";
+import { createAdminProduct } from "@/lib/catalog/admin-api";
+import { uploadProductImage } from "@/lib/firebase/storage";
 
 export default function NewAdminProductPage() {
   const router = useRouter();
