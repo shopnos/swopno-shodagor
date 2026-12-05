@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AdminAddProductForm, type ProductDraft } from "@/components/admin/add-product-form";
 import { useAuth } from "@/components/auth/auth-provider";
-import { createAdminProduct } from "@/lib/catalog/admin-api";
+import { createAdminProduct } from "@/lib/catalog/admin-api";\nimport { uploadProductImage } from "@/lib/firebase/storage";
 
 export default function NewAdminProductPage() {
   const router = useRouter();
@@ -51,7 +51,7 @@ export default function NewAdminProductPage() {
           </section>
         ) : (
           <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm sm:p-7">
-            <AdminAddProductForm onSave={saveProduct} />
+            <AdminAddProductForm onSave={saveProduct} onUploadImage={uploadProductImage} />
           </div>
         )}
       </div>
