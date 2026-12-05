@@ -141,7 +141,16 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
       )}
 
       <label>ভিডিও URL (ঐচ্ছিক, YouTube বা আপলোড করা ভিডিও)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></label>
-      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!onUploadVideo || uploadingVideo || saving} onChange={async (event) => {\n        const file = event.target.files?.[0];\n        if (!file || !onUploadVideo) return;\n        setUploadingVideo(true); setError("");\n        try { setVideoUrl(await onUploadVideo(file, "videos")); }\n        catch (cause) { setError(cause instanceof Error ? cause.message : "ভিডিও আপলোড ব্যর্থ হয়েছে।"); }\n        finally { setUploadingVideo(false); event.target.value = ""; }\n      }} /></label>
+      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন
+        <input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!onUploadVideo || uploadingVideo || saving} onChange={async (event) => {
+          const file = event.target.files?.[0];
+          if (!file || !onUploadVideo) return;
+          setUploadingVideo(true); setError("");
+          try { setVideoUrl(await onUploadVideo(file, "videos")); }
+          catch (cause) { setError(cause instanceof Error ? cause.message : "ভিডিও আপলোড ব্যর্থ হয়েছে।"); }
+          finally { setUploadingVideo(false); event.target.value = ""; }
+        }} />
+      </label>
       {uploadingVideo && <p role="status">ভিডিও আপলোড হচ্ছে, অপেক্ষা করুন...</p>}
       <label>Product Image URLs (প্রতি লাইনে একটি)<textarea value={imageUrlsText} onChange={(e) => setImageUrlsText(e.target.value)} /></label>
       <label>অথবা একাধিক Product Image আপলোড করুন<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple disabled={!onUploadImage || uploading} onChange={async (event) => {
