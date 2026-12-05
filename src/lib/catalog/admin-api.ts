@@ -41,3 +41,30 @@ export async function bootstrapFirstSuperAdmin(secret: string) {
   if (!response.ok) throw new Error(result.error ?? "Super Admin bootstrap ব্যর্থ হয়েছে।");
   return result;
 }
+
+export type AdminProductListItem = {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  productType: "simple" | "variable";
+  sku: string;
+  price: number | null;
+  salePrice: number | null;
+  stockQuantity: number;
+  variantCount: number;
+  imageUrl: string;
+  updatedAt: string | null;
+};
+
+export async function getAdminProducts(): Promise<AdminProductListItem[]> {
+  const token = await getBearerToken();
+  const response = await fetch("/api/admin/products/list", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  const result = await response.json().catch(() => ({})) as { error?: string; products?: AdminProductListItem[] };
+  if (!response.ok) throw new Error(result.error ?? "পণ্যের তালিকা পাওয়া যায়নি।");
+  return result.products ?? [];
+}
