@@ -24,7 +24,7 @@ const blankColor = (): ProductColor => ({
   id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], sizes: [blankSize()], sortOrder: 0,
 });
 
-export function AdminAddProductForm({ onSave, onUploadSwatch }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadSwatch?: (file: File) => Promise<string> }) {
+export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string> }) {
   const [name, setName] = useState("");
   const [productType, setProductType] = useState<ProductType>("simple");
   const [sku, setSku] = useState("");
@@ -35,7 +35,7 @@ export function AdminAddProductForm({ onSave, onUploadSwatch }: { onSave: (draft
   const [imageUrlsText, setImageUrlsText] = useState("");
   const [colors, setColors] = useState<ProductColor[]>([blankColor()]);
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [uploading, setUploading] = useState(false);
 
   const variationErrors = useMemo(() => productType === "variable" ? validateColorSizes(colors) : [], [productType, colors]);
 
@@ -101,14 +101,25 @@ export function AdminAddProductForm({ onSave, onUploadSwatch }: { onSave: (draft
               <legend>Color / Design {ci + 1}</legend>
               <label>নাম<input value={color.name} onChange={(e) => updateColor(ci, { name: e.target.value })} placeholder="যেমন Navy Blue" /></label>
               <label>Swatch Image URL<input type="url" value={color.swatchImageUrl ?? ""} onChange={(e) => updateColor(ci, { swatchImageUrl: e.target.value })} placeholder="https://..." /></label>
-              <label>অথবা Swatch Image Upload<input type="file" accept="image/*" disabled={!onUploadSwatch} onChange={async (event) => {
+              <label>অথবা Swatch Image Upload<input type="file" accept="image/*" disabled={!onUploadImage || uploading} onChange={async (event) => {
                 const file = event.target.files?.[0];
-                if (!file || !onUploadSwatch) return;
-                try { updateColor(ci, { swatchImageUrl: await onUploadSwatch(file) }); }
+                if (!file || !onUploadImage) return;
+                setUploading(true); setError("");
+                try { updateColor(ci, { swatchImageUrl: await onUploadImage(file, "swatches") }); }
                 catch (cause) { setError(cause instanceof Error ? cause.message : "Swatch image upload ব্যর্থ হয়েছে।"); }
+                finally { setUploading(false); event.target.value = ""; }
               }} /></label>
-              {!onUploadSwatch && <small>Upload সংযোগের জন্য Firebase Storage adapter প্রয়োজন; আপাতত image URL দেওয়া যাবে।</small>}
-              <label>এই রঙের Product Image URL (প্রতি লাইনে একটি)<textarea value={color.imageUrls.join("\n")} onChange={(e) => updateColor(ci, { imageUrls: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })} /></label>
+              <label>এই রঙের ছবি URL (প্রতি লাইনে একটি)<textarea value={color.imageUrls.join("\n")} onChange={(e) => updateColor(ci, { imageUrls: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })} /></label>
+              <label>অথবা এই রঙের একাধিক ছবি আপলোড<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple disabled={!onUploadImage || uploading} onChange={async (event) => {
+                const files = Array.from(event.target.files ?? []);
+                if (!files.length || !onUploadImage) return;
+                setUploading(true); setError("");
+                try {
+                  const urls = await Promise.all(files.map((file) => onUploadImage(file, "color-gallery")));
+                  updateColor(ci, { imageUrls: [...color.imageUrls, ...urls] });
+                } catch (cause) { setError(cause instanceof Error ? cause.message : "ছবি আপলোড ব্যর্থ হয়েছে।"); }
+                finally { setUploading(false); event.target.value = ""; }
+              }} /></label>
               {color.sizes.map((size, si) => (
                 <div className="form-grid size-editor" key={size.id}>
                   <label>Size<input value={size.size} onChange={(e) => updateSize(ci, si, { size: e.target.value })} placeholder="M / L / XL" /></label>
@@ -129,8 +140,20 @@ export function AdminAddProductForm({ onSave, onUploadSwatch }: { onSave: (draft
 
       <label>YouTube Video URL (ঐচ্ছিক)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." /></label>
       <label>Product Image URLs (প্রতি লাইনে একটি)<textarea value={imageUrlsText} onChange={(e) => setImageUrlsText(e.target.value)} /></label>
+      <label>অথবা একাধিক Product Image আপলোড করুন<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple disabled={!onUploadImage || uploading} onChange={async (event) => {
+        const files = Array.from(event.target.files ?? []);
+        if (!files.length || !onUploadImage) return;
+        setUploading(true); setError("");
+        try {
+          const urls = await Promise.all(files.map((file) => onUploadImage(file, "product-gallery")));
+          setImageUrlsText((current) => [...current.split("\n").map((url) => url.trim()).filter(Boolean), ...urls].join("\n"));
+        } catch (cause) { setError(cause instanceof Error ? cause.message : "ছবি আপলোড ব্যর্থ হয়েছে।"); }
+        finally { setUploading(false); event.target.value = ""; }
+      }} /></label>
+      {uploading && <p role="status">ছবি আপলোড হচ্ছে, অপেক্ষা করুন...</p>}
+      {!onUploadImage && <small>Firebase Storage চালু ও সংযুক্ত হলে সরাসরি ছবি আপলোড করা যাবে।</small>}
       {error && <p role="alert" className="form-error">{error}</p>}
-      <button type="submit" disabled={saving || (productType === "variable" && variationErrors.length > 0)}>{saving ? "সংরক্ষণ হচ্ছে..." : "পণ্য সংরক্ষণ করুন"}</button>
+      <button type="submit" disabled={saving || uploading || (productType === "variable" && variationErrors.length > 0)}>{saving ? "সংরক্ষণ হচ্ছে..." : "পণ্য সংরক্ষণ করুন"}</button>
     </form>
   );
 }
