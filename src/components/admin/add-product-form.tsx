@@ -36,7 +36,8 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
   const [colors, setColors] = useState<ProductColor[]>([blankColor()]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);\n  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   const variationErrors = useMemo(() => productType === "variable" ? validateColorSizes(colors) : [], [productType, colors]);
 
@@ -59,8 +60,8 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
       }
       if (salePrice !== undefined && (salePrice < 0 || salePrice >= price)) return setError("Sale Price মূল্যের চেয়ে কম হতে হবে।");
     } else if (variationErrors.length) return setError(variationErrors.join(" "));
-    if (videoUrl && !/^https?:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)/i.test(videoUrl.trim())) {
-      return setError("সঠিক YouTube URL দিন।");
+    if (videoUrl && !/^https:\/\//i.test(videoUrl.trim())) {
+      return setError("সঠিক HTTPS ভিডিও URL দিন।");
     }
     setSaving(true);
     try {
@@ -139,7 +140,9 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
         </section>
       )}
 
-      <label>ভিডিও URL (ঐচ্ছিক, YouTube বা আপলোড করা ভিডিও)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></label>\n      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!onUploadVideo || uploadingVideo || saving} onChange={async (event) => {\n        const file = event.target.files?.[0];\n        if (!file || !onUploadVideo) return;\n        setUploadingVideo(true); setError("");\n        try { setVideoUrl(await onUploadVideo(file, "videos")); }\n        catch (cause) { setError(cause instanceof Error ? cause.message : "ভিডিও আপলোড ব্যর্থ হয়েছে।"); }\n        finally { setUploadingVideo(false); event.target.value = ""; }\n      }} /></label>\n      {uploadingVideo && <p role="status">ভিডিও আপলোড হচ্ছে, অপেক্ষা করুন...</p>}
+      <label>ভিডিও URL (ঐচ্ছিক, YouTube বা আপলোড করা ভিডিও)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></label>
+      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!onUploadVideo || uploadingVideo || saving} onChange={async (event) => {\n        const file = event.target.files?.[0];\n        if (!file || !onUploadVideo) return;\n        setUploadingVideo(true); setError("");\n        try { setVideoUrl(await onUploadVideo(file, "videos")); }\n        catch (cause) { setError(cause instanceof Error ? cause.message : "ভিডিও আপলোড ব্যর্থ হয়েছে।"); }\n        finally { setUploadingVideo(false); event.target.value = ""; }\n      }} /></label>
+      {uploadingVideo && <p role="status">ভিডিও আপলোড হচ্ছে, অপেক্ষা করুন...</p>}
       <label>Product Image URLs (প্রতি লাইনে একটি)<textarea value={imageUrlsText} onChange={(e) => setImageUrlsText(e.target.value)} /></label>
       <label>অথবা একাধিক Product Image আপলোড করুন<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple disabled={!onUploadImage || uploading} onChange={async (event) => {
         const files = Array.from(event.target.files ?? []);
