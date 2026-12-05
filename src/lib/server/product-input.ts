@@ -33,43 +33,6 @@ function validMediaUrl(value: string) {
   } catch {
     return false;
   }
-}mport type { ProductColor, ProductSizeVariant, ProductType } from "@/types/catalog";
-
-export type ProductCreateInput = {
-  name: string;
-  productType: ProductType;
-  sku?: string;
-  price?: number;
-  salePrice?: number;
-  stockQuantity?: number;
-  videoUrl?: string;
-  imageUrls: string[];
-  colors: ProductColor[];
-};
-
-function isNonNegativeInteger(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-function validImageUrl(value: unknown): value is string {
-  if (typeof value !== "string" || value.length > 2048) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-function validYouTubeUrl(value: string) {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return false;
-    return url.hostname === "youtu.be" || url.hostname === "www.youtube.com" ||
-      url.hostname === "youtube.com" || url.hostname === "m.youtube.com";
-  } catch {
-    return false;
-  }
 }
 
 function validateSize(size: ProductSizeVariant, seenSkus: Set<string>, errors: string[]) {
