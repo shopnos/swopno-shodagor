@@ -24,7 +24,7 @@ const blankColor = (): ProductColor => ({
   id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], sizes: [blankSize()], sortOrder: 0,
 });
 
-export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string> }) {
+export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string>; onUploadVideo?: (file: File, folder?: string) => Promise<string> }) {
   const [name, setName] = useState("");
   const [productType, setProductType] = useState<ProductType>("simple");
   const [sku, setSku] = useState("");
@@ -36,7 +36,7 @@ export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft:
   const [colors, setColors] = useState<ProductColor[]>([blankColor()]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(false);\n  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   const variationErrors = useMemo(() => productType === "variable" ? validateColorSizes(colors) : [], [productType, colors]);
 
@@ -139,7 +139,7 @@ export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft:
         </section>
       )}
 
-      <label>YouTube Video URL (ঐচ্ছিক)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." /></label>
+      <label>ভিডিও URL (ঐচ্ছিক, YouTube বা আপলোড করা ভিডিও)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></label>\n      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন<input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!onUploadVideo || uploadingVideo || saving} onChange={async (event) => {\n        const file = event.target.files?.[0];\n        if (!file || !onUploadVideo) return;\n        setUploadingVideo(true); setError("");\n        try { setVideoUrl(await onUploadVideo(file, "videos")); }\n        catch (cause) { setError(cause instanceof Error ? cause.message : "ভিডিও আপলোড ব্যর্থ হয়েছে।"); }\n        finally { setUploadingVideo(false); event.target.value = ""; }\n      }} /></label>\n      {uploadingVideo && <p role="status">ভিডিও আপলোড হচ্ছে, অপেক্ষা করুন...</p>}
       <label>Product Image URLs (প্রতি লাইনে একটি)<textarea value={imageUrlsText} onChange={(e) => setImageUrlsText(e.target.value)} /></label>
       <label>অথবা একাধিক Product Image আপলোড করুন<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple disabled={!onUploadImage || uploading} onChange={async (event) => {
         const files = Array.from(event.target.files ?? []);
@@ -152,9 +152,9 @@ export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft:
         finally { setUploading(false); event.target.value = ""; }
       }} /></label>
       {uploading && <p role="status">ছবি আপলোড হচ্ছে, অপেক্ষা করুন...</p>}
-      {!onUploadImage && <small>Firebase Storage চালু ও সংযুক্ত হলে সরাসরি ছবি আপলোড করা যাবে।</small>}
+      {!onUploadImage && <small>মিডিয়া স্টোরেজ সংযুক্ত হলে সরাসরি ছবি আপলোড করা যাবে।</small>}
       {error && <p role="alert" className="form-error">{error}</p>}
-      <button type="submit" disabled={saving || uploading || (productType === "variable" && variationErrors.length > 0)}>{saving ? "সংরক্ষণ হচ্ছে..." : "পণ্য সংরক্ষণ করুন"}</button>
+      <button type="submit" disabled={saving || uploading || uploadingVideo || (productType === "variable" && variationErrors.length > 0)}>{saving ? "সংরক্ষণ হচ্ছে..." : "পণ্য সংরক্ষণ করুন"}</button>
     </form>
   );
 }
