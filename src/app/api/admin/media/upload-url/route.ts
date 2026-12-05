@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { verifyAdminRequest } from "@/lib/server/firebase-admin";
 
@@ -73,10 +73,10 @@ export async function POST(request: Request) {
       "X-Amz-Expires": "900",
       "X-Amz-SignedHeaders": "host",
     };
-    const canonicalQuery = Object.entries(query).sort(([a], [b]) => a.localeCompare(b))
+    const canonicalQuery = Object.entries(query).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
       .map(([name, value]) => `${awsEncode(name)}=${awsEncode(value)}`).join("&");
     const canonicalRequest = ["PUT", canonicalUri, canonicalQuery, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
-    const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, createHmac("sha256", "").update(canonicalRequest).digest("hex")].join("\n");
+    const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, createHash("sha256").update(canonicalRequest).digest("hex")].join("\n");
     const signature = createHmac("sha256", signingKey(secretAccessKey, dateStamp)).update(stringToSign).digest("hex");
     const uploadUrl = `https://${host}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
 
