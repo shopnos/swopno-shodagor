@@ -18,7 +18,7 @@ Never add the secret key to a `NEXT_PUBLIC_*` variable or commit it to Git.
 
 1. Create an R2 bucket.
 2. Create an R2 API token scoped only to Object Read & Write for this bucket.
-3. Configure a custom domain for the bucket, such as `media.swopnoshodagor.shop`. Do not change the domain's existing nameservers or unrelated DNS records.
+3. For staging only, enable the bucket's public R2.dev subdomain and use the exact URL Cloudflare displays as `R2_PUBLIC_BASE_URL`. R2.dev is rate-limited and is not the production delivery endpoint. For production, configure a custom domain such as `media.swopnoshodagor.shop` only after checking the current DNS provider; do not change existing nameservers or unrelated DNS records.
 4. In the bucket CORS policy, allow the exact staging origin `https://swopno-shodagor.netlify.app` (and add the production origin only when production is ready), method `PUT`, request header `Content-Type`, and expose `ETag`.
 5. Add the five variables above to Netlify's staging branch context and redeploy.
 
