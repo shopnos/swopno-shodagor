@@ -7,7 +7,9 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
 
 export async function uploadProductImage(file: File, folder = "gallery"): Promise<string> {
-  if (!firebaseApp) throw new Error("Firebase configuration পাওয়া যায়নি।");\n  const bucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;\n  if (!bucket) throw new Error("Netlify-তে NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET সেট করা হয়নি।");
+  if (!firebaseApp) throw new Error("Firebase configuration পাওয়া যায়নি।");
+  const bucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  if (!bucket) throw new Error("Netlify-তে NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET সেট করা হয়নি।");
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error("JPG, PNG, WebP, AVIF অথবা GIF ছবি নির্বাচন করুন।");
   }
