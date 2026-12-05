@@ -12,8 +12,6 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-
 const hasFirebaseConfig = Object.values(firebaseConfig).every(
   (value) => typeof value === "string" && value.length > 0,
 );
@@ -26,7 +24,7 @@ const hasFirebaseConfig = Object.values(firebaseConfig).every(
 export const firebaseApp: FirebaseApp | null = hasFirebaseConfig
   ? getApps().length > 0
     ? getApp()
-    : initializeApp({ ...firebaseConfig, ...(storageBucket ? { storageBucket } : {}) })
+    : initializeApp(firebaseConfig)
   : null;
 
 export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
