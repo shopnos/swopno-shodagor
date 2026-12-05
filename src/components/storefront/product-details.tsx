@@ -44,7 +44,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
       ? activeColor.imageUrls : product.imageUrls;
     return images.length ? images : ["/placeholder-product.png"];
   }, [product.imageUrls, productType, activeColor]);
-  const embedUrl = youtubeEmbed(product.videoUrl);
+  const embedUrl = youtubeEmbed(product.videoUrl);\n  const hostedVideo = Boolean(product.videoUrl && /\\.(mp4|webm|mov)(?:$|[?#])/i.test(product.videoUrl));\n  const hasVideo = Boolean(embedUrl || hostedVideo);
   const canBuy = product.status === "active" && availableStock > 0 && (productType === "simple" || Boolean(selectedSize?.isActive));
 
   function chooseColor(color: ProductColor) {
@@ -77,7 +77,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt="" />
           </button>)}
-          {embedUrl && <button type="button" className="video-thumb" onClick={() => setVideoOpen(true)} aria-label="পণ্যের ভিডিও দেখুন">
+          {hasVideo && <button type="button" className="video-thumb" onClick={() => setVideoOpen(true)} aria-label="পণ্যের ভিডিও দেখুন">
             <span>▶</span><small>ভিডিও</small>
           </button>}
         </div>
@@ -110,10 +110,10 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
         <button type="button" className="buy-now-button" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</button>
       </section>
 
-      {videoOpen && embedUrl && <div className="media-modal" role="dialog" aria-modal="true" aria-label="পণ্যের ভিডিও" onClick={() => setVideoOpen(false)}>
+      {videoOpen && hasVideo && <div className="media-modal" role="dialog" aria-modal="true" aria-label="পণ্যের ভিডিও" onClick={() => setVideoOpen(false)}>
         <div className="media-modal-content" onClick={(event) => event.stopPropagation()}>
           <button type="button" onClick={() => setVideoOpen(false)} aria-label="বন্ধ করুন">×</button>
-          <iframe src={embedUrl} title={product.name + " product video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          {hostedVideo && product.videoUrl ? <video src={product.videoUrl} controls playsInline preload="metadata" /> : embedUrl ? <iframe src={embedUrl} title={product.name + " product video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : null}
         </div>
       </div>}
 
