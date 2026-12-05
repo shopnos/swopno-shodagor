@@ -68,8 +68,7 @@ export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft:
         name: name.trim(), productType,
         ...(productType === "simple" ? { sku: sku.trim().toUpperCase(), price, salePrice, stockQuantity } : {}),
         videoUrl: videoUrl.trim() || undefined,
-        imageUrls: imageUrlsText.split("
-").map((url) => url.trim()).filter(Boolean),
+        imageUrls: imageUrlsText.split("\n").map((url) => url.trim()).filter(Boolean),
         colors: productType === "variable" ? colors : [],
       });
     } catch (cause) {
@@ -111,9 +110,7 @@ export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft:
                 catch (cause) { setError(cause instanceof Error ? cause.message : "Swatch image upload ব্যর্থ হয়েছে।"); }
                 finally { setUploading(false); event.target.value = ""; }
               }} /></label>
-              <label>এই রঙের ছবি URL (প্রতি লাইনে একটি)<textarea value={color.imageUrls.join("
-")} onChange={(e) => updateColor(ci, { imageUrls: e.target.value.split("
-").map((v) => v.trim()).filter(Boolean) })} /></label>
+              <label>এই রঙের ছবি URL (প্রতি লাইনে একটি)<textarea value={color.imageUrls.join("\n")} onChange={(e) => updateColor(ci, { imageUrls: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })} /></label>
               <label>অথবা এই রঙের একাধিক ছবি আপলোড<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple disabled={!onUploadImage || uploading} onChange={async (event) => {
                 const files = Array.from(event.target.files ?? []);
                 if (!files.length || !onUploadImage) return;
@@ -150,9 +147,7 @@ export function AdminAddProductForm({ onSave, onUploadImage }: { onSave: (draft:
         setUploading(true); setError("");
         try {
           const urls = await Promise.all(files.map((file) => onUploadImage(file, "product-gallery")));
-          setImageUrlsText((current) => [...current.split("
-").map((url) => url.trim()).filter(Boolean), ...urls].join("
-"));
+          setImageUrlsText((current) => [...current.split("\n").map((url) => url.trim()).filter(Boolean), ...urls].join("\n"));
         } catch (cause) { setError(cause instanceof Error ? cause.message : "ছবি আপলোড ব্যর্থ হয়েছে।"); }
         finally { setUploading(false); event.target.value = ""; }
       }} /></label>
