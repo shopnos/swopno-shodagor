@@ -69,6 +69,8 @@ jobs:
         run: npm run test:catalog
       - name: Atomic inventory transaction tests
         run: npm run test:inventory
+      - name: Business report calculation tests
+        run: npm run test:reports
       - name: TypeScript check
         run: npm run typecheck
       - name: ESLint
