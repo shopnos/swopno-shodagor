@@ -11,7 +11,8 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --test tests/firestore.rules.test.mjs\"",
     "test:catalog": "node --experimental-strip-types --test tests/catalog-stock.test.mjs",
     "test:inventory": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --experimental-strip-types --test tests/inventory-transaction.test.mjs\"",
-    "test:reports": "node --experimental-strip-types --test tests/report-summary.test.mjs"
+    "test:reports": "node --experimental-strip-types --test tests/report-summary.test.mjs",
+    "test:pos-idempotency": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --experimental-strip-types --test tests/pos-idempotency.test.mjs\""
   },
   "dependencies": {
     "next": "16.5.0",
