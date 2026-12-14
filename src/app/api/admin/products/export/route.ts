@@ -3,7 +3,6 @@ import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admi
 import { serializeCsv } from "@/lib/server/csv";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const cell = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
 export async function GET(request: Request) {
   try {
     const user = await verifyAdminRequest(request);
@@ -18,7 +17,7 @@ export async function GET(request: Request) {
         Array.isArray(p.tags)?p.tags.join("|"):"",
         p.productType === "variable" && Array.isArray(p.colors) ? JSON.stringify(p.colors) : ""]);
     }
-    const csv = "\uFEFF" + rows.map(row => row.map(cell).join(",")).join("\r\n");
+    const csv = serializeCsv(rows);
     return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="swopno-shodagor-products.csv"', "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
