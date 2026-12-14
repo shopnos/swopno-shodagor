@@ -7,6 +7,7 @@ export type InventoryMutation = {
   productPatch: Record<string, unknown>;
   inventory: InventoryPool;
   unitPrice: number;
+  unitCost?: number;
   sku: string;
   variantName: string;
   imageUrl: string | null;
@@ -26,7 +27,7 @@ export function reserveInventory(product: Record<string, any>, selection: Invent
     return {
       productPatch: { stockQuantity: stock - quantity },
       inventory: { type: "simple" },
-      unitPrice, sku: String(product.sku ?? ""), variantName: "একক পণ্য", imageUrl,
+      unitPrice, ...(Number.isSafeInteger(product.costPrice) ? { unitCost: Number(product.costPrice) } : {}), sku: String(product.sku ?? ""), variantName: "একক পণ্য", imageUrl,
     };
   }
 
@@ -57,7 +58,7 @@ export function reserveInventory(product: Record<string, any>, selection: Invent
   return {
     productPatch: { colors: nextColors },
     inventory: { type: independent ? "size" : "color", colorId: String(color.id), sizeId: String(size.id) },
-    unitPrice, sku: String(size.sku ?? ""), variantName: [color.name, size.size].filter(Boolean).join(" / "),
+    unitPrice, ...(Number.isSafeInteger(size.costPrice ?? color.costPrice) ? { unitCost: Number(size.costPrice ?? color.costPrice) } : {}), sku: String(size.sku ?? ""), variantName: [color.name, size.size].filter(Boolean).join(" / "),
     imageUrl: color.imageUrls?.[0] ?? imageUrl,
   };
 }
