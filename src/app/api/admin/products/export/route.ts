@@ -9,10 +9,10 @@ export async function GET(request: Request) {
     if (user.role !== "super_admin" && user.role !== "manager") return NextResponse.json({ error: "অনুমতি নেই।" }, { status: 403 });
     const { db } = getAdminServices();
     const snap = await db.collection("products").orderBy("createdAt", "desc").limit(5000).get();
-    const rows: unknown[][] = [["id","name","slug","status","productType","categoryName","sku","price","salePrice","stockQuantity","imageUrls","videoUrl","tags","colors"]];
+    const rows: unknown[][] = [["id","name","slug","status","productType","categoryName","sku","price","costPrice","salePrice","stockQuantity","imageUrls","videoUrl","tags","colors"]];
     for (const doc of snap.docs) {
       const p = doc.data();
-      rows.push([doc.id,p.name,p.slug,p.status,p.productType,p.categoryName,p.sku,p.price,p.salePrice,p.stockQuantity,
+      rows.push([doc.id,p.name,p.slug,p.status,p.productType,p.categoryName,p.sku,p.price,p.costPrice,p.salePrice,p.stockQuantity,
         Array.isArray(p.imageUrls)?p.imageUrls.join("|"):"",p.videoUrl,
         Array.isArray(p.tags)?p.tags.join("|"):"",
         p.productType === "variable" && Array.isArray(p.colors) ? JSON.stringify(p.colors) : ""]);
