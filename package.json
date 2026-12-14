@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --test tests/firestore.rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --test tests/firestore.rules.test.mjs\"",
+    "test:catalog": "node --experimental-strip-types --test tests/catalog-stock.test.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
