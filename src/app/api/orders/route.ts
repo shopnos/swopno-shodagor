@@ -24,6 +24,7 @@ type Body = {
 const deliveryFees = { dhaka: 70, nearby: 100, outside: 120 } as const;
 
 function normalizeItems(body: Body): CheckoutLine[] {
+  if (body.items !== undefined && !Array.isArray(body.items)) throw new Error("INVALID_ITEMS");
   const source = Array.isArray(body.items) ? body.items : [{
     productId: body.productId ?? "",
     colorId: body.colorId,
@@ -48,7 +49,7 @@ function normalizeItems(body: Body): CheckoutLine[] {
   return [...combined.values()];
 }
 
-function groupLegacyVariants(rows: FirebaseFirestore.QueryDocumentSnapshot[]): any[] {
+function groupLegacyVariants(rows: Array<{ id: string; data: () => any }>): any[] {
   const grouped = new Map<string, any>();
   rows.forEach((variantDoc) => {
     const row = variantDoc.data();
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
   let body: Body;
   try { body = await request.json() as Body; }
   catch { return NextResponse.json({ error: "সঠিক অর্ডার তথ্য দিন।" }, { status: 400 }); }
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "সঠিক অর্ডার তথ্য দিন।" }, { status: 400 });
 
   let items: CheckoutLine[];
   try { items = normalizeItems(body); }
@@ -100,7 +102,7 @@ export async function POST(request: Request) {
       const previous = await tx.get(requestRef);
       if (previous.exists) return previous.data()!.result;
 
-      const productSnaps = new Map<string, FirebaseFirestore.DocumentSnapshot>();
+      const productSnaps = new Map<string, any>();
       for (const [id, ref] of productRefs) productSnaps.set(id, await tx.get(ref));
 
       const workingProducts = new Map<string, any>();
