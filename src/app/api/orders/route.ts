@@ -40,8 +40,22 @@ export async function POST(request: Request) {
       if (priorRequest.exists) return priorRequest.data()!.result;
       const productSnap = await tx.get(productRef);
       if (!productSnap.exists) throw new Error("PRODUCT_UNAVAILABLE");
-      const product = productSnap.data()!;
+      let product = productSnap.data()!;
       if (product.status !== "active") throw new Error("PRODUCT_UNAVAILABLE");
+      if (product.productType !== "simple" && !Array.isArray(product.colors)) {
+        const legacy = await tx.get(productRef.collection("variants"));
+        const grouped = new Map<string, any>();
+        legacy.docs.forEach((variantDoc) => {
+          const row = variantDoc.data();
+          const name = typeof row.optionName === "string" ? row.optionName : "অন্যান্য";
+          const key = name.toLocaleLowerCase("en");
+          const size = { id: variantDoc.id, sku: row.sku ?? "", size: row.size ?? "এক সাইজ", price: row.price ?? 0, salePrice: row.salePrice, stockQuantity: row.stockQuantity ?? 0, reservedQuantity: row.reservedQuantity ?? 0, isActive: row.isActive !== false };
+          const group = grouped.get(key);
+          if (group) group.sizes.push(size);
+          else grouped.set(key, { id: key || "legacy-option", name, imageUrls: Array.isArray(row.imageUrls) ? row.imageUrls : [], sizes: [size], sortOrder: row.sortOrder ?? 0 });
+        });
+        product = { ...product, colors: [...grouped.values()] };
+      }
       const qty = quantity as number;
       const mutation = reserveInventory(product, { colorId, sizeId, quantity: qty });
       const { unitPrice, sku, variantName, imageUrl, inventory } = mutation;
