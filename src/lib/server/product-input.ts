@@ -45,14 +45,12 @@ function validateSize(size: ProductSizeVariant, seenSkus: Set<string>, errors: s
     return;
   }
   const sku = typeof size.sku === "string" ? size.sku.trim().toUpperCase() : "";
-  if (!sku || sku.length > 80) errors.push("Every size needs a valid SKU.");
-  else if (seenSkus.has(sku)) errors.push(`Duplicate SKU: ${sku}.`);
-  else seenSkus.add(sku);
+  if (sku && sku.length > 80) errors.push("Invalid legacy SKU.");
   if (typeof size.size !== "string" || !size.size.trim() || size.size.length > 40) errors.push("Every variation needs a size name.");
-  if (!isNonNegativeInteger(size.price)) errors.push(`Invalid price for SKU ${sku}.`);
-  if (size.salePrice !== undefined && (!isNonNegativeInteger(size.salePrice) || size.salePrice >= size.price)) errors.push(`Invalid sale price for SKU ${sku}.`);
-  if (!isNonNegativeInteger(size.stockQuantity)) errors.push(`Invalid stock for SKU ${sku}.`);
-  if (!isNonNegativeInteger(size.reservedQuantity ?? 0) || (size.reservedQuantity ?? 0) > size.stockQuantity) errors.push(`Invalid reserved quantity for SKU ${sku}.`);
+  if (size.price !== undefined && !isNonNegativeInteger(size.price)) errors.push(`Invalid legacy price for ${size.size}.`);
+  if (size.salePrice !== undefined && (!isNonNegativeInteger(size.salePrice) || size.salePrice >= (size.price ?? 0))) errors.push(`Invalid legacy sale price for ${size.size}.`);
+  if (size.stockQuantity !== undefined && !isNonNegativeInteger(size.stockQuantity)) errors.push(`Invalid separate stock for ${size.size}.`);
+  if (size.stockQuantity !== undefined && (!isNonNegativeInteger(size.reservedQuantity ?? 0) || (size.reservedQuantity ?? 0) > size.stockQuantity)) errors.push(`Invalid reserved quantity for ${size.size}.`);
   if (typeof size.id !== "string" || !size.id || size.id.length > 100) errors.push("Invalid variation ID.");
 }
 
@@ -96,6 +94,9 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
       errors.push("Every colour/design needs an ID and name.");
       continue;
     }
+    if (!isNonNegativeInteger(color.price)) errors.push(`Invalid regular price for ${color.name}.`);
+    if (color.salePrice !== undefined && (!isNonNegativeInteger(color.salePrice) || color.salePrice >= (color.price ?? 0))) errors.push(`Invalid sale price for ${color.name}.`);
+    if (!isNonNegativeInteger(color.stockQuantity)) errors.push(`Invalid colour stock for ${color.name}.`);
     if (color.swatchImageUrl && !validImageUrl(color.swatchImageUrl)) errors.push(`Invalid swatch image URL for ${color.name}.`);
     if (!Array.isArray(color.imageUrls) || color.imageUrls.length > 20 || color.imageUrls.some((url) => !validImageUrl(url))) errors.push(`Invalid product images for ${color.name}.`);
     if (!Array.isArray(color.sizes) || color.sizes.length < 1 || color.sizes.length > 100) {
