@@ -1,3 +1,5 @@
+/* Firestore document data is runtime-validated at the API boundary. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
 
