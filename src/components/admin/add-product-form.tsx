@@ -39,7 +39,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
   const [salePrice, setSalePrice] = useState<number | undefined>(initialProduct?.salePrice);
   const [stockQuantity, setStockQuantity] = useState(initialProduct?.stockQuantity ?? 0);
   const [videoUrl, setVideoUrl] = useState(initialProduct?.videoUrl ?? "");
-  const [imageUrlsText, setImageUrlsText] = useState(initialProduct?.imageUrls.join("\\n") ?? "");
+  const [imageUrlsText, setImageUrlsText] = useState(initialProduct?.imageUrls.join("\n") ?? "");
   const [colors, setColors] = useState<ProductColor[]>(initialProduct?.colors ? JSON.parse(JSON.stringify(initialProduct.colors)) as ProductColor[] : [blankColor()]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
