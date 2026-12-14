@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 export const runtime = "nodejs";
