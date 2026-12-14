@@ -3,9 +3,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  limit,
-  query,
-  where,
   type DocumentData,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
