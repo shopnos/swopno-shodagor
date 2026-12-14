@@ -1,10 +1,9 @@
 import {NextResponse} from "next/server";import type {QueryDocumentSnapshot} from "firebase-admin/firestore";import {getAdminServices,verifyAdminRequest} from "@/lib/server/firebase-admin";
 export const runtime="nodejs";export const dynamic="force-dynamic";
-function dhakaStart(date:Date){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);return new Date(parts+"T00:00:00+06:00");}
 export async function GET(request:Request){
  try{
   const user=await verifyAdminRequest(request);if(!["super_admin","manager"].includes(String(user.role)))return NextResponse.json({error:"অনুমতি নেই।"},{status:403});
-  const {db}=getAdminServices();const now=new Date();const todayStart=dhakaStart(now);const dhakaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);const monthStart=new Date(dhakaDate.slice(0,7)+"-01T00:00:00+06:00");
+  const {db}=getAdminServices();const now=new Date();const dhakaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);const todayStart=new Date(dhakaDate+"T00:00:00+06:00");const monthStart=new Date(dhakaDate.slice(0,7)+"-01T00:00:00+06:00");
   const [todaySnap,monthSnap,pendingSnap,productSnap]=await Promise.all([
    db.collection("orders").where("createdAt",">=",todayStart).orderBy("createdAt","desc").limit(1000).get(),
    db.collection("orders").where("createdAt",">=",monthStart).orderBy("createdAt","desc").limit(3000).get(),
