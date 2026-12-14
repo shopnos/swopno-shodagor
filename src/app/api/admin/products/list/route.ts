@@ -25,8 +25,16 @@ export async function GET(request: Request) {
         : colors.reduce((total: number, color: { sizes?: unknown[] }) => total + (Array.isArray(color.sizes) ? color.sizes.length : 0), 0);
       const stockQuantity = data.productType === "simple"
         ? (typeof data.stockQuantity === "number" ? data.stockQuantity : 0)
-        : colors.reduce((total: number, color: { sizes?: { stockQuantity?: number; reservedQuantity?: number }[] }) =>
-            total + (color.sizes ?? []).reduce((sum, size) => sum + Math.max(0, (size.stockQuantity ?? 0) - (size.reservedQuantity ?? 0)), 0), 0);
+        : colors.reduce((total: number, color: { stockQuantity?: number; reservedQuantity?: number; sizes?: { stockQuantity?: number; reservedQuantity?: number }[] }) => {
+            const sizes = color.sizes ?? [];
+            const sharedColorStock = sizes.some((size) => size.stockQuantity === undefined)
+              ? Math.max(0, (color.stockQuantity ?? 0) - (color.reservedQuantity ?? 0))
+              : 0;
+            const separateSizeStock = sizes.reduce((sum, size) => sum + (size.stockQuantity === undefined
+              ? 0
+              : Math.max(0, size.stockQuantity - (size.reservedQuantity ?? 0))), 0);
+            return total + sharedColorStock + separateSizeStock;
+          }, 0);
       return {
         id: item.id,
         name: typeof data.name === "string" ? data.name : "নামবিহীন পণ্য",
