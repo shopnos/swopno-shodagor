@@ -67,6 +67,8 @@ jobs:
         run: npm run test:rules
       - name: Catalog stock inheritance tests
         run: npm run test:catalog
+      - name: Public catalog price and stock tests
+        run: npm run test:catalog-summary
       - name: Atomic inventory transaction tests
         run: npm run test:inventory
       - name: Business report calculation tests
