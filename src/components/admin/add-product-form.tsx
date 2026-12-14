@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import type { ProductColor, ProductType, ProductSizeVariant } from "@/types/catalog";
+import type { Product, ProductColor, ProductType, ProductSizeVariant } from "@/types/catalog";
 import { validateColorSizes } from "@/lib/catalog/validation";
 
 export type ProductDraft = {
@@ -27,20 +27,20 @@ const blankColor = (): ProductColor => ({
   id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], price: 0, stockQuantity: 0, sizes: [blankSize()], sortOrder: 0,
 });
 
-export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string>; onUploadVideo?: (file: File, folder?: string) => Promise<string> }) {
-  const [name, setName] = useState("");
-  const [categoryName, setCategoryName] = useState("");
-  const [shortDescription, setShortDescription] = useState("");
-  const [description, setDescription] = useState("");
-  const [tagsText, setTagsText] = useState("");
-  const [productType, setProductType] = useState<ProductType>("simple");
-  const [sku, setSku] = useState("");
-  const [price, setPrice] = useState(0);
-  const [salePrice, setSalePrice] = useState<number | undefined>();
-  const [stockQuantity, setStockQuantity] = useState(0);
-  const [videoUrl, setVideoUrl] = useState("");
-  const [imageUrlsText, setImageUrlsText] = useState("");
-  const [colors, setColors] = useState<ProductColor[]>([blankColor()]);
+export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, initialProduct }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string>; onUploadVideo?: (file: File, folder?: string) => Promise<string>; initialProduct?: Product }) {
+  const [name, setName] = useState(initialProduct?.name ?? "");
+  const [categoryName, setCategoryName] = useState(initialProduct?.categoryName ?? "");
+  const [shortDescription, setShortDescription] = useState(initialProduct?.shortDescription ?? "");
+  const [description, setDescription] = useState(initialProduct?.description ?? "");
+  const [tagsText, setTagsText] = useState(initialProduct?.tags.join(", ") ?? "");
+  const [productType, setProductType] = useState<ProductType>(initialProduct?.productType ?? "simple");
+  const [sku, setSku] = useState(initialProduct?.sku ?? "");
+  const [price, setPrice] = useState(initialProduct?.price ?? 0);
+  const [salePrice, setSalePrice] = useState<number | undefined>(initialProduct?.salePrice);
+  const [stockQuantity, setStockQuantity] = useState(initialProduct?.stockQuantity ?? 0);
+  const [videoUrl, setVideoUrl] = useState(initialProduct?.videoUrl ?? "");
+  const [imageUrlsText, setImageUrlsText] = useState(initialProduct?.imageUrls.join("\\n") ?? "");
+  const [colors, setColors] = useState<ProductColor[]>(initialProduct?.colors ? JSON.parse(JSON.stringify(initialProduct.colors)) as ProductColor[] : [blankColor()]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -88,7 +88,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
 
   return (
     <form className="admin-product-form" onSubmit={submit}>
-      <h1>নতুন পণ্য যোগ করুন</h1>
+      <h1>{initialProduct ? "পণ্য সম্পাদনা" : "নতুন পণ্য যোগ করুন"}</h1>
       <label>পণ্যের নাম<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
       <label>ক্যাটাগরি<input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="যেমন স্মার্টফোন" /></label>
       <label>শর্ট ডেস্ক্রিপশন / সংক্ষিপ্ত বিবরণ<textarea value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} rows={3} maxLength={300} placeholder="পণ্যের সংক্ষিপ্ত পরিচিতি" /></label>
