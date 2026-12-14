@@ -29,7 +29,7 @@ export async function POST(request:Request){
    const draft={
     name:String(record.name).trim(),categoryName:String(record.categoryName??""),shortDescription:String(record.shortDescription??""),
     description:String(record.description??""),tags:String(record.tags??"").split("|").filter(Boolean),productType,
-    ...(productType==="simple"?{sku:String(record.sku??"").trim(),price:Number(record.price),...(String(record.salePrice??"").trim()?{salePrice:Number(record.salePrice)}:{}),stockQuantity:Number(record.stockQuantity)}:{}),
+    ...(productType==="simple"?{sku:String(record.sku??"").trim(),price:Number(record.price),...(String(record.costPrice??"").trim()?{costPrice:Number(record.costPrice)}:{}),...(String(record.salePrice??"").trim()?{salePrice:Number(record.salePrice)}:{}),stockQuantity:Number(record.stockQuantity)}:{}),
     imageUrls:String(record.imageUrls??"").split("|").filter(Boolean),colors:productType==="variable"?colors:[],
     ...(String(record.videoUrl??"").trim()?{videoUrl:String(record.videoUrl)}:{})
    };
