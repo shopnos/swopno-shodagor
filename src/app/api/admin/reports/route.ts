@@ -8,9 +8,11 @@ export const dynamic = "force-dynamic";
 
 function parseDate(value: string | null, fallback: Date) {
   if (!value) return fallback;
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
-  const date = new Date(value + "T00:00:00.000Z");
-  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const calendarDate = new Date(Date.UTC(year, month - 1, day));
+  if (calendarDate.getUTCFullYear() !== year || calendarDate.getUTCMonth() + 1 !== month || calendarDate.getUTCDate() !== day) return null;
+  return new Date(value + "T00:00:00+06:00");
 }
 
 export async function GET(request: Request) {
