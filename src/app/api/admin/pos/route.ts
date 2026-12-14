@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const {db}=getAdminServices(),productRef=db.collection("products").doc(body.productId),orderRef=db.collection("orders").doc(),requestRef=db.collection("posRequests").doc(body.requestId),now=new Date();
   const sale=await db.runTransaction(async tx=>{
    const prior=await tx.get(requestRef);
-   if(prior.exists)return {...(prior.data()!.result as {orderId:string;orderNumber:string;subtotal:number;total:number}),duplicate:true};
+   if(prior.exists){const saved=prior.data()!;if(saved.createdBy!==user.uid)throw new Error("IDEMPOTENCY_KEY_REUSED");return {...(saved.result as {orderId:string;orderNumber:string;subtotal:number;total:number}),duplicate:true};}
    const snap=await tx.get(productRef);if(!snap.exists)throw new Error("PRODUCT_NOT_FOUND");
    const product=snap.data()!;if(product.status!=="active")throw new Error("PRODUCT_UNAVAILABLE");
    const mutation=reserveInventory(product,{colorId:body.colorId,sizeId:body.sizeId,quantity:body.quantity as number}),subtotal=mutation.unitPrice*(body.quantity as number);
@@ -32,8 +32,8 @@ export async function POST(request: Request) {
   return NextResponse.json({success:true,sale},{status:sale.duplicate?200:201});
  }catch(error){
   const message=error instanceof Error?error.message:"";
-  const status=message==="UNAUTHENTICATED"?401:message==="EMAIL_NOT_VERIFIED"?403:message==="OUT_OF_STOCK"?409:message==="PRODUCT_NOT_FOUND"?404:message==="PRODUCT_UNAVAILABLE"||message==="VARIANT_UNAVAILABLE"?422:500;
+  const status=message==="UNAUTHENTICATED"?401:message==="EMAIL_NOT_VERIFIED"?403:message==="IDEMPOTENCY_KEY_REUSED"?409:message==="OUT_OF_STOCK"?409:message==="PRODUCT_NOT_FOUND"?404:message==="PRODUCT_UNAVAILABLE"||message==="VARIANT_UNAVAILABLE"?422:500;
   if(status===500)console.error("POS sale failed:",error);
-  return NextResponse.json({error:status===409?"পর্যাপ্ত স্টক নেই।":status===404?"পণ্য পাওয়া যায়নি।":status===403?"অনুমতি নেই বা ইমেইল যাচাই হয়নি।":"বিক্রয় সম্পন্ন করা যায়নি।"},{status});
+  return NextResponse.json({error:message==="IDEMPOTENCY_KEY_REUSED"?"এই অনুরোধ নম্বরটি অন্য Admin ব্যবহার করেছেন।":status===409?"পর্যাপ্ত স্টক নেই।":status===404?"পণ্য পাওয়া যায়নি।":status===403?"অনুমতি নেই বা ইমেইল যাচাই হয়নি।":"বিক্রয় সম্পন্ন করা যায়নি।"},{status});
  }
 }
