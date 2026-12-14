@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         orderNumber, status: "pending", paymentMethod: "cod",
         customer: { name: customerName.trim(), phone: phone.trim(), address: address.trim() },
         deliveryZone, deliveryFee, note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
-        items: [{ productId, productName: String(product.name ?? ""), variantName, sku, imageUrl, unitPrice, quantity: qty, lineTotal: subtotal, inventory }],
+        items: [{ productId, productName: String(product.name ?? ""), variantName, sku, imageUrl, unitPrice, ...(mutation.unitCost !== undefined ? { unitCost: mutation.unitCost } : {}), quantity: qty, lineTotal: subtotal, inventory }],
         subtotal, total: subtotal + deliveryFee, currency: "BDT", createdAt: now, updatedAt: now,
       });
       const orderResult = { orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
