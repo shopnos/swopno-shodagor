@@ -6,6 +6,10 @@ import { validateColorSizes } from "@/lib/catalog/validation";
 
 export type ProductDraft = {
   name: string;
+  categoryName: string;
+  shortDescription: string;
+  description: string;
+  tags: string[];
   productType: ProductType;
   sku?: string;
   price?: number;
@@ -26,6 +30,10 @@ const blankColor = (): ProductColor => ({
 
 export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string>; onUploadVideo?: (file: File, folder?: string) => Promise<string> }) {
   const [name, setName] = useState("");
+  const [categoryName, setCategoryName] = useState("");
+  const [shortDescription, setShortDescription] = useState("");
+  const [description, setDescription] = useState("");
+  const [tagsText, setTagsText] = useState("");
   const [productType, setProductType] = useState<ProductType>("simple");
   const [sku, setSku] = useState("");
   const [price, setPrice] = useState(0);
@@ -66,7 +74,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
     setSaving(true);
     try {
       await onSave({
-        name: name.trim(), productType,
+        name: name.trim(), categoryName: categoryName.trim(), shortDescription: shortDescription.trim(), description: description.trim(), tags: tagsText.split(",").map((tag) => tag.trim()).filter(Boolean), productType,
         ...(productType === "simple" ? { sku: sku.trim().toUpperCase(), price, salePrice, stockQuantity } : {}),
         videoUrl: videoUrl.trim() || undefined,
         imageUrls: imageUrlsText.split("\n").map((url) => url.trim()).filter(Boolean),
@@ -83,6 +91,10 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
     <form className="admin-product-form" onSubmit={submit}>
       <h1>নতুন পণ্য যোগ করুন</h1>
       <label>পণ্যের নাম<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+      <label>ক্যাটাগরি<input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="যেমন স্মার্টফোন" /></label>
+      <label>শর্ট ডেস্ক্রিপশন / সংক্ষিপ্ত বিবরণ<textarea value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} rows={3} maxLength={300} placeholder="পণ্যের সংক্ষিপ্ত পরিচিতি" /></label>
+      <label>ফুল ডেস্ক্রিপশন / বিস্তারিত বিবরণ<textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={7} maxLength={10000} placeholder="পণ্যের বৈশিষ্ট্য, উপাদান, ব্যবহারবিধি ও অন্যান্য বিস্তারিত তথ্য" /></label>
+      <label>ট্যাগ (কমা দিয়ে আলাদা করুন)<input value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="Samsung, Smartphone, Android" /></label>
       <fieldset><legend>পণ্যের ধরন</legend>
         <label><input type="radio" checked={productType === "simple"} onChange={() => setProductType("simple")} /> Simple Product</label>
         <label><input type="radio" checked={productType === "variable"} onChange={() => setProductType("variable")} /> Variable Product</label>
