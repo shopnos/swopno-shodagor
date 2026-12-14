@@ -25,8 +25,13 @@ export default function AdminOrdersPage() {
 
   useEffect(() => { if (!loading && !user) router.replace("/login"); }, [loading, user, router]);
   useEffect(() => {
-    if (!loading && user && (user.role === "super_admin" || user.role === "manager")) void refresh();
-  }, [loading, user, refresh]);
+    if (loading || !user || (user.role !== "super_admin" && user.role !== "manager")) return;
+    let cancelled = false;
+    getAdminOrders().then((items) => { if (!cancelled) setOrders(items); })
+      .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : "অর্ডার লোড করা যায়নি।"); })
+      .finally(() => { if (!cancelled) setBusy(false); });
+    return () => { cancelled = true; };
+  }, [loading, user]);
 
   async function cancel(order: AdminOrder) {
     if (!window.confirm("এই অর্ডার বাতিল করে স্টক ফেরত দিতে চান?")) return;
