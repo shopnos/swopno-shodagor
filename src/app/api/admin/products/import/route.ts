@@ -39,10 +39,10 @@ export async function POST(request:Request){
    const slug=(p.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"product")+"-"+productRef.id.slice(0,8);
    const colorsDoc=p.productType==="variable"?p.colors.map((color,ci)=>({
     id:color.id,name:color.name.trim(),...(color.swatchImageUrl?{swatchImageUrl:color.swatchImageUrl}:{}),imageUrls:[...color.imageUrls],
-    price:color.price,...(color.salePrice!==undefined?{salePrice:color.salePrice}:{}),stockQuantity:color.stockQuantity,reservedQuantity:0,
+    price:color.price,...(color.costPrice!==undefined?{costPrice:color.costPrice}:{}),...(color.salePrice!==undefined?{salePrice:color.salePrice}:{}),stockQuantity:color.stockQuantity,reservedQuantity:0,
     sortOrder:Number.isSafeInteger(color.sortOrder)?color.sortOrder:ci,
     sizes:color.sizes.map((size,si)=>({id:size.id,size:size.size.trim(),sku:`SS-${productRef.id.slice(0,8).toUpperCase()}-C${String(ci+1).padStart(2,"0")}-S${String(si+1).padStart(2,"0")}`,
-      ...(size.price!==undefined?{price:size.price}:{}),...(size.salePrice!==undefined?{salePrice:size.salePrice}:{}),
+      ...(size.price!==undefined?{price:size.price}:{}),...(size.costPrice!==undefined?{costPrice:size.costPrice}:{}),...(size.salePrice!==undefined?{salePrice:size.salePrice}:{}),
       ...(size.stockQuantity!==undefined?{stockQuantity:size.stockQuantity,reservedQuantity:0}:{}),isActive:size.isActive!==false}))
    })): [];
    const skus=p.productType==="simple"?[p.sku!]:colorsDoc.flatMap(c=>c.sizes.map(s=>s.sku));
