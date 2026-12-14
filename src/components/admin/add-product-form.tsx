@@ -159,7 +159,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
       )}
 
       <label>ভিডিও URL (ঐচ্ছিক, YouTube বা আপলোড করা ভিডিও)<input type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></label>
-      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন
+      <label>অথবা সরাসরি পণ্যের ভিডিও আপলোড করুন (সর্বোচ্চ ৩০ সেকেন্ড)
         <input type="file" accept="video/mp4,video/webm,video/quicktime" disabled={!onUploadVideo || uploadingVideo || saving} onChange={async (event) => {
           const file = event.target.files?.[0];
           if (!file || !onUploadVideo) return;
