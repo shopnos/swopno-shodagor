@@ -2,6 +2,10 @@ import type { ProductColor, ProductSizeVariant, ProductType } from "@/types/cata
 
 export type ProductCreateInput = {
   name: string;
+  categoryName: string;
+  shortDescription: string;
+  description: string;
+  tags: string[];
   productType: ProductType;
   sku?: string;
   price?: number;
@@ -59,6 +63,14 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
   const name = typeof input.name === "string" ? input.name.trim() : "";
   if (!name || name.length > 180) errors.push("Product name is required and must be at most 180 characters.");
   if (input.productType !== "simple" && input.productType !== "variable") errors.push("Product type must be simple or variable.");
+  const categoryName = typeof input.categoryName === "string" ? input.categoryName.trim() : "";
+  const shortDescription = typeof input.shortDescription === "string" ? input.shortDescription.trim() : "";
+  const description = typeof input.description === "string" ? input.description.trim() : "";
+  const tags = Array.isArray(input.tags) ? input.tags : [];
+  if (categoryName.length > 120) errors.push("Category name must be at most 120 characters.");
+  if (shortDescription.length > 300) errors.push("Short description must be at most 300 characters.");
+  if (description.length > 10000) errors.push("Description must be at most 10000 characters.");
+  if (tags.length > 30 || tags.some((tag) => typeof tag !== "string" || !tag.trim() || tag.length > 40)) errors.push("Use at most 30 valid tags, each no longer than 40 characters.");
   const imageUrls = Array.isArray(input.imageUrls) ? input.imageUrls : [];
   if (imageUrls.length > 20 || imageUrls.some((url) => !validImageUrl(url))) errors.push("Product images must be valid HTTP(S) URLs (maximum 20).");
   const videoUrl = typeof input.videoUrl === "string" && input.videoUrl.trim() ? input.videoUrl.trim() : undefined;
@@ -71,7 +83,7 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
     if (input.salePrice !== undefined && (!isNonNegativeInteger(input.salePrice) || input.salePrice >= Number(input.price))) errors.push("Sale price must be lower than regular price.");
     if (!isNonNegativeInteger(input.stockQuantity)) errors.push("A valid stock quantity is required.");
     if (errors.length) return { valid: false, errors };
-    return { valid: true, value: { name, productType: "simple", sku, price: input.price as number, ...(input.salePrice !== undefined ? { salePrice: input.salePrice as number } : {}), stockQuantity: input.stockQuantity as number, imageUrls: imageUrls as string[], colors: [], ...(videoUrl ? { videoUrl } : {}) } };
+    return { valid: true, value: { name, categoryName, shortDescription, description, tags: tags.map((tag) => tag.trim()).filter(Boolean), productType: "simple", sku, price: input.price as number, ...(input.salePrice !== undefined ? { salePrice: input.salePrice as number } : {}), stockQuantity: input.stockQuantity as number, imageUrls: imageUrls as string[], colors: [], ...(videoUrl ? { videoUrl } : {}) } };
   }
 
   if (!Array.isArray(input.colors) || input.colors.length < 1 || input.colors.length > 100) errors.push("Variable products need 1 to 100 colour/design groups.");
@@ -93,5 +105,5 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
     for (const size of color.sizes) validateSize(size, seenSkus, errors);
   }
   if (errors.length) return { valid: false, errors };
-  return { valid: true, value: { name, productType: "variable", colors, imageUrls: imageUrls as string[], ...(videoUrl ? { videoUrl } : {}) } };
+  return { valid: true, value: { name, categoryName, shortDescription, description, tags: tags.map((tag) => tag.trim()).filter(Boolean), productType: "variable", colors, imageUrls: imageUrls as string[], ...(videoUrl ? { videoUrl } : {}) } };
 }
