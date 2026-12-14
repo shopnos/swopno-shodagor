@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Body = {
-  productId?: string; colorId?: string; sizeId?: string; quantity?: number;
+  requestId?: string; productId?: string; colorId?: string; sizeId?: string; quantity?: number;
   customerName?: string; phone?: string; address?: string;
   deliveryZone?: "dhaka" | "nearby" | "outside"; note?: string;
 };
@@ -19,8 +19,8 @@ export async function POST(request: Request) {
   let body: Body;
   try { body = await request.json() as Body; }
   catch { return NextResponse.json({ error: "সঠিক অর্ডার তথ্য দিন।" }, { status: 400 }); }
-  const { productId, colorId, sizeId, quantity, customerName, phone, address, deliveryZone } = body;
-  if (!productId || productId.length > 128 || !Number.isSafeInteger(quantity) || !quantity || quantity < 1 || quantity > 20 ||
+  const { requestId, productId, colorId, sizeId, quantity, customerName, phone, address, deliveryZone } = body;
+  if (!requestId || !/^[a-f0-9-]{36}$/i.test(requestId) || !productId || productId.length > 128 || !Number.isSafeInteger(quantity) || !quantity || quantity < 1 || quantity > 20 ||
       !customerName?.trim() || customerName.trim().length > 100 ||
       !phone?.trim() || !/^[+0-9()\s-]{8,20}$/.test(phone.trim()) ||
       !address?.trim() || address.trim().length > 500 ||
@@ -32,8 +32,11 @@ export async function POST(request: Request) {
     const { db } = getAdminServices();
     const productRef = db.collection("products").doc(productId);
     const orderRef = db.collection("orders").doc();
+    const requestRef = db.collection("orderRequests").doc(requestId);
     const now = new Date();
     const result = await db.runTransaction(async (tx) => {
+      const priorRequest = await tx.get(requestRef);
+      if (priorRequest.exists) return priorRequest.data()!.result;
       const productSnap = await tx.get(productRef);
       if (!productSnap.exists) throw new Error("PRODUCT_UNAVAILABLE");
       const product = productSnap.data()!;
@@ -89,7 +92,9 @@ export async function POST(request: Request) {
         items: [{ productId, productName: String(product.name ?? ""), variantName, sku, imageUrl, unitPrice, quantity: qty, lineTotal: subtotal, inventory }],
         subtotal, total: subtotal + deliveryFee, currency: "BDT", createdAt: now, updatedAt: now,
       });
-      return { orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
+      const orderResult = { orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
+      tx.create(requestRef, { orderId: orderRef.id, result: orderResult, createdAt: now });
+      return orderResult;
     });
     return NextResponse.json({ success: true, order: result }, { status: 201 });
   } catch (error) {
