@@ -90,3 +90,28 @@ export async function updateAdminProduct(productId: string, draft: unknown) {
   if (!response.ok) throw new Error([result.error, ...(result.details ?? [])].filter(Boolean).join(" "));
   return result.product;
 }
+
+export type AdminOrder = {
+  id: string; orderNumber: string; status: string; paymentMethod: string;
+  customer: { name?: string; phone?: string; address?: string };
+  items: { productName?: string; variantName?: string; quantity?: number; unitPrice?: number; lineTotal?: number }[];
+  subtotal: number; deliveryFee: number; total: number; createdAt: string | null;
+};
+
+export async function getAdminOrders(): Promise<AdminOrder[]> {
+  const token = await getBearerToken();
+  const response = await fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  const result = await response.json().catch(() => ({})) as { error?: string; orders?: AdminOrder[] };
+  if (!response.ok) throw new Error(result.error ?? "অর্ডার লোড করা যায়নি।");
+  return result.orders ?? [];
+}
+
+export async function cancelAdminOrder(orderId: string) {
+  const token = await getBearerToken();
+  const response = await fetch("/api/admin/orders/" + encodeURIComponent(orderId) + "/cancel", {
+    method: "POST", headers: { Authorization: `Bearer ${token}` },
+  });
+  const result = await response.json().catch(() => ({})) as { error?: string };
+  if (!response.ok) throw new Error(result.error ?? "অর্ডার বাতিল করা যায়নি।");
+  return result;
+}
