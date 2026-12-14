@@ -22,6 +22,7 @@ export function IntegrationSettings({ initialValue = defaults, onSave }: {
 }) {
   const [flags, setFlags] = useState(initialValue);
   const [saving, setSaving] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize server-loaded settings when the prop changes.
   useEffect(() => setFlags(initialValue), [initialValue]);
   const items: { key: keyof IntegrationFlags; label: string; note: string }[] = [
     { key: "bkashEnabled", label: "bKash Payment", note: "ডিফল্ট OFF, COD চালু থাকবে।" },
