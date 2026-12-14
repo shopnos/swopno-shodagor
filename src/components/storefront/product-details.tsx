@@ -7,6 +7,7 @@ import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
 type Props = {
   product: Product;
   onProceedToCheckout: (selection: { productId: string; colorId?: string; sizeId?: string; quantity: number }) => void;
+  onAddToCart: (selection: { productId: string; colorId?: string; sizeId?: string; quantity: number }) => void;
 };
 
 function youtubeEmbed(url?: string): string | null {
@@ -20,7 +21,7 @@ function youtubeEmbed(url?: string): string | null {
   } catch { return null; }
 }
 
-export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
+export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }: Props) {
   // Legacy product documents have no productType; treat them as variable during migration.
   const productType = product.productType ?? "variable";
   const colors = productType === "variable" ? (product.colors ?? []) : [];
@@ -59,6 +60,11 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
     if (!canBuy) return;
     setQuantity(1);
     setSheetOpen(true);
+  }
+  function addToCart() {
+    if (!canBuy || quantity > availableStock) return;
+    onAddToCart({ productId: product.id, colorId: activeColor?.id, sizeId: selectedSize?.id, quantity });
+    setSheetOpen(false);
   }
   function proceed() {
     if (!canBuy || quantity > availableStock) return;
@@ -138,7 +144,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
             })}</div>
           </>}
           <div className="quantity-control"><span>পরিমাণ</span><div><button type="button" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button><strong>{quantity}</strong><button type="button" disabled={quantity >= availableStock} onClick={() => setQuantity((q) => Math.min(availableStock, q + 1))}>+</button></div></div>
-          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("en-US")}</strong></div><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>Checkout-এ এগিয়ে যান</button></div>
+          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("en-US")}</strong></div><div className="grid gap-2"><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</button><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই Checkout করুন</button></div></div>
         </section>
       </div>}
     </main>
