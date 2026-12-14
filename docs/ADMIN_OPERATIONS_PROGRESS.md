@@ -19,6 +19,10 @@ All changes below are committed only to `setup/development-environment`. Do not 
 - Refunds, returns, payment gateway reconciliation, taxes and formal accounting journals are not yet modeled. Delivery charges are excluded from product revenue. Record actual courier and operating expenses in the expense ledger.
 - Inventory purchase is represented through product cost price and cost of goods sold, not as a second expense entry, to avoid double counting.
 
+## Latest CI correction
+
+The previous CI run identified TypeScript typing issues in the dashboard stock aggregation and expense report reducer. Explicit types were added. A fresh CI run is required to validate these fixes.
+
 ## Still requires hosted/live verification
 - Confirm ImageKit environment variables in the hosting environment and perform real image/video uploads.
 - End-to-end test COD checkout, stock contention across simultaneous orders, POS, packer transitions, delivery confirmation and expense/profit reports against the hosted Firebase project.
