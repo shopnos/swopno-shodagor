@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export function getCatalogPrice(product: Record<string, any>): number {
   if (product.productType === "simple") return Number(product.salePrice ?? product.price ?? 0);
   const colors = Array.isArray(product.colors) ? product.colors : [];
