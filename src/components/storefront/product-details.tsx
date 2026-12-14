@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Product, ProductColor } from "@/types/catalog";
-import { getAvailableColorSizeStock, getAvailableStock } from "@/lib/catalog/validation";
+import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
 
 type Props = {
   product: Product;
@@ -51,7 +51,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
 
   function chooseColor(color: ProductColor) {
     setColorId(color.id);
-    setSizeId(color.sizes.find((size) => size.isActive && getAvailableStock(size) > 0)?.id ?? color.sizes[0]?.id ?? "");
+    setSizeId(color.sizes.find((size) => size.isActive && getAvailableColorSizeStock(color, size) > 0)?.id ?? color.sizes[0]?.id ?? "");
     setQuantity(1);
     setImageIndex(0);
   }
@@ -101,7 +101,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
           </div></div>
           <div className="size-options"><h2>Size</h2><div className="size-row">
             {(activeColor?.sizes ?? []).map((size) => {
-              const stock = getAvailableColorSizeStock(activeColor ?? color, size);
+              const stock = activeColor ? getAvailableColorSizeStock(activeColor, size) : 0;
               const disabled = !size.isActive || stock === 0;
               return <button type="button" key={size.id} disabled={disabled} aria-pressed={selectedSize?.id === size.id} className={selectedSize?.id === size.id ? "size-button selected" : "size-button"} onClick={() => { setSizeId(size.id); setQuantity(1); }}>
                 {size.size}{disabled && <span aria-hidden="true"> ×</span>}
