@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Test CSV import and export round-trip
         run: npm run test:csv
       - name: Test order workflow transitions
