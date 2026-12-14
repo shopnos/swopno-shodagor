@@ -9,6 +9,10 @@ on:
       - setup/development-environment
   workflow_dispatch:
 
+concurrency:
+  group: validate-development-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
