@@ -62,15 +62,18 @@ export async function POST(request: Request) {
           name: color.name.trim(),
           ...(color.swatchImageUrl ? { swatchImageUrl: color.swatchImageUrl } : {}),
           imageUrls: [...color.imageUrls],
+          price: color.price,
+          ...(color.salePrice !== undefined ? { salePrice: color.salePrice } : {}),
+          stockQuantity: color.stockQuantity,
+          reservedQuantity: 0,
           sortOrder: Number.isSafeInteger(color.sortOrder) && color.sortOrder >= 0 ? color.sortOrder : colorIndex,
-          sizes: color.sizes.map((size) => ({
+          sizes: color.sizes.map((size, sizeIndex) => ({
             id: size.id,
             size: size.size.trim(),
-            sku: size.sku.trim().toUpperCase(),
-            price: size.price,
+            sku: `SS-${productRef.id.slice(0, 8).toUpperCase()}-C${String(colorIndex + 1).padStart(2, "0")}-S${String(sizeIndex + 1).padStart(2, "0")}`,
+            ...(size.price !== undefined ? { price: size.price } : {}),
             ...(size.salePrice !== undefined ? { salePrice: size.salePrice } : {}),
-            stockQuantity: size.stockQuantity,
-            reservedQuantity: size.reservedQuantity ?? 0,
+            ...(size.stockQuantity !== undefined ? { stockQuantity: size.stockQuantity, reservedQuantity: size.reservedQuantity ?? 0 } : {}),
             isActive: size.isActive !== false,
           })),
         })),
@@ -87,7 +90,9 @@ export async function POST(request: Request) {
 
     const skus = product.productType === "simple"
       ? [product.sku as string]
-      : product.colors.flatMap((color) => color.sizes.map((size) => size.sku.trim().toUpperCase()));
+      : product.colors.flatMap((color, colorIndex) => color.sizes.map((_, sizeIndex) =>
+          `SS-${productRef.id.slice(0, 8).toUpperCase()}-C${String(colorIndex + 1).padStart(2, "0")}-S${String(sizeIndex + 1).padStart(2, "0")}`,
+        ));
     const uniqueSkus = [...new Set(skus)];
     if (uniqueSkus.length !== skus.length) {
       return NextResponse.json({ error: "Duplicate SKU found in this product." }, { status: 422 });
