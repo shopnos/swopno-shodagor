@@ -50,6 +50,7 @@ export default function AdminReportsPage() {
 
   useEffect(() => {
     if (loading || !user || (user.role !== "super_admin" && user.role !== "manager")) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetches the initial report after auth/role verification.
     void loadReport();
     // Initial report is loaded after role verification; filters load on button click.
     // eslint-disable-next-line react-hooks/exhaustive-deps
