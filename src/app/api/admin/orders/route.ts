@@ -1,5 +1,4 @@
 /* Firestore order records are returned as a bounded, role-protected admin view. */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
 
