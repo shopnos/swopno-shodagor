@@ -1,0 +1,30 @@
+name: POS Idempotency Test
+on:
+  push:
+    branches:
+      - setup/development-environment
+  pull_request:
+    branches:
+      - setup/development-environment
+permissions:
+  contents: read
+jobs:
+  pos-idempotency:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        run: npm ci
+      - name: Test POS duplicate request handling
+        run: npm run test:pos-idempotency
