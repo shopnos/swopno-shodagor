@@ -26,12 +26,10 @@ export function CheckoutPreview() {
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState<{ orderNumber: string; total: number } | null>(null);
 
+  const invalidSelection = !productId || !slug || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20;
+
   useEffect(() => {
-    if (!productId || !slug || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20) {
-      setError("পণ্যের নির্বাচন সঠিক নয়। পণ্যের পেজ থেকে আবার নির্বাচন করুন।");
-      setLoading(false);
-      return;
-    }
+    if (invalidSelection) return;
     let cancelled = false;
     fetch("/api/store/products/" + encodeURIComponent(slug), { cache: "no-store" })
       .then(async (r) => { if (!r.ok) throw new Error("পণ্যটি পাওয়া যাচ্ছে না।"); return r.json(); })
@@ -39,7 +37,7 @@ export function CheckoutPreview() {
       .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : "পণ্য লোড করা যায়নি।"); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [productId, slug, quantity]);
+  }, [productId, slug, quantity, invalidSelection]);
 
   const color = product?.colors?.find((item) => item.id === colorId);
   const size = color?.sizes.find((item) => item.id === sizeId);
@@ -71,6 +69,7 @@ export function CheckoutPreview() {
     finally { setBusy(false); }
   }
 
+  if (invalidSelection) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p>পণ্যের নির্বাচন সঠিক নয়। পণ্যের পেজ থেকে আবার নির্বাচন করুন।</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
   if (loading) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center">পণ্যের তথ্য যাচাই হচ্ছে...</main>;
   if (confirmed) return <main className="mx-auto min-h-screen max-w-xl bg-white px-5 py-12 text-[#172c27]"><section className="rounded-2xl border border-[#dce8df] p-6"><h1 className="text-2xl font-bold">অর্ডার গ্রহণ করা হয়েছে</h1><p className="mt-3">অর্ডার নম্বর: <strong>{confirmed.orderNumber}</strong></p><p className="mt-2">সর্বমোট: <strong>৳{confirmed.total.toLocaleString("bn-BD")}</strong></p><p className="mt-4 text-sm leading-7">পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করবেন। অর্ডার নিশ্চিত করতে আমাদের প্রতিনিধি প্রয়োজনে যোগাযোগ করবেন।</p><Link href="/" className="mt-6 inline-block rounded-lg bg-[#123b32] px-5 py-3 font-semibold text-white">শপে ফিরে যান</Link></section></main>;
   if (!product) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p role="alert">{error}</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
