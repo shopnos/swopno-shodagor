@@ -24,6 +24,9 @@ export async function POST(request:Request){
    const rawProductType=String(record.productType).trim();
    if(rawProductType!=="simple"&&rawProductType!=="variable"){errors.push("লাইন "+(i+1)+": productType অবশ্যই simple অথবা variable হতে হবে।");continue;}
    const productType=rawProductType;
+   if(productType==="simple"&&["sku","price","stockQuantity"].some((key)=>!String(record[key]??"").trim())){
+    errors.push("লাইন "+(i+1)+": Simple পণ্যের SKU, price ও stockQuantity পূরণ করতে হবে।");continue;
+   }
    const draft={
     name:String(record.name).trim(),categoryName:String(record.categoryName??""),shortDescription:String(record.shortDescription??""),
     description:String(record.description??""),tags:String(record.tags??"").split("|").filter(Boolean),productType,
@@ -56,7 +59,12 @@ export async function POST(request:Request){
      for(const item of refs)tx.create(item.ref,{sku:item.sku,productId:productRef.id,createdAt:now});
      tx.create(db.collection("auditLogs").doc(),{action:"catalog_product_imported",actorUid:user.uid,targetId:productRef.id,targetType:"product",createdAt:now});
     }); imported++;
-   }catch{errors.push("লাইন "+(i+1)+": SKU আগে থেকেই ব্যবহৃত হয়েছে বা সংরক্ষণ ব্যর্থ।");}
+   }catch(error){
+    const reason=error instanceof Error?error.message:"";
+    errors.push(reason==="DUPLICATE_SKU"
+      ?"লাইন "+(i+1)+": SKU আগে থেকেই ব্যবহৃত হয়েছে।"
+      :"লাইন "+(i+1)+": পণ্য সংরক্ষণে সমস্যা হয়েছে; আবার চেষ্টা করুন।");
+   }
   }
   return NextResponse.json({success:true,imported,errors});
  }catch(error){const m=error instanceof Error?error.message:"";const status=m==="UNAUTHENTICATED"?401:m==="EMAIL_NOT_VERIFIED"?403:400;return NextResponse.json({error:m==="CSV_QUOTE_ERROR"?"CSV quotation সঠিক নয়।":"CSV Import করা যায়নি।"},{status});}
