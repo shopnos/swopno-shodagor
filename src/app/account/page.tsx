@@ -70,6 +70,7 @@ export default function AccountPage() {
             <Link href="/admin/inventory" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">স্টক রিপোর্ট</Link>
             <Link href="/admin/products/import" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">CSV Import</Link>
             <Link href="/admin/products/export" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">CSV Export</Link>
+            <Link href="/admin/profit-loss" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">লাভ-ক্ষতি ও খরচ</Link>
             {user.role === "super_admin" && <Link href="/admin/staff" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">কর্মী ও ভূমিকা</Link>}
             {user.role === "super_admin" && <Link href="/admin/integrations" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">Integration Settings</Link>}
           </div>
