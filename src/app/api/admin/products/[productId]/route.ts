@@ -73,7 +73,7 @@ export async function PUT(request: Request, context: { params: Promise<{ product
         ...old, id: productId, name: product.name, categoryName: product.categoryName,
         shortDescription: product.shortDescription, description: product.description, tags: product.tags,
         productType: product.productType, imageUrls: product.imageUrls, colors,
-        ...(product.productType === "simple" ? { sku: product.sku, price: product.price, ...(product.salePrice !== undefined ? { salePrice: product.salePrice } : {}), stockQuantity: product.stockQuantity } : {}),
+        ...(product.productType === "simple" ? { sku: product.sku, price: product.price, salePrice: product.salePrice !== undefined ? product.salePrice : FieldValue.delete(), stockQuantity: product.stockQuantity } : {}),
         ...(product.productType === "variable" ? { sku: FieldValue.delete(), price: FieldValue.delete(), salePrice: FieldValue.delete(), stockQuantity: FieldValue.delete() } : {}),
         ...(product.videoUrl ? { videoUrl: product.videoUrl } : { videoUrl: FieldValue.delete() }),
         variantCount: colors.reduce((n, color) => n + color.sizes.length, 0), updatedAt: now, updatedBy: user.uid,
