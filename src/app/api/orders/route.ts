@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
+import { reserveInventory } from "@/lib/server/inventory";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,45 +43,9 @@ export async function POST(request: Request) {
       const product = productSnap.data()!;
       if (product.status !== "active") throw new Error("PRODUCT_UNAVAILABLE");
       const qty = quantity as number;
-      let unitPrice = 0, sku = "", variantName = "একক পণ্য", imageUrl: string | null = product.imageUrls?.[0] ?? null;
-      let inventory: Record<string, string> = { type: "simple" };
-      let productUpdate: Record<string, unknown> = {};
-
-      if (product.productType === "simple") {
-        const stock = Number(product.stockQuantity ?? 0);
-        const reserved = Number(product.reservedQuantity ?? 0);
-        if (!Number.isSafeInteger(stock) || stock - reserved < qty) throw new Error("OUT_OF_STOCK");
-        unitPrice = Number(product.salePrice ?? product.price);
-        sku = String(product.sku ?? "");
-        productUpdate = { stockQuantity: stock - qty, updatedAt: now };
-      } else {
-        const colors = Array.isArray(product.colors) ? product.colors : [];
-        const colorIndex = colors.findIndex((c: any) => c.id === colorId);
-        if (colorIndex < 0) throw new Error("VARIANT_UNAVAILABLE");
-        const color = colors[colorIndex];
-        const sizeIndex = Array.isArray(color.sizes) ? color.sizes.findIndex((s: any) => s.id === sizeId) : -1;
-        if (sizeIndex < 0) throw new Error("VARIANT_UNAVAILABLE");
-        const size = color.sizes[sizeIndex];
-        if (size.isActive === false) throw new Error("VARIANT_UNAVAILABLE");
-        const independent = size.stockQuantity !== undefined;
-        const poolStock = Number(independent ? size.stockQuantity : color.stockQuantity ?? 0);
-        const poolReserved = Number(independent ? size.reservedQuantity ?? 0 : color.reservedQuantity ?? 0);
-        if (!Number.isSafeInteger(poolStock) || poolStock - poolReserved < qty) throw new Error("OUT_OF_STOCK");
-        unitPrice = Number(size.salePrice ?? color.salePrice ?? size.price ?? color.price);
-        sku = String(size.sku ?? "");
-        variantName = [color.name, size.size].filter(Boolean).join(" / ");
-        imageUrl = color.imageUrls?.[0] ?? imageUrl;
-        inventory = { type: independent ? "size" : "color", colorId: String(color.id), sizeId: String(size.id) };
-        const nextColors = colors.map((c: any, ci: number) => {
-          if (ci !== colorIndex) return c;
-          if (independent) {
-            return { ...c, sizes: c.sizes.map((s: any, si: number) => si === sizeIndex ? { ...s, stockQuantity: poolStock - qty } : s) };
-          }
-          return { ...c, stockQuantity: poolStock - qty };
-        });
-        productUpdate = { colors: nextColors, updatedAt: now };
-      }
-      if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) throw new Error("INVALID_PRICE");
+      const mutation = reserveInventory(product, { colorId, sizeId, quantity: qty });
+      const { unitPrice, sku, variantName, imageUrl, inventory } = mutation;
+      const productUpdate = { ...mutation.productPatch, updatedAt: now };
       const subtotal = unitPrice * qty;
       const deliveryFee = deliveryFees[deliveryZone];
       const orderNumber = "SS-" + now.getTime().toString(36).toUpperCase() + "-" + randomUUID().slice(0, 5).toUpperCase();
