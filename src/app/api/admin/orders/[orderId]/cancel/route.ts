@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
+import { restoreInventory, type InventoryPool } from "@/lib/server/inventory";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,25 +30,8 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
         if (!snap?.exists) throw new Error("PRODUCT_MISSING");
         const product = snap.data()!;
         const qty = Number(item.quantity);
-        const pool = item.inventory ?? { type: product.productType === "simple" ? "simple" : "color" };
-        if (!Number.isSafeInteger(qty) || qty < 1) throw new Error("INVALID_ORDER_ITEM");
-        if (pool.type === "simple") {
-          tx.update(snap.ref, { stockQuantity: Number(product.stockQuantity ?? 0) + qty, updatedAt: new Date() });
-        } else {
-          const colors = Array.isArray(product.colors) ? [...product.colors] : [];
-          const ci = colors.findIndex((c: any) => c.id === pool.colorId);
-          if (ci < 0) throw new Error("INVENTORY_POOL_MISSING");
-          if (pool.type === "size") {
-            const sizes = [...(colors[ci].sizes ?? [])];
-            const si = sizes.findIndex((s: any) => s.id === pool.sizeId);
-            if (si < 0) throw new Error("INVENTORY_POOL_MISSING");
-            sizes[si] = { ...sizes[si], stockQuantity: Number(sizes[si].stockQuantity ?? 0) + qty };
-            colors[ci] = { ...colors[ci], sizes };
-          } else {
-            colors[ci] = { ...colors[ci], stockQuantity: Number(colors[ci].stockQuantity ?? 0) + qty };
-          }
-          tx.update(snap.ref, { colors, updatedAt: new Date() });
-        }
+        const pool = (item.inventory ?? { type: product.productType === "simple" ? "simple" : "color", colorId: "", sizeId: "" }) as InventoryPool;
+        tx.update(snap.ref, { ...restoreInventory(product, pool, qty), updatedAt: new Date() });
       }
       tx.update(orderRef, { status: "cancelled", cancelledAt: new Date(), cancelledBy: user.uid, updatedAt: new Date() });
     });
