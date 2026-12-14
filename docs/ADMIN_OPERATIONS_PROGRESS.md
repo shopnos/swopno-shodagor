@@ -1,18 +1,25 @@
 # Admin operations progress (development branch)
 
-This work is being prepared on `setup/development-environment`. Do not merge to `main` or deploy to production until CI and a hosted end-to-end test pass.
+All changes below are committed only to `setup/development-environment`. Do not merge to `main` or deploy to production until CI and hosted end-to-end tests pass.
 
-## Implemented in this development batch
-- POS endpoint: transactionally reserves stock and writes a completed POS sale. Only active products are accepted. Cash/mobile are operator-recorded payment methods, not gateway verification.
-- POS screen: selects products and supports colour/size variants.
-- Product CSV export: up to 5,000 parent products. Variable-product variant rows are not yet included.
-- Product CSV import: up to 100 simple products per request, up to 2 MB; creates Draft products and checks SKU uniqueness. Variable product import is not supported yet.
-- Stock report: available stock across simple and variable products, low-stock and out-of-stock counts.
-- Integration flags: Super Admin can save bKash/SMS/Courier/Fraud-checker enable flags in Firestore. Flags do not activate providers; credentials and provider-specific implementation remain required.
-- Product form already supports direct ImageKit image/video uploads when the ImageKit environment variables are configured.
+## Implemented in code
+- POS sale endpoint and screen with transactional stock reservation and audit log.
+- Product CSV import/export supports simple products and variable products. Variable colour/size data is stored as JSON in the `colors` CSV column. Import creates Draft products and checks generated SKU uniqueness. Limit: 100 products / 2 MB per import; export up to 5,000 products.
+- Stock report for simple and variable products.
+- Admin dashboard with daily/monthly order and sales summaries, pending orders, active products and low-stock products. Dashboard reads are bounded; the API indicates when result limits are reached.
+- Super Admin staff role screen and API. Manager, Packer and Customer claims can be assigned to existing Firebase Auth accounts. Role changes revoke refresh tokens; users must sign in again. Super Admin roles cannot be changed from this screen.
+- Packer queue supports pending -> processing -> shipped. Manager/Super Admin can confirm shipped -> delivered and record COD payment as paid. Cancellation restores inventory for pending orders.
+- Product cost price fields for simple products and colour/size variations. Cost price is snapshotted onto new COD and POS order line items.
+- Expense ledger and date-filtered profit/loss report. The report includes delivered product revenue, snapshotted cost of goods and recorded expenses. Missing cost snapshots are counted and clearly mark the report incomplete.
+- Future integration flags for bKash/SMS/Courier/Fraud-checker. These flags do not activate providers; credentials and provider-specific implementation remain required.
+- Product form includes direct ImageKit image/video upload controls. Upload requires the three ImageKit environment variables documented in `docs/R2_MEDIA_SETUP.md`.
 
-## Remaining work / limitations
-- Profit and loss is not reliable until cost price, expense, refunds/returns and payment reconciliation are modeled. Do not infer profit from sales revenue.
-- CSV variable-product import/export and richer stock movement ledger are not included in this batch.
-- Role claims are verified server-side; this app does not yet provide a staff-role management screen or full packer workflow.
-- Full live checkout/POS concurrency and media upload tests require a working hosted deployment.
+## Accounting limitations
+- Historical orders created before cost-price snapshots will have missing cost values; the report will not claim a complete profit figure for them.
+- Refunds, returns, payment gateway reconciliation, taxes and formal accounting journals are not yet modeled. Delivery charges are excluded from product revenue. Record actual courier and operating expenses in the expense ledger.
+- Inventory purchase is represented through product cost price and cost of goods sold, not as a second expense entry, to avoid double counting.
+
+## Still requires hosted/live verification
+- Confirm ImageKit environment variables in the hosting environment and perform real image/video uploads.
+- End-to-end test COD checkout, stock contention across simultaneous orders, POS, packer transitions, delivery confirmation and expense/profit reports against the hosted Firebase project.
+- Netlify production deployment is currently blocked by the Free-plan monthly credit limit. No production deployment has been performed by this batch.
