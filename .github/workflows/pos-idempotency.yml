@@ -26,5 +26,7 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm ci
+      - name: Test CSV import and export round-trip
+        run: npm run test:csv
       - name: Test POS duplicate request handling
         run: npm run test:pos-idempotency
