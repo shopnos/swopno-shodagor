@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type IntegrationFlags = {
   bkashEnabled: boolean;
@@ -22,6 +22,7 @@ export function IntegrationSettings({ initialValue = defaults, onSave }: {
 }) {
   const [flags, setFlags] = useState(initialValue);
   const [saving, setSaving] = useState(false);
+  useEffect(() => setFlags(initialValue), [initialValue]);
   const items: { key: keyof IntegrationFlags; label: string; note: string }[] = [
     { key: "bkashEnabled", label: "bKash Payment", note: "ডিফল্ট OFF, COD চালু থাকবে।" },
     { key: "smsEnabled", label: "SMS Gateway", note: "Paid SMS সংযোগের জন্য।" },
