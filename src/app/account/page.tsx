@@ -63,6 +63,7 @@ export default function AccountPage() {
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
             <Link href="/admin/products" className="rounded-lg bg-[#123b32] px-4 py-3 text-center text-sm font-semibold text-white">পণ্য ব্যবস্থাপনা</Link>
             <Link href="/admin/products/new" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">নতুন পণ্য যোগ করুন</Link>
+            <Link href="/admin/orders" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">অর্ডার ব্যবস্থাপনা</Link>
           </div>
         )}
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">সেশন যাচাইয়ে সমস্যা হয়েছে। আবার লগইন করুন।</p>}
