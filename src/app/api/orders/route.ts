@@ -1,6 +1,7 @@
+/* Firestore document data is runtime-validated at the API boundary. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { FieldValue } from "firebase-admin/firestore";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 
 export const runtime = "nodejs";
