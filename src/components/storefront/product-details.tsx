@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Product, ProductColor } from "@/types/catalog";
-import { getAvailableStock } from "@/lib/catalog/validation";
+import { getAvailableColorSizeStock, getAvailableStock } from "@/lib/catalog/validation";
 
 type Props = {
   product: Product;
@@ -35,10 +35,10 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
   const selectedSize = activeColor?.sizes.find((size) => size.id === sizeId);
   const availableStock = productType === "simple"
     ? Math.max(0, (product.stockQuantity ?? 0) - (product.reservedQuantity ?? 0))
-    : selectedSize ? getAvailableStock(selectedSize) : 0;
+    : selectedSize && activeColor ? getAvailableColorSizeStock(activeColor, selectedSize) : 0;
   const unitPrice = productType === "simple"
     ? (product.salePrice ?? product.price ?? 0)
-    : selectedSize ? (selectedSize.salePrice ?? selectedSize.price) : 0;
+    : selectedSize && activeColor ? (selectedSize.salePrice ?? activeColor.salePrice ?? selectedSize.price ?? activeColor.price ?? 0) : 0;
   const gallery = useMemo(() => {
     const images = productType === "variable" && activeColor?.imageUrls.length
       ? activeColor.imageUrls : product.imageUrls;
@@ -101,7 +101,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
           </div></div>
           <div className="size-options"><h2>Size</h2><div className="size-row">
             {(activeColor?.sizes ?? []).map((size) => {
-              const stock = getAvailableStock(size);
+              const stock = getAvailableColorSizeStock(activeColor ?? color, size);
               const disabled = !size.isActive || stock === 0;
               return <button type="button" key={size.id} disabled={disabled} aria-pressed={selectedSize?.id === size.id} className={selectedSize?.id === size.id ? "size-button selected" : "size-button"} onClick={() => { setSizeId(size.id); setQuantity(1); }}>
                 {size.size}{disabled && <span aria-hidden="true"> ×</span>}
@@ -133,7 +133,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout }: Props) {
               {color.swatchImageUrl ? <img src={color.swatchImageUrl} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}<span>{color.name}</span>{activeColor?.id === color.id && <b>✓</b>}
             </button>)}</div>
             <h3>Size</h3><div className="size-row">{(activeColor?.sizes ?? []).map((size) => {
-              const stock = getAvailableStock(size), disabled = !size.isActive || stock === 0;
+              const stock = activeColor ? getAvailableColorSizeStock(activeColor, size) : 0, disabled = !size.isActive || stock === 0;
               return <button type="button" key={size.id} disabled={disabled} className={selectedSize?.id === size.id ? "size-button selected" : "size-button"} onClick={() => { setSizeId(size.id); setQuantity(1); }}>{size.size}{disabled ? " ×" : ""}</button>;
             })}</div>
           </>}
