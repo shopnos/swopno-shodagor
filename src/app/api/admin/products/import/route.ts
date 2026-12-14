@@ -2,12 +2,8 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
 import { validateProductCreateInput } from "@/lib/server/product-input";
+import { parseCsv } from "@/lib/server/csv";
 export const runtime="nodejs"; export const dynamic="force-dynamic";
-function parseCsv(text:string){
- const rows:string[][]=[];let row:string[]=[];let cell="";let quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(cell);cell="";}else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}else if(c!=="\r")cell+=c;}
- if(quoted)throw new Error("CSV_QUOTE_ERROR");if(cell.length||row.length){row.push(cell);rows.push(row);}return rows;
-}
 const hashSku=(sku:string)=>createHash("sha256").update(sku).digest("hex");
 export async function POST(request:Request){
  try{
