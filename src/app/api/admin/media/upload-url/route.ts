@@ -1,16 +1,11 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { verifyAdminRequest } from "@/lib/server/firebase-admin";
+import { createImageKitSignature, validateImageKitMedia } from "@/lib/server/imagekit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  "image/jpeg", "image/png", "image/webp", "image/avif", "image/gif",
-  "video/mp4", "video/webm", "video/quicktime",
-]);
 const ALLOWED_FOLDERS = new Set([
   "gallery", "swatches", "color-gallery", "product-gallery", "videos",
 ]);
@@ -31,21 +26,14 @@ export async function POST(request: Request) {
     }
 
     const contentType = body.contentType.toLowerCase();
-    const mediaType = contentType.startsWith("image/") ? "image" :
-      contentType.startsWith("video/") ? "video" : "";
-    if (!ALLOWED_TYPES.has(contentType) || !mediaType ||
-        (body.mediaType && body.mediaType !== mediaType)) {
-      return NextResponse.json({ error: "এই ফাইল ফরম্যাট সমর্থিত নয়।" }, { status: 415 });
+    const validation = validateImageKitMedia(contentType, body.size);
+    if (!validation.valid) {
+      const message = validation.reason === "unsupported" ? "এই ফাইল ফরম্যাট সমর্থিত নয়।" :
+        validation.reason === "too-large" ? (contentType.startsWith("video/") ? "ভিডিও সর্বোচ্চ ১০০ MB হতে পারবে।" : "ছবি সর্বোচ্চ ৮ MB হতে পারবে।") :
+        "ফাইলের আকার সঠিক নয়।";
+      return NextResponse.json({ error: message }, { status: validation.reason === "unsupported" ? 415 : 413 });
     }
-
-    const limit = mediaType === "video" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (body.size <= 0 || body.size > limit) {
-      return NextResponse.json({
-        error: mediaType === "video"
-          ? "ভিডিও সর্বোচ্চ ১০০ MB হতে পারবে।"
-          : "ছবি সর্বোচ্চ ৮ MB হতে পারবে।",
-      }, { status: 413 });
-    }
+    const mediaType = validation.mediaType;
 
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
     const publicKey = process.env.IMAGEKIT_PUBLIC_KEY;
@@ -58,9 +46,7 @@ export async function POST(request: Request) {
 
     const token = randomUUID();
     const expire = Math.floor(Date.now() / 1000) + 30 * 60;
-    const signature = createHmac("sha1", privateKey)
-      .update(token + expire)
-      .digest("hex");
+    const signature = createImageKitSignature(privateKey, token, expire);
     const folderInput = typeof body.folder === "string" ? body.folder : "gallery";
     const folder = ALLOWED_FOLDERS.has(folderInput) ? folderInput : "gallery";
 
