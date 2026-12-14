@@ -1,86 +1,168 @@
-/* Firestore document data is runtime-validated at the API boundary. */
+/* COD checkout validates cart items and reserves every product atomically. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { reserveInventory } from "@/lib/server/inventory";
-
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type CheckoutLine = { productId: string; colorId?: string; sizeId?: string; quantity: number };
 type Body = {
-  requestId?: string; productId?: string; colorId?: string; sizeId?: string; quantity?: number;
-  customerName?: string; phone?: string; address?: string;
-  deliveryZone?: "dhaka" | "nearby" | "outside"; note?: string;
+  requestId?: string;
+  items?: CheckoutLine[];
+  productId?: string;
+  colorId?: string;
+  sizeId?: string;
+  quantity?: number;
+  customerName?: string;
+  phone?: string;
+  address?: string;
+  deliveryZone?: "dhaka" | "nearby" | "outside";
+  note?: string;
 };
-
 const deliveryFees = { dhaka: 70, nearby: 100, outside: 120 } as const;
+
+function normalizeItems(body: Body): CheckoutLine[] {
+  const source = Array.isArray(body.items) ? body.items : [{
+    productId: body.productId ?? "",
+    colorId: body.colorId,
+    sizeId: body.sizeId,
+    quantity: body.quantity ?? 0,
+  }];
+  if (source.length < 1 || source.length > 20) throw new Error("INVALID_ITEMS");
+  const combined = new Map<string, CheckoutLine>();
+  for (const item of source) {
+    if (!item || typeof item.productId !== "string" || !item.productId || item.productId.length > 128 ||
+        !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 20 ||
+        (item.colorId !== undefined && (typeof item.colorId !== "string" || item.colorId.length > 100)) ||
+        (item.sizeId !== undefined && (typeof item.sizeId !== "string" || item.sizeId.length > 100))) {
+      throw new Error("INVALID_ITEMS");
+    }
+    const key = [item.productId, item.colorId ?? "", item.sizeId ?? ""].join("::");
+    const previous = combined.get(key);
+    const quantity = (previous?.quantity ?? 0) + item.quantity;
+    if (quantity > 20) throw new Error("INVALID_ITEMS");
+    combined.set(key, { productId: item.productId, colorId: item.colorId, sizeId: item.sizeId, quantity });
+  }
+  return [...combined.values()];
+}
+
+function groupLegacyVariants(rows: FirebaseFirestore.QueryDocumentSnapshot[]): any[] {
+  const grouped = new Map<string, any>();
+  rows.forEach((variantDoc) => {
+    const row = variantDoc.data();
+    const name = typeof row.optionName === "string" ? row.optionName : "অন্যান্য";
+    const key = name.toLocaleLowerCase("en");
+    const size = {
+      id: variantDoc.id, sku: row.sku ?? "", size: row.size ?? "এক সাইজ",
+      price: row.price ?? 0, salePrice: row.salePrice,
+      stockQuantity: row.stockQuantity ?? 0, reservedQuantity: row.reservedQuantity ?? 0,
+      isActive: row.isActive !== false,
+    };
+    const group = grouped.get(key);
+    if (group) group.sizes.push(size);
+    else grouped.set(key, {
+      id: key || "legacy-option", name,
+      imageUrls: Array.isArray(row.imageUrls) ? row.imageUrls : [],
+      sizes: [size], sortOrder: row.sortOrder ?? 0,
+    });
+  });
+  return [...grouped.values()];
+}
 
 export async function POST(request: Request) {
   let body: Body;
   try { body = await request.json() as Body; }
   catch { return NextResponse.json({ error: "সঠিক অর্ডার তথ্য দিন।" }, { status: 400 }); }
-  const { requestId, productId, colorId, sizeId, quantity, customerName, phone, address, deliveryZone } = body;
-  if (!requestId || !/^[a-f0-9-]{36}$/i.test(requestId) || !productId || productId.length > 128 || !Number.isSafeInteger(quantity) || !quantity || quantity < 1 || quantity > 20 ||
+
+  let items: CheckoutLine[];
+  try { items = normalizeItems(body); }
+  catch { return NextResponse.json({ error: "কার্টে ১ থেকে ২০টি সঠিক পণ্য নির্বাচন করুন। প্রতিটি পণ্যের পরিমাণ ১ থেকে ২০ হতে হবে।" }, { status: 422 }); }
+
+  const { requestId, customerName, phone, address, deliveryZone } = body;
+  if (!requestId || !/^[a-f0-9-]{36}$/i.test(requestId) ||
       !customerName?.trim() || customerName.trim().length > 100 ||
       !phone?.trim() || !/^[+0-9()\s-]{8,20}$/.test(phone.trim()) ||
       !address?.trim() || address.trim().length > 500 ||
       !deliveryZone || !(deliveryZone in deliveryFees)) {
-    return NextResponse.json({ error: "নাম, সঠিক ফোন, ঠিকানা, ডেলিভারি এলাকা ও পণ্যের পরিমাণ দিন।" }, { status: 422 });
+    return NextResponse.json({ error: "নাম, সঠিক ফোন, ঠিকানা ও ডেলিভারি এলাকা দিন।" }, { status: 422 });
   }
 
   try {
     const { db } = getAdminServices();
-    const productRef = db.collection("products").doc(productId);
-    const orderRef = db.collection("orders").doc();
     const requestRef = db.collection("orderRequests").doc(requestId);
+    const productRefs = new Map(items.map((item) => [item.productId, db.collection("products").doc(item.productId)]));
+    const orderRef = db.collection("orders").doc();
     const now = new Date();
+
     const result = await db.runTransaction(async (tx) => {
-      const priorRequest = await tx.get(requestRef);
-      if (priorRequest.exists) return priorRequest.data()!.result;
-      const productSnap = await tx.get(productRef);
-      if (!productSnap.exists) throw new Error("PRODUCT_UNAVAILABLE");
-      let product = productSnap.data()!;
-      if (product.status !== "active") throw new Error("PRODUCT_UNAVAILABLE");
-      if (product.productType !== "simple" && !Array.isArray(product.colors)) {
-        const legacy = await tx.get(productRef.collection("variants"));
-        const grouped = new Map<string, any>();
-        legacy.docs.forEach((variantDoc) => {
-          const row = variantDoc.data();
-          const name = typeof row.optionName === "string" ? row.optionName : "অন্যান্য";
-          const key = name.toLocaleLowerCase("en");
-          const size = { id: variantDoc.id, sku: row.sku ?? "", size: row.size ?? "এক সাইজ", price: row.price ?? 0, salePrice: row.salePrice, stockQuantity: row.stockQuantity ?? 0, reservedQuantity: row.reservedQuantity ?? 0, isActive: row.isActive !== false };
-          const group = grouped.get(key);
-          if (group) group.sizes.push(size);
-          else grouped.set(key, { id: key || "legacy-option", name, imageUrls: Array.isArray(row.imageUrls) ? row.imageUrls : [], sizes: [size], sortOrder: row.sortOrder ?? 0 });
-        });
-        product = { ...product, colors: [...grouped.values()] };
+      const previous = await tx.get(requestRef);
+      if (previous.exists) return previous.data()!.result;
+
+      const productSnaps = new Map<string, FirebaseFirestore.DocumentSnapshot>();
+      for (const [id, ref] of productRefs) productSnaps.set(id, await tx.get(ref));
+
+      const workingProducts = new Map<string, any>();
+      for (const [id, snap] of productSnaps) {
+        if (!snap.exists) throw new Error("PRODUCT_UNAVAILABLE");
+        let product = snap.data()!;
+        if (product.status !== "active") throw new Error("PRODUCT_UNAVAILABLE");
+        if (product.productType !== "simple" && !Array.isArray(product.colors)) {
+          const legacy = await tx.get(snap.ref.collection("variants"));
+          product = { ...product, colors: groupLegacyVariants(legacy.docs) };
+        }
+        workingProducts.set(id, product);
       }
-      const qty = quantity as number;
-      const mutation = reserveInventory(product, { colorId, sizeId, quantity: qty });
-      const { unitPrice, sku, variantName, imageUrl, inventory } = mutation;
-      const productUpdate = { ...mutation.productPatch, updatedAt: now };
-      const subtotal = unitPrice * qty;
+
+      const productPatches = new Map<string, Record<string, unknown>>();
+      const orderItems = [];
+      let subtotal = 0;
+      for (const item of items) {
+        const product = workingProducts.get(item.productId);
+        const mutation = reserveInventory(product, {
+          colorId: item.colorId, sizeId: item.sizeId, quantity: item.quantity,
+        });
+        const lineTotal = mutation.unitPrice * item.quantity;
+        subtotal += lineTotal;
+        workingProducts.set(item.productId, { ...product, ...mutation.productPatch });
+        productPatches.set(item.productId, mutation.productPatch);
+        orderItems.push({
+          productId: item.productId, productName: String(product.name ?? ""),
+          variantName: mutation.variantName, sku: mutation.sku, imageUrl: mutation.imageUrl,
+          unitPrice: mutation.unitPrice,
+          ...(mutation.unitCost !== undefined ? { unitCost: mutation.unitCost } : {}),
+          quantity: item.quantity, lineTotal, inventory: mutation.inventory,
+        });
+      }
+
       const deliveryFee = deliveryFees[deliveryZone];
       const orderNumber = "SS-" + now.getTime().toString(36).toUpperCase() + "-" + randomUUID().slice(0, 5).toUpperCase();
-      tx.update(productRef, productUpdate);
+      const orderResult = { orderId: orderRef.id, orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
+
+      for (const [id, patch] of productPatches) {
+        tx.update(productRefs.get(id)!, { ...patch, updatedAt: now });
+      }
       tx.create(orderRef, {
         orderNumber, status: "pending", paymentMethod: "cod",
         customer: { name: customerName.trim(), phone: phone.trim(), address: address.trim() },
         deliveryZone, deliveryFee, note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
-        items: [{ productId, productName: String(product.name ?? ""), variantName, sku, imageUrl, unitPrice, ...(mutation.unitCost !== undefined ? { unitCost: mutation.unitCost } : {}), quantity: qty, lineTotal: subtotal, inventory }],
-        subtotal, total: subtotal + deliveryFee, currency: "BDT", createdAt: now, updatedAt: now,
+        items: orderItems, subtotal, total: subtotal + deliveryFee, currency: "BDT",
+        createdAt: now, updatedAt: now,
       });
-      const orderResult = { orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
       tx.create(requestRef, { orderId: orderRef.id, result: orderResult, createdAt: now });
       return orderResult;
     });
+
     return NextResponse.json({ success: true, order: result }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const status = message === "OUT_OF_STOCK" ? 409 : message === "PRODUCT_UNAVAILABLE" || message === "VARIANT_UNAVAILABLE" ? 404 : 500;
-    const publicMessage = message === "OUT_OF_STOCK" ? "দুঃখিত, নির্বাচিত পরিমাণ স্টকে নেই।" :
-      message === "PRODUCT_UNAVAILABLE" || message === "VARIANT_UNAVAILABLE" ? "পণ্য বা নির্বাচিত ভ্যারিয়েশনটি পাওয়া যাচ্ছে না।" :
+    const status = message === "OUT_OF_STOCK" ? 409 :
+      message === "PRODUCT_UNAVAILABLE" || message === "VARIANT_UNAVAILABLE" ? 404 :
+      message === "INVALID_PRICE" ? 422 : 500;
+    const publicMessage = message === "OUT_OF_STOCK" ? "দুঃখিত, কার্টের এক বা একাধিক পণ্যের পর্যাপ্ত স্টক নেই।" :
+      message === "PRODUCT_UNAVAILABLE" || message === "VARIANT_UNAVAILABLE" ? "কার্টের এক বা একাধিক পণ্য বা ভ্যারিয়েশন পাওয়া যাচ্ছে না।" :
+      message === "INVALID_PRICE" ? "কার্টের একটি পণ্যের মূল্য সঠিক নয়।" :
       "অর্ডার গ্রহণ করা যায়নি। আবার চেষ্টা করুন।";
     if (status === 500) console.error("COD order creation failed:", error);
     return NextResponse.json({ error: publicMessage }, { status });
