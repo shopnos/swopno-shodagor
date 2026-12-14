@@ -89,13 +89,14 @@ export async function PUT(request: Request, context: { params: Promise<{ product
       }
       const colors = product.productType === "variable" ? product.colors.map((color, ci) => ({
         id: color.id, name: color.name.trim(), ...(color.swatchImageUrl ? { swatchImageUrl: color.swatchImageUrl } : {}),
-        imageUrls: [...color.imageUrls], price: color.price, ...(color.salePrice !== undefined ? { salePrice: color.salePrice } : {}),
+        imageUrls: [...color.imageUrls], price: color.price, ...(color.costPrice !== undefined ? { costPrice: color.costPrice } : {}), ...(color.salePrice !== undefined ? { salePrice: color.salePrice } : {}),
         stockQuantity: color.stockQuantity, reservedQuantity: Number(old.colors?.find((c: any) => c.id === color.id)?.reservedQuantity ?? 0),
         sortOrder: Number.isSafeInteger(color.sortOrder) ? color.sortOrder : ci,
         sizes: color.sizes.map((size, si) => ({
           id: size.id, size: size.size.trim(),
           sku: `SS-${productId.slice(0, 8).toUpperCase()}-C${String(ci + 1).padStart(2, "0")}-S${String(si + 1).padStart(2, "0")}`,
           ...(size.price !== undefined ? { price: size.price } : {}),
+          ...(size.costPrice !== undefined ? { costPrice: size.costPrice } : {}),
           ...(size.salePrice !== undefined ? { salePrice: size.salePrice } : {}),
           ...(size.stockQuantity !== undefined ? { stockQuantity: size.stockQuantity, reservedQuantity: Number(old.colors?.find((c: any) => c.id === color.id)?.sizes?.find((s: any) => s.id === size.id)?.reservedQuantity ?? 0) } : {}),
           isActive: size.isActive !== false,
@@ -105,8 +106,8 @@ export async function PUT(request: Request, context: { params: Promise<{ product
         ...old, id: productId, name: product.name, categoryName: product.categoryName,
         shortDescription: product.shortDescription, description: product.description, tags: product.tags,
         productType: product.productType, imageUrls: product.imageUrls, colors,
-        ...(product.productType === "simple" ? { sku: product.sku, price: product.price, salePrice: product.salePrice !== undefined ? product.salePrice : FieldValue.delete(), stockQuantity: product.stockQuantity } : {}),
-        ...(product.productType === "variable" ? { sku: FieldValue.delete(), price: FieldValue.delete(), salePrice: FieldValue.delete(), stockQuantity: FieldValue.delete() } : {}),
+        ...(product.productType === "simple" ? { sku: product.sku, price: product.price, ...(product.costPrice !== undefined ? { costPrice: product.costPrice } : { costPrice: FieldValue.delete() }), salePrice: product.salePrice !== undefined ? product.salePrice : FieldValue.delete(), stockQuantity: product.stockQuantity } : {}),
+        ...(product.productType === "variable" ? { sku: FieldValue.delete(), price: FieldValue.delete(), costPrice: FieldValue.delete(), salePrice: FieldValue.delete(), stockQuantity: FieldValue.delete() } : {}),
         ...(product.videoUrl ? { videoUrl: product.videoUrl } : { videoUrl: FieldValue.delete() }),
         variantCount: colors.reduce((n, color) => n + color.sizes.length, 0), updatedAt: now, updatedBy: user.uid,
       };
