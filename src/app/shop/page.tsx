@@ -1,0 +1,53 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+
+type StoreProduct = {
+  id: string; slug: string; name: string; shortDescription: string; categoryName: string;
+  productType: "simple" | "variable"; imageUrl: string | null; price: number; salePrice?: number; stock: number;
+};
+export default function ShopPage() {
+  const [products, setProducts] = useState<StoreProduct[]>([]);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("সব");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/store/products", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "পণ্যের তালিকা লোড হয়নি।");
+        if (!cancelled) setProducts(data.products ?? []);
+      })
+      .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : "পণ্য লোড করা যায়নি।"); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+  const categories = useMemo(() => ["সব", ...new Set(products.map((item) => item.categoryName).filter(Boolean))], [products]);
+  const visible = products.filter((item) =>
+    (category === "সব" || item.categoryName === category) &&
+    (item.name.toLocaleLowerCase("bn").includes(search.toLocaleLowerCase("bn")) ||
+      item.shortDescription.toLocaleLowerCase("bn").includes(search.toLocaleLowerCase("bn")))
+  );
+  return <main className="min-h-screen bg-[#f7f5ef] px-4 py-7 text-[#172c27]">
+    <div className="mx-auto max-w-6xl">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div><Link href="/" className="text-sm font-semibold text-[#1d5949]">← স্বপ্ন সওদাগর</Link><h1 className="mt-3 text-2xl font-bold">সব পণ্য</h1><p className="mt-1 text-sm text-[#617169]">পছন্দের পণ্য বেছে নিন, কার্টে যোগ করুন, তারপর COD-তে অর্ডার করুন।</p></div>
+        <div className="flex gap-2"><Link href="/cart" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">কার্ট</Link><Link href="/order-tracking" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">অর্ডার ট্র্যাক</Link></div>
+      </header>
+      <section className="mt-5 flex flex-wrap gap-3 rounded-xl bg-white p-4">
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন" className="min-w-[220px] flex-1 rounded-lg border p-3 text-sm" />
+        <select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-lg border p-3 text-sm"><option value="সব">সব ক্যাটাগরি</option>{categories.filter((item) => item !== "সব").map((item) => <option key={item} value={item}>{item}</option>)}</select>
+      </section>
+      {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {loading ? <p className="mt-6 text-sm">পণ্য লোড হচ্ছে...</p> : !visible.length ? <p className="mt-6 rounded-xl bg-white p-8 text-center text-sm text-[#617169]">এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি।</p> :
+        <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visible.map((product) => <article key={product.id} className="overflow-hidden rounded-xl bg-white shadow-sm">
+          <Link href={"/products/"+encodeURIComponent(product.slug)} className="block">
+            <div className="aspect-square bg-[#f2f3ef]">{product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-xs text-[#75827a]">ছবি নেই</div>}</div>
+            <div className="p-3"><h2 className="line-clamp-2 min-h-10 text-sm font-semibold">{product.name}</h2><p className="mt-2 text-sm font-bold">৳{(product.salePrice ?? product.price).toLocaleString("bn-BD")}</p><p className={product.stock > 0 ? "mt-1 text-xs text-green-700" : "mt-1 text-xs text-red-700"}>{product.stock > 0 ? "স্টকে আছে" : "স্টক নেই"}</p></div>
+          </Link>
+        </article>)}</section>}
+    </div>
+  </main>;
+}
