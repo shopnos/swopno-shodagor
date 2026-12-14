@@ -39,7 +39,7 @@ function validMediaUrl(value: string) {
   }
 }
 
-function validateSize(size: ProductSizeVariant, seenSkus: Set<string>, errors: string[]) {
+function validateSize(size: ProductSizeVariant, errors: string[]) {
   if (!size || typeof size !== "object") {
     errors.push("Invalid size variation.");
     return;
@@ -88,7 +88,6 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
   const colors = Array.isArray(input.colors) ? input.colors as ProductColor[] : [];
   const totalSizes = colors.reduce((total, color) => total + (Array.isArray(color?.sizes) ? color.sizes.length : 0), 0);
   if (totalSizes > 400) errors.push("A product may contain at most 400 SKU variations per save.");
-  const seenSkus = new Set<string>();
   for (const color of colors) {
     if (!color || typeof color !== "object" || typeof color.id !== "string" || !color.id || typeof color.name !== "string" || !color.name.trim() || color.name.length > 80) {
       errors.push("Every colour/design needs an ID and name.");
@@ -103,7 +102,7 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
       errors.push(`Add 1 to 100 sizes for ${color.name}.`);
       continue;
     }
-    for (const size of color.sizes) validateSize(size, seenSkus, errors);
+    for (const size of color.sizes) validateSize(size, errors);
   }
   if (errors.length) return { valid: false, errors };
   return { valid: true, value: { name, categoryName, shortDescription, description, tags: tags.map((tag) => tag.trim()).filter(Boolean), productType: "variable", colors, imageUrls: imageUrls as string[], ...(videoUrl ? { videoUrl } : {}) } };
