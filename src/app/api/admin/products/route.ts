@@ -53,6 +53,7 @@ export async function POST(request: Request) {
       ...(product.productType === "simple" ? {
         sku: product.sku,
         price: product.price,
+        ...(product.costPrice !== undefined ? { costPrice: product.costPrice } : {}),
         ...(product.salePrice !== undefined ? { salePrice: product.salePrice } : {}),
         stockQuantity: product.stockQuantity,
         reservedQuantity: 0,
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
           ...(color.swatchImageUrl ? { swatchImageUrl: color.swatchImageUrl } : {}),
           imageUrls: [...color.imageUrls],
           price: color.price,
+          ...(color.costPrice !== undefined ? { costPrice: color.costPrice } : {}),
           ...(color.salePrice !== undefined ? { salePrice: color.salePrice } : {}),
           stockQuantity: color.stockQuantity,
           reservedQuantity: 0,
@@ -72,6 +74,7 @@ export async function POST(request: Request) {
             size: size.size.trim(),
             sku: `SS-${productRef.id.slice(0, 8).toUpperCase()}-C${String(colorIndex + 1).padStart(2, "0")}-S${String(sizeIndex + 1).padStart(2, "0")}`,
             ...(size.price !== undefined ? { price: size.price } : {}),
+            ...(size.costPrice !== undefined ? { costPrice: size.costPrice } : {}),
             ...(size.salePrice !== undefined ? { salePrice: size.salePrice } : {}),
             ...(size.stockQuantity !== undefined ? { stockQuantity: size.stockQuantity, reservedQuantity: size.reservedQuantity ?? 0 } : {}),
             isActive: size.isActive !== false,
