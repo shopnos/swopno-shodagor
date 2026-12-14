@@ -1,4 +1,7 @@
+/* Firestore document data is runtime-validated at the API boundary. */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHash } from "node:crypto";
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
 import { validateProductCreateInput } from "@/lib/server/product-input";
@@ -71,7 +74,7 @@ export async function PUT(request: Request, context: { params: Promise<{ product
         shortDescription: product.shortDescription, description: product.description, tags: product.tags,
         productType: product.productType, imageUrls: product.imageUrls, colors,
         ...(product.productType === "simple" ? { sku: product.sku, price: product.price, ...(product.salePrice !== undefined ? { salePrice: product.salePrice } : {}), stockQuantity: product.stockQuantity } : {}),
-        ...(product.productType === "variable" ? { sku: db.firestore.FieldValue.delete(), price: db.firestore.FieldValue.delete(), salePrice: db.firestore.FieldValue.delete(), stockQuantity: db.firestore.FieldValue.delete() } : {}),
+        ...(product.productType === "variable" ? { sku: FieldValue.delete(), price: db.firestore.FieldValue.delete(), salePrice: db.firestore.FieldValue.delete(), stockQuantity: db.firestore.FieldValue.delete() } : {}),
         ...(product.videoUrl ? { videoUrl: product.videoUrl } : { videoUrl: db.firestore.FieldValue.delete() }),
         variantCount: colors.reduce((n, color) => n + color.sizes.length, 0), updatedAt: now, updatedBy: user.uid,
       };
