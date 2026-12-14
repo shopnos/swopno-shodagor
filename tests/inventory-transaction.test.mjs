@@ -7,6 +7,7 @@ import { reserveInventory, restoreInventory } from "../src/lib/server/inventory.
 
 const app = initializeApp({ projectId: "demo-swopno-shodagor" }, "inventory-tests");
 const db = getFirestore(app);
+test.after(async () => { await app.delete(); });
 
 test("concurrent COD reservations cannot oversell simple product stock", async () => {
   const ref = db.collection("products").doc("inventory-" + randomUUID());
