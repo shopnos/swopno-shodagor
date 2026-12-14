@@ -28,5 +28,7 @@ jobs:
         run: npm ci
       - name: Test CSV import and export round-trip
         run: npm run test:csv
+      - name: Test order workflow transitions
+        run: npm run test:order-workflow
       - name: Test POS duplicate request handling
         run: npm run test:pos-idempotency
