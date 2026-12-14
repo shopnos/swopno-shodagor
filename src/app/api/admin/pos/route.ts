@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       tx.create(orderRef, {
         orderNumber, source: "pos", status: "delivered", paymentMethod,
         paymentStatus: "paid", customer: { name: typeof body.customerName === "string" ? body.customerName.trim().slice(0,100) : "Walk-in Customer", phone: typeof body.phone === "string" ? body.phone.trim().slice(0,20) : "" },
-        items: [{ productId: body.productId, productName: String(product.name ?? ""), variantName: mutation.variantName, sku: mutation.sku, imageUrl: mutation.imageUrl, unitPrice: mutation.unitPrice, quantity: body.quantity, lineTotal: subtotal, inventory: mutation.inventory }],
+        items: [{ productId: body.productId, productName: String(product.name ?? ""), variantName: mutation.variantName, sku: mutation.sku, imageUrl: mutation.imageUrl, unitPrice: mutation.unitPrice, ...(mutation.unitCost !== undefined ? { unitCost: mutation.unitCost } : {}), quantity: body.quantity, lineTotal: subtotal, inventory: mutation.inventory }],
         subtotal, deliveryFee: 0, total: subtotal, currency: "BDT", createdAt: now, updatedAt: now, createdBy: user.uid,
       });
       tx.create(db.collection("auditLogs").doc(), { action: "pos_sale_created", actorUid: user.uid, targetId: orderRef.id, targetType: "order", createdAt: now });
