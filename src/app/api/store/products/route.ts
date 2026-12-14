@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
+import { getCatalogPrice, getCatalogStock } from "@/lib/storefront/catalog-summary";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -16,34 +17,10 @@ export async function GET() {
       const data = doc.data();
       const images = Array.isArray(data.imageUrls) ? data.imageUrls : [];
       const colors = Array.isArray(data.colors) ? data.colors : [];
-      const variablePrices = colors.flatMap((color: any) =>
-        (Array.isArray(color.sizes) ? color.sizes : [])
-          .filter((size: any) => size.isActive !== false)
-          .map((size: any) => size.salePrice ?? color.salePrice ?? size.price ?? color.price)
-          .filter((value: unknown): value is number => typeof value === "number" && Number.isFinite(value))
-      );
-      const price = data.productType === "simple"
-        ? (typeof data.price === "number" ? data.price : 0)
-        : (variablePrices.length ? Math.min(...variablePrices) : 0);
+      const price = getCatalogPrice(data);
+      const stock = getCatalogStock(data);
       const salePrice = data.productType === "simple" && typeof data.salePrice === "number"
         ? data.salePrice : undefined;
-      let stock = 0;
-      if (data.productType === "simple") {
-        stock = Math.max(0, Number(data.stockQuantity ?? 0) - Number(data.reservedQuantity ?? 0));
-      } else {
-        for (const color of colors) {
-          if (!Array.isArray(color.sizes)) continue;
-          const activeSizes = color.sizes.filter((size: any) => size.isActive !== false);
-          if (activeSizes.some((size: any) => size.stockQuantity === undefined)) {
-            stock += Math.max(0, Number(color.stockQuantity ?? 0) - Number(color.reservedQuantity ?? 0));
-          }
-          for (const size of activeSizes) {
-            if (size.stockQuantity !== undefined) {
-              stock += Math.max(0, Number(size.stockQuantity ?? 0) - Number(size.reservedQuantity ?? 0));
-            }
-          }
-        }
-      }
       return {
         id: doc.id, slug: String(data.slug ?? ""), name: String(data.name ?? ""),
         shortDescription: String(data.shortDescription ?? ""), categoryName: String(data.categoryName ?? ""),
