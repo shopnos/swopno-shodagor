@@ -9,6 +9,7 @@ export type ProductCreateInput = {
   productType: ProductType;
   sku?: string;
   price?: number;
+  costPrice?: number;
   salePrice?: number;
   stockQuantity?: number;
   videoUrl?: string;
@@ -48,6 +49,7 @@ function validateSize(size: ProductSizeVariant, errors: string[]) {
   if (sku && sku.length > 80) errors.push("Invalid legacy SKU.");
   if (typeof size.size !== "string" || !size.size.trim() || size.size.length > 40) errors.push("Every variation needs a size name.");
   if (size.price !== undefined && !isNonNegativeInteger(size.price)) errors.push(`Invalid legacy price for ${size.size}.`);
+  if (size.costPrice !== undefined && !isNonNegativeInteger(size.costPrice)) errors.push(`Invalid cost price for ${size.size}.`);
   if (size.salePrice !== undefined && (!isNonNegativeInteger(size.salePrice) || size.salePrice >= (size.price ?? 0))) errors.push(`Invalid legacy sale price for ${size.size}.`);
   if (size.stockQuantity !== undefined && !isNonNegativeInteger(size.stockQuantity)) errors.push(`Invalid separate stock for ${size.size}.`);
   if (size.stockQuantity !== undefined && (!isNonNegativeInteger(size.reservedQuantity ?? 0) || (size.reservedQuantity ?? 0) > size.stockQuantity)) errors.push(`Invalid reserved quantity for ${size.size}.`);
@@ -78,10 +80,11 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
     const sku = typeof input.sku === "string" ? input.sku.trim().toUpperCase() : "";
     if (!sku || sku.length > 80) errors.push("A valid SKU is required for a simple product.");
     if (!isNonNegativeInteger(input.price)) errors.push("A valid whole-number price is required.");
+    if (input.costPrice !== undefined && !isNonNegativeInteger(input.costPrice)) errors.push("Cost price must be a non-negative whole number.");
     if (input.salePrice !== undefined && (!isNonNegativeInteger(input.salePrice) || input.salePrice >= Number(input.price))) errors.push("Sale price must be lower than regular price.");
     if (!isNonNegativeInteger(input.stockQuantity)) errors.push("A valid stock quantity is required.");
     if (errors.length) return { valid: false, errors };
-    return { valid: true, value: { name, categoryName, shortDescription, description, tags: tags.map((tag) => tag.trim()).filter(Boolean), productType: "simple", sku, price: input.price as number, ...(input.salePrice !== undefined ? { salePrice: input.salePrice as number } : {}), stockQuantity: input.stockQuantity as number, imageUrls: imageUrls as string[], colors: [], ...(videoUrl ? { videoUrl } : {}) } };
+    return { valid: true, value: { name, categoryName, shortDescription, description, tags: tags.map((tag) => tag.trim()).filter(Boolean), productType: "simple", sku, price: input.price as number, ...(input.costPrice !== undefined ? { costPrice: input.costPrice as number } : {}), ...(input.salePrice !== undefined ? { salePrice: input.salePrice as number } : {}), stockQuantity: input.stockQuantity as number, imageUrls: imageUrls as string[], colors: [], ...(videoUrl ? { videoUrl } : {}) } };
   }
 
   if (!Array.isArray(input.colors) || input.colors.length < 1 || input.colors.length > 100) errors.push("Variable products need 1 to 100 colour/design groups.");
@@ -94,6 +97,7 @@ export function validateProductCreateInput(value: unknown): { valid: true; value
       continue;
     }
     if (!isNonNegativeInteger(color.price)) errors.push(`Invalid regular price for ${color.name}.`);
+    if (color.costPrice !== undefined && !isNonNegativeInteger(color.costPrice)) errors.push(`Invalid cost price for ${color.name}.`);
     if (color.salePrice !== undefined && (!isNonNegativeInteger(color.salePrice) || color.salePrice >= (color.price ?? 0))) errors.push(`Invalid sale price for ${color.name}.`);
     if (!isNonNegativeInteger(color.stockQuantity)) errors.push(`Invalid colour stock for ${color.name}.`);
     if (color.swatchImageUrl && !validImageUrl(color.swatchImageUrl)) errors.push(`Invalid swatch image URL for ${color.name}.`);
