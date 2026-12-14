@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ProductDetailsPage } from "@/components/storefront/product-details";
 import { getActiveProductBySlug } from "@/lib/catalog/firestore";
 import type { Product } from "@/types/catalog";
+import { addCartItem } from "@/lib/storefront/cart";
 
 export default function ProductRoute() {
   const params = useParams<{ slug: string }>();
@@ -49,6 +50,20 @@ export default function ProductRoute() {
           ...(selection.sizeId ? { sizeId: selection.sizeId } : {}),
         });
         router.push(`/checkout?${query.toString()}`);
+      }}
+      onAddToCart={(selection) => {
+        const color = product.colors?.find((item) => item.id === selection.colorId);
+        const size = color?.sizes.find((item) => item.id === selection.sizeId);
+        const unitPrice = product.productType === "simple"
+          ? (product.salePrice ?? product.price ?? 0)
+          : (size?.salePrice ?? color?.salePrice ?? size?.price ?? color?.price ?? 0);
+        addCartItem({
+          productId: product.id, slug: product.slug, name: product.name,
+          imageUrl: color?.imageUrls?.[0] ?? product.imageUrls[0] ?? null,
+          unitPrice, colorId: color?.id, colorName: color?.name,
+          sizeId: size?.id, sizeName: size?.size, quantity: selection.quantity,
+        });
+        router.push("/cart");
       }}
     />
   </div>;
