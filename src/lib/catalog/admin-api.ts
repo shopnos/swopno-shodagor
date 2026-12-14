@@ -68,3 +68,25 @@ export async function getAdminProducts(): Promise<AdminProductListItem[]> {
   if (!response.ok) throw new Error(result.error ?? "পণ্যের তালিকা পাওয়া যায়নি।");
   return result.products ?? [];
 }
+
+export async function getAdminProduct(productId: string) {
+  const token = await getBearerToken();
+  const response = await fetch("/api/admin/products/" + encodeURIComponent(productId), {
+    headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+  });
+  const result = await response.json().catch(() => ({})) as { error?: string; product?: import("@/types/catalog").Product };
+  if (!response.ok || !result.product) throw new Error(result.error ?? "পণ্যের তথ্য পাওয়া যায়নি।");
+  return result.product;
+}
+
+export async function updateAdminProduct(productId: string, draft: unknown) {
+  const token = await getBearerToken();
+  const response = await fetch("/api/admin/products/" + encodeURIComponent(productId), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(draft),
+  });
+  const result = await response.json().catch(() => ({})) as { error?: string; details?: string[]; product?: { id: string } };
+  if (!response.ok) throw new Error([result.error, ...(result.details ?? [])].filter(Boolean).join(" "));
+  return result.product;
+}
