@@ -95,7 +95,7 @@ export default function AdminProductsPage() {
                       <span>উপলভ্য স্টক: {product.stockQuantity.toLocaleString("bn-BD")}</span>
                     </div>
                   </div>
-                  <span className="text-xs text-[#75827a]">সম্পাদনা সুবিধা শিগগির যুক্ত হবে</span>
+                  <Link href={`/admin/products/${product.id}/edit`} className="rounded-lg border border-[#cbd8cf] px-4 py-2 text-sm font-semibold text-[#1d5949]">সম্পাদনা</Link>
                 </article>
               ))}
             </div>
