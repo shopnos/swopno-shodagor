@@ -33,6 +33,21 @@ export default function AdminOrdersPage() {
     return () => { cancelled = true; };
   }, [loading, user]);
 
+  async function markDelivered(order: AdminOrder) {
+    if (!window.confirm("কুরিয়ার থেকে পণ্য ডেলিভারি এবং COD টাকা গ্রহণ নিশ্চিত হয়েছে?")) return;
+    setActing(order.id); setError("");
+    try {
+      const { auth } = await import("@/lib/firebase/client");
+      if (!auth?.currentUser) throw new Error("আবার লগইন করুন।");
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch("/api/admin/orders/" + encodeURIComponent(order.id) + "/deliver", { method: "POST", headers: { Authorization: "Bearer " + token } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "ডেলিভারি নিশ্চিত করা যায়নি।");
+      await refresh();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "ডেলিভারি নিশ্চিত করা যায়নি।"); }
+    finally { setActing(""); }
+  }
+
   async function cancel(order: AdminOrder) {
     if (!window.confirm("এই অর্ডার বাতিল করে স্টক ফেরত দিতে চান?")) return;
     setActing(order.id); setError("");
@@ -54,6 +69,7 @@ export default function AdminOrdersPage() {
         <div className="mt-3 text-sm"><p><strong>{order.customer.name ?? "নাম নেই"}</strong> · {order.customer.phone ?? ""}</p><p className="mt-1 text-[#617169]">{order.customer.address ?? ""}</p>
           {order.items.map((item, i) => <p key={i} className="mt-2">{item.productName} {item.variantName ? "· " + item.variantName : ""} × {item.quantity} · ৳{Number(item.lineTotal ?? 0).toLocaleString("bn-BD")}</p>)}
         </div>
+        {order.status === "shipped" && <button type="button" onClick={() => void markDelivered(order)} disabled={acting === order.id} className="mt-4 mr-2 rounded-lg bg-[#123b32] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{acting === order.id ? "আপডেট হচ্ছে..." : "ডেলিভারি ও COD পেমেন্ট নিশ্চিত"}</button>}
         {order.status === "pending" && <button type="button" onClick={() => void cancel(order)} disabled={acting === order.id} className="mt-4 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">{acting === order.id ? "বাতিল হচ্ছে..." : "অর্ডার বাতিল ও স্টক ফেরত"}</button>}
       </article>)}</div>}
   </div></main>;
