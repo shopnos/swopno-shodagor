@@ -4,7 +4,7 @@ function dhakaStart(date:Date){const parts=new Intl.DateTimeFormat("en-CA",{time
 export async function GET(request:Request){
  try{
   const user=await verifyAdminRequest(request);if(!["super_admin","manager"].includes(String(user.role)))return NextResponse.json({error:"অনুমতি নেই।"},{status:403});
-  const {db}=getAdminServices();const now=new Date();const todayStart=dhakaStart(now);const monthStart=dhakaStart(new Date(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(now).replace(/(\d{2})\/(\d{2})\/(\d{4})/,"$3-$1-$2")+"T00:00:00+06:00"));monthStart.setDate(1);
+  const {db}=getAdminServices();const now=new Date();const todayStart=dhakaStart(now);const dhakaDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);const monthStart=new Date(dhakaDate.slice(0,7)+"-01T00:00:00+06:00");
   const [todaySnap,monthSnap,pendingSnap,productSnap]=await Promise.all([
    db.collection("orders").where("createdAt",">=",todayStart).orderBy("createdAt","desc").limit(1000).get(),
    db.collection("orders").where("createdAt",">=",monthStart).orderBy("createdAt","desc").limit(3000).get(),
