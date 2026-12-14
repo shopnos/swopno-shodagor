@@ -10,6 +10,7 @@ export type ProductSizeVariant = {
   size: string;
   /** Legacy per-size price override. New products inherit the colour price. */
   price?: number;
+  costPrice?: number;
   salePrice?: number;
   /** Optional independent size stock. Omitted means inherit colour stock. */
   stockQuantity?: number;
@@ -26,6 +27,7 @@ export type ProductColor = {
   sizes: ProductSizeVariant[];
   /** New variable products set price and stock at colour level. */
   price?: number;
+  costPrice?: number;
   salePrice?: number;
   stockQuantity?: number;
   reservedQuantity?: number;
