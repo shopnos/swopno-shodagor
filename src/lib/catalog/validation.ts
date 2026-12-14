@@ -41,7 +41,7 @@ export function validateVariantInput(input: VariantInput): VariantValidationResu
 }
 
 export function getAvailableStock(variant: Pick<ProductVariant, "stockQuantity" | "reservedQuantity"> | Pick<ProductSizeVariant, "stockQuantity" | "reservedQuantity">): number {
-  return Math.max(0, variant.stockQuantity - variant.reservedQuantity);
+  return Math.max(0, variant.stockQuantity - (variant.reservedQuantity ?? 0));
 }
 
 export function getAvailableColorSizeStock(
