@@ -71,6 +71,12 @@ jobs:
         run: npm run test:inventory
       - name: Business report calculation tests
         run: npm run test:reports
+      - name: CSV import and export round-trip tests
+        run: npm run test:csv
+      - name: Packer and delivery workflow tests
+        run: npm run test:order-workflow
+      - name: POS duplicate submission tests
+        run: npm run test:pos-idempotency
       - name: TypeScript check
         run: npm run typecheck
       - name: ESLint
