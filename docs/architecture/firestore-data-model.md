@@ -75,8 +75,9 @@ Store public enablement flags separately from provider credentials. Defaults: `b
 
 - The browser never calculates authoritative totals or stock changes.
 - Trusted server code re-reads price and stock, validates quantity, creates order snapshots and reserves/deducts inventory atomically.
-- Every colour-size combination has independent SKU, price, sale price and stock.
-- Simple products use the parent SKU and stock only.
+- Every colour-size combination has an automatically generated unique SKU. Variable-product price is inherited from the colour; size stock is optional and inherits the colour stock pool when omitted.
+- Variable products do not use parent-level price or stock. Simple products use the parent SKU, price and stock only.
+- Shared colour stock is counted and mutated once, not once per size. A size-level stock override is an independent pool.
 - POS and online orders share one stock mutation service.
 - Returns and cancellations create explicit inventory movements.
 - The development branch keeps `firestore.rules` deny-all. A separate proposal, `firestore.catalog.proposed.rules`, defines role-aware catalog access and is tested by `tests/firestore.rules.test.mjs`. Only active products/categories are publicly readable; catalog writes require `super_admin` or `manager` custom claims, and all other collections remain denied. The proposal is not deployed. Do not replace the Firebase project's current rules until the user explicitly approves deployment.
