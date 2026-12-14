@@ -13,7 +13,8 @@
     "test:inventory": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --experimental-strip-types --test tests/inventory-transaction.test.mjs\"",
     "test:reports": "node --experimental-strip-types --test tests/report-summary.test.mjs",
     "test:pos-idempotency": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --experimental-strip-types --test tests/pos-idempotency.test.mjs\"",
-    "test:csv": "node --experimental-strip-types --test tests/csv-roundtrip.test.mjs"
+    "test:csv": "node --experimental-strip-types --test tests/csv-roundtrip.test.mjs",
+    "test:order-workflow": "node --experimental-strip-types --test tests/order-workflow.test.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
