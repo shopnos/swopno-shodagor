@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Product } from "@/types/catalog";
+import { CartCheckout } from "@/components/storefront/cart-checkout";
 import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
 
 const delivery = { dhaka: 70, nearby: 100, outside: 120 } as const;
 
-export function CheckoutPreview() {
+function SingleProductCheckout() {
   const params = useSearchParams();
   const productId = params.get("productId") ?? "";
   const slug = params.get("slug") ?? "";
@@ -92,4 +93,9 @@ export function CheckoutPreview() {
       <button type="submit" disabled={busy || stock < quantity || unitPrice <= 0} className="w-full rounded-lg bg-[#123b32] px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "অর্ডার জমা হচ্ছে..." : "অর্ডার নিশ্চিত করুন"}</button>
     </form>
   </main>;
+}
+
+export function CheckoutPreview() {
+  const params = useSearchParams();
+  return params.get("cart") === "1" ? <CartCheckout /> : <SingleProductCheckout />;
 }
