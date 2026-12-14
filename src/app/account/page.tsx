@@ -65,6 +65,7 @@ export default function AccountPage() {
             <Link href="/admin/products" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">পণ্য ব্যবস্থাপনা</Link>
             <Link href="/admin/products/new" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">নতুন পণ্য যোগ করুন</Link>
             <Link href="/admin/orders" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">অর্ডার ব্যবস্থাপনা</Link>
+            <Link href="/admin/packer" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">প্যাকিং ও কুরিয়ার কিউ</Link>
             <Link href="/admin/reports" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">ব্যবসার রিপোর্ট</Link>
             <Link href="/admin/pos" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">POS বিক্রয়</Link>
             <Link href="/admin/inventory" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">স্টক রিপোর্ট</Link>
@@ -75,6 +76,7 @@ export default function AccountPage() {
             {user.role === "super_admin" && <Link href="/admin/integrations" className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-center text-sm font-semibold text-[#1d5949]">Integration Settings</Link>}
           </div>
         )}
+        {user.role === "packer" && <div className="mt-6"><Link href="/admin/packer" className="block rounded-lg bg-[#123b32] px-4 py-3 text-center text-sm font-semibold text-white">প্যাকিং ও কুরিয়ার কিউ খুলুন</Link></div>}
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">সেশন যাচাইয়ে সমস্যা হয়েছে। আবার লগইন করুন।</p>}
         <button
           type="button"
