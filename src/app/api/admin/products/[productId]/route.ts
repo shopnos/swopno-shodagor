@@ -74,8 +74,8 @@ export async function PUT(request: Request, context: { params: Promise<{ product
         shortDescription: product.shortDescription, description: product.description, tags: product.tags,
         productType: product.productType, imageUrls: product.imageUrls, colors,
         ...(product.productType === "simple" ? { sku: product.sku, price: product.price, ...(product.salePrice !== undefined ? { salePrice: product.salePrice } : {}), stockQuantity: product.stockQuantity } : {}),
-        ...(product.productType === "variable" ? { sku: FieldValue.delete(), price: db.firestore.FieldValue.delete(), salePrice: db.firestore.FieldValue.delete(), stockQuantity: db.firestore.FieldValue.delete() } : {}),
-        ...(product.videoUrl ? { videoUrl: product.videoUrl } : { videoUrl: db.firestore.FieldValue.delete() }),
+        ...(product.productType === "variable" ? { sku: FieldValue.delete(), price: FieldValue.delete(), salePrice: FieldValue.delete(), stockQuantity: FieldValue.delete() } : {}),
+        ...(product.videoUrl ? { videoUrl: product.videoUrl } : { videoUrl: FieldValue.delete() }),
         variantCount: colors.reduce((n, color) => n + color.sizes.length, 0), updatedAt: now, updatedBy: user.uid,
       };
       tx.set(productRef, document);
