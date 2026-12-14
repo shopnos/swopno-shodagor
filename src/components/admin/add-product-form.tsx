@@ -21,11 +21,10 @@ export type ProductDraft = {
 };
 
 const blankSize = (): ProductSizeVariant => ({
-  id: crypto.randomUUID(), size: "", sku: "", price: 0, stockQuantity: 0,
-  reservedQuantity: 0, isActive: true,
+  id: crypto.randomUUID(), size: "", isActive: true,
 });
 const blankColor = (): ProductColor => ({
-  id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], sizes: [blankSize()], sortOrder: 0,
+  id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], price: 0, stockQuantity: 0, sizes: [blankSize()], sortOrder: 0,
 });
 
 export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string>; onUploadVideo?: (file: File, folder?: string) => Promise<string> }) {
@@ -109,11 +108,17 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
         </section>
       ) : (
         <section>
-          <h2>Color / Design এবং Size Variations</h2>
+          <h2>Color / Design এবং Size Variations</h2><p className="text-sm text-[#68766d]">প্রতিটি কালারের মূল্য ও সাধারণ স্টক একবার দিন। সাইজের আলাদা স্টক না দিলে সেটি কালারের স্টক থেকেই হিসাব হবে। SKU সিস্টেম নিজে তৈরি করবে।</p>
           {colors.map((color, ci) => (
             <fieldset key={color.id} className="variation-editor">
               <legend>Color / Design {ci + 1}</legend>
               <label>নাম<input value={color.name} onChange={(e) => updateColor(ci, { name: e.target.value })} placeholder="যেমন Navy Blue" /></label>
+              <div className="form-grid">
+                <label>Regular Price (৳)<input type="number" min="0" value={color.price ?? ""} onChange={(e) => updateColor(ci, { price: Number(e.target.value) })} /></label>
+                <label>Sale Price (৳)<input type="number" min="0" value={color.salePrice ?? ""} onChange={(e) => updateColor(ci, { salePrice: e.target.value === "" ? undefined : Number(e.target.value) })} /></label>
+                <label>এই কালারের মোট স্টক<input type="number" min="0" value={color.stockQuantity ?? ""} onChange={(e) => updateColor(ci, { stockQuantity: Number(e.target.value) })} /></label>
+              </div>
+              <p className="text-xs text-[#68766d]">এই কালারের স্টক সব সাইজের জন্য একসঙ্গে ব্যবহার হবে। কোনো সাইজের স্টক আলাদা হলে শুধু সেই সাইজের ঘরে পরিমাণ লিখুন।</p>
               <label>Swatch Image URL<input type="url" value={color.swatchImageUrl ?? ""} onChange={(e) => updateColor(ci, { swatchImageUrl: e.target.value })} placeholder="https://..." /></label>
               <label>অথবা Swatch Image Upload<input type="file" accept="image/*" disabled={!onUploadImage || uploading} onChange={async (event) => {
                 const file = event.target.files?.[0];
@@ -137,10 +142,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo }: { 
               {color.sizes.map((size, si) => (
                 <div className="form-grid size-editor" key={size.id}>
                   <label>Size<input value={size.size} onChange={(e) => updateSize(ci, si, { size: e.target.value })} placeholder="M / L / XL" /></label>
-                  <label>SKU<input value={size.sku} onChange={(e) => updateSize(ci, si, { sku: e.target.value })} /></label>
-                  <label>মূল্য<input type="number" min="0" value={size.price} onChange={(e) => updateSize(ci, si, { price: Number(e.target.value) })} /></label>
-                  <label>Sale Price<input type="number" min="0" value={size.salePrice ?? ""} onChange={(e) => updateSize(ci, si, { salePrice: e.target.value === "" ? undefined : Number(e.target.value) })} /></label>
-                  <label>স্টক<input type="number" min="0" value={size.stockQuantity} onChange={(e) => updateSize(ci, si, { stockQuantity: Number(e.target.value) })} /></label>
+                  <label>আলাদা স্টক (ঐচ্ছিক)<input type="number" min="0" value={size.stockQuantity ?? ""} onChange={(e) => updateSize(ci, si, { stockQuantity: e.target.value === "" ? undefined : Number(e.target.value), reservedQuantity: e.target.value === "" ? undefined : 0 })} placeholder="ফাঁকা রাখলে কালারের স্টক" /></label>
                   <button type="button" onClick={() => updateColor(ci, { sizes: color.sizes.filter((_, i) => i !== si) })} disabled={color.sizes.length === 1}>Size বাদ দিন</button>
                 </div>
               ))}
