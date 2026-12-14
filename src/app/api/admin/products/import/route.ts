@@ -25,7 +25,9 @@ export async function POST(request:Request){
    const record=Object.fromEntries(headers.map((h,j)=>[h,values[j]??""]));
    let colors:unknown[]=[];
    try{colors=String(record.colors??"").trim()?JSON.parse(String(record.colors)):[];if(!Array.isArray(colors))throw new Error();}catch{errors.push("লাইন "+(i+1)+": colors কলামের JSON সঠিক নয়।");continue;}
-   const productType=String(record.productType)==="variable"?"variable":"simple";
+   const rawProductType=String(record.productType).trim();
+   if(rawProductType!=="simple"&&rawProductType!=="variable"){errors.push("লাইন "+(i+1)+": productType অবশ্যই simple অথবা variable হতে হবে।");continue;}
+   const productType=rawProductType;
    const draft={
     name:String(record.name).trim(),categoryName:String(record.categoryName??""),shortDescription:String(record.shortDescription??""),
     description:String(record.description??""),tags:String(record.tags??"").split("|").filter(Boolean),productType,
