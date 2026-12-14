@@ -110,7 +110,7 @@ export async function PUT(request: Request, context: { params: Promise<{ product
         ...(product.videoUrl ? { videoUrl: product.videoUrl } : { videoUrl: FieldValue.delete() }),
         variantCount: colors.reduce((n, color) => n + color.sizes.length, 0), updatedAt: now, updatedBy: user.uid,
       };
-      tx.set(productRef, document);
+      tx.set(productRef, document, { merge: true });
       for (const oldDoc of oldIndexesSnap.docs) tx.delete(oldDoc.ref);
       for (const { sku, ref } of skuRefs) tx.create(ref, { sku, productId, createdAt: now });
       tx.create(db.collection("auditLogs").doc(), { action: "catalog_product_updated", actorUid: user.uid, targetId: productId, targetType: "product", createdAt: now });
