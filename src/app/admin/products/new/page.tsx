@@ -47,7 +47,7 @@ export default function NewAdminProductPage() {
             <h1 className="text-xl font-bold">পণ্য Draft হিসেবে সংরক্ষিত হয়েছে</h1>
             <p className="mt-3 text-sm">Product ID: <code>{saved.id}</code></p>
             <p className="mt-2 text-sm">Slug: <code>{saved.slug}</code></p>
-            <p className="mt-4 text-sm text-[#617169]">পণ্যটি এখনো প্রকাশিত হয়নি। ক্যাটাগরি, বর্ণনা ও প্রয়োজনীয় তথ্য যোগ করে পরে প্রকাশ করতে হবে।</p>
+            <p className="mt-4 text-sm text-[#617169]">পণ্যটি Draft অবস্থায় সংরক্ষিত আছে, তাই এখনো ক্রেতারা দেখতে পাবেন না। ক্যাটাগরি, বিবরণ, ছবি ও দেওয়া মূল্য-স্টকের তথ্য সংরক্ষিত হয়েছে।</p>
             <button type="button" onClick={() => setSaved(null)} className="mt-5 rounded-lg bg-[#123b32] px-4 py-3 text-sm font-semibold text-white">আরেকটি পণ্য যোগ করুন</button>
           </section>
         ) : (
