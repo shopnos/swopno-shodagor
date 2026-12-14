@@ -77,6 +77,8 @@ jobs:
         run: npm run test:order-workflow
       - name: POS duplicate submission tests
         run: npm run test:pos-idempotency
+      - name: Multi-item COD checkout transaction tests
+        run: npm run test:checkout-cart
       - name: ImageKit signature and upload validation tests
         run: npm run test:imagekit
       - name: TypeScript check
