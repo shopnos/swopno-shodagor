@@ -69,6 +69,7 @@ export type Product = {
   /** Base SKU/price/stock fields are used only by simple products. */
   sku?: string;
   price?: number;
+  costPrice?: number;
   salePrice?: number;
   stockQuantity?: number;
   reservedQuantity?: number;
