@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       const snap = await tx.get(productRef);
       if (!snap.exists) throw new Error("PRODUCT_NOT_FOUND");
       const product = snap.data()!;
-      if (product.status === "archived") throw new Error("PRODUCT_UNAVAILABLE");
+      if (product.status !== "active") throw new Error("PRODUCT_UNAVAILABLE");
       const mutation = reserveInventory(product, { colorId: body.colorId, sizeId: body.sizeId, quantity: body.quantity as number });
       const subtotal = mutation.unitPrice * (body.quantity as number);
       const orderNumber = "POS-" + now.getTime().toString(36).toUpperCase() + "-" + randomUUID().slice(0, 5).toUpperCase();
