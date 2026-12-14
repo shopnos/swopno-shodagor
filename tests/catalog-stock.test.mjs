@@ -41,3 +41,40 @@ test("legacy size stock remains an independent override", () => {
     3,
   );
 });
+
+import { validateColorSizes } from "../src/lib/catalog/validation.ts";
+
+test("variable colour requires its own regular price and shared stock", () => {
+  const errors = validateColorSizes([{
+    id: "black", name: "Black", price: 950, stockQuantity: 10,
+    imageUrls: [], sizes: [{ id: "m", size: "M", isActive: true }],
+  }]);
+  assert.deepEqual(errors, []);
+});
+
+test("variable sizes do not require manual SKU, price or stock", () => {
+  const errors = validateColorSizes([{
+    id: "black", name: "Black", price: 950, stockQuantity: 10,
+    imageUrls: [], sizes: [
+      { id: "m", size: "M", isActive: true },
+      { id: "l", size: "L", isActive: true },
+    ],
+  }]);
+  assert.deepEqual(errors, []);
+});
+
+test("size stock zero is accepted as an explicit override", () => {
+  const errors = validateColorSizes([{
+    id: "black", name: "Black", price: 950, stockQuantity: 10,
+    imageUrls: [], sizes: [{ id: "m", size: "M", stockQuantity: 0, reservedQuantity: 0, isActive: true }],
+  }]);
+  assert.deepEqual(errors, []);
+});
+
+test("size stock cannot be negative or fractional", () => {
+  const errors = validateColorSizes([{
+    id: "black", name: "Black", price: 950, stockQuantity: 10,
+    imageUrls: [], sizes: [{ id: "m", size: "M", stockQuantity: 1.5, isActive: true }],
+  }]);
+  assert.ok(errors.some((error) => error.includes("Invalid separate stock")));
+});
