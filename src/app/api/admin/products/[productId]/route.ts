@@ -120,6 +120,6 @@ export async function PUT(request: Request, context: { params: Promise<{ product
     const message = error instanceof Error ? error.message : "";
     const status = message === "UNAUTHENTICATED" ? 401 : message === "EMAIL_NOT_VERIFIED" ? 403 : message === "PRODUCT_NOT_FOUND" ? 404 : message === "DUPLICATE_SKU" ? 409 : message === "STOCK_BELOW_RESERVED" ? 422 : 500;
     if (status === 500) console.error("Product update failed:", error);
-    return NextResponse.json({ error: status === 404 ? "পণ্য পাওয়া যায়নি।" : status === 409 ? "SKU অন্য পণ্যে ব্যবহৃত হচ্ছে।" : "পণ্য আপডেট করা যায়নি।" }, { status });
+    return NextResponse.json({ error: status === 404 ? "পণ্য পাওয়া যায়নি।" : status === 409 ? "SKU অন্য পণ্যে ব্যবহৃত হচ্ছে।" : status === 422 ? "অপেক্ষমাণ সংরক্ষিত স্টকের চেয়ে কম স্টক দেওয়া যাবে না।" : "পণ্য আপডেট করা যায়নি." }, { status });
   }
 }
