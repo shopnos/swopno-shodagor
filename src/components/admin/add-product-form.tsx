@@ -13,6 +13,7 @@ export type ProductDraft = {
   productType: ProductType;
   sku?: string;
   price?: number;
+  costPrice?: number;
   salePrice?: number;
   stockQuantity?: number;
   videoUrl?: string;
@@ -36,6 +37,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
   const [productType, setProductType] = useState<ProductType>(initialProduct?.productType ?? "simple");
   const [sku, setSku] = useState(initialProduct?.sku ?? "");
   const [price, setPrice] = useState(initialProduct?.price ?? 0);
+  const [costPrice, setCostPrice] = useState<number | undefined>(initialProduct?.costPrice);
   const [salePrice, setSalePrice] = useState<number | undefined>(initialProduct?.salePrice);
   const [stockQuantity, setStockQuantity] = useState(initialProduct?.stockQuantity ?? 0);
   const [videoUrl, setVideoUrl] = useState(initialProduct?.videoUrl ?? "");
@@ -74,7 +76,7 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
     try {
       await onSave({
         name: name.trim(), categoryName: categoryName.trim(), shortDescription: shortDescription.trim(), description: description.trim(), tags: tagsText.split(",").map((tag) => tag.trim()).filter(Boolean), productType,
-        ...(productType === "simple" ? { sku: sku.trim().toUpperCase(), price, salePrice, stockQuantity } : {}),
+        ...(productType === "simple" ? { sku: sku.trim().toUpperCase(), price, ...(costPrice !== undefined ? { costPrice } : {}), salePrice, stockQuantity } : {}),
         videoUrl: videoUrl.trim() || undefined,
         imageUrls: imageUrlsText.split("\n").map((url) => url.trim()).filter(Boolean),
         colors: productType === "variable" ? colors : [],
@@ -102,7 +104,8 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
       {productType === "simple" ? (
         <section className="form-grid">
           <label>SKU<input value={sku} onChange={(e) => setSku(e.target.value)} required /></label>
-          <label>মূল্য (৳)<input type="number" min="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} /></label>
+          <label>বিক্রয় মূল্য (৳)<input type="number" min="0" value={price} onChange={(e) => setPrice(Number(e.target.value))} /></label>
+          <label>ক্রয়মূল্য (৳)<input type="number" min="0" value={costPrice ?? ""} onChange={(e) => setCostPrice(e.target.value === "" ? undefined : Number(e.target.value))} /></label>
           <label>Sale Price (৳)<input type="number" min="0" value={salePrice ?? ""} onChange={(e) => setSalePrice(e.target.value === "" ? undefined : Number(e.target.value))} /></label>
           <label>স্টক<input type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(Number(e.target.value))} /></label>
         </section>
@@ -114,7 +117,8 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
               <legend>Color / Design {ci + 1}</legend>
               <label>নাম<input value={color.name} onChange={(e) => updateColor(ci, { name: e.target.value })} placeholder="যেমন Navy Blue" /></label>
               <div className="form-grid">
-                <label>Regular Price (৳)<input type="number" min="0" value={color.price ?? ""} onChange={(e) => updateColor(ci, { price: Number(e.target.value) })} /></label>
+                <label>বিক্রয় মূল্য (৳)<input type="number" min="0" value={color.price ?? ""} onChange={(e) => updateColor(ci, { price: Number(e.target.value) })} /></label>
+                <label>ক্রয়মূল্য (৳)<input type="number" min="0" value={color.costPrice ?? ""} onChange={(e) => updateColor(ci, { costPrice: e.target.value === "" ? undefined : Number(e.target.value) })} /></label>
                 <label>Sale Price (৳)<input type="number" min="0" value={color.salePrice ?? ""} onChange={(e) => updateColor(ci, { salePrice: e.target.value === "" ? undefined : Number(e.target.value) })} /></label>
                 <label>এই কালারের মোট স্টক<input type="number" min="0" value={color.stockQuantity ?? ""} onChange={(e) => updateColor(ci, { stockQuantity: Number(e.target.value) })} /></label>
               </div>
