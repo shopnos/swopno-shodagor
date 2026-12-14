@@ -74,6 +74,19 @@ export async function PUT(request: Request, context: { params: Promise<{ product
       if (newSnapshots.some((snap) => snap.exists && !oldIds.has(snap.id))) throw new Error("DUPLICATE_SKU");
 
       const old = currentSnap.data()!;
+      if (product.productType === "simple") {
+        if (Number(old.reservedQuantity ?? 0) > Number(product.stockQuantity ?? 0)) throw new Error("STOCK_BELOW_RESERVED");
+      } else {
+        for (const color of product.colors) {
+          const oldColor = old.colors?.find((item: any) => item.id === color.id);
+          if (oldColor && Number(oldColor.reservedQuantity ?? 0) > Number(color.stockQuantity ?? 0)) throw new Error("STOCK_BELOW_RESERVED");
+          for (const size of color.sizes) {
+            const oldSize = oldColor?.sizes?.find((item: any) => item.id === size.id);
+            if (oldSize?.stockQuantity !== undefined && size.stockQuantity === undefined && Number(oldSize.reservedQuantity ?? 0) > 0) throw new Error("STOCK_BELOW_RESERVED");
+            if (size.stockQuantity !== undefined && Number(oldSize?.reservedQuantity ?? 0) > size.stockQuantity) throw new Error("STOCK_BELOW_RESERVED");
+          }
+        }
+      }
       const colors = product.productType === "variable" ? product.colors.map((color, ci) => ({
         id: color.id, name: color.name.trim(), ...(color.swatchImageUrl ? { swatchImageUrl: color.swatchImageUrl } : {}),
         imageUrls: [...color.imageUrls], price: color.price, ...(color.salePrice !== undefined ? { salePrice: color.salePrice } : {}),
@@ -105,7 +118,7 @@ export async function PUT(request: Request, context: { params: Promise<{ product
     return NextResponse.json({ success: true, product: { id: productId }, message: "পণ্য আপডেট হয়েছে।" });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const status = message === "UNAUTHENTICATED" ? 401 : message === "EMAIL_NOT_VERIFIED" ? 403 : message === "PRODUCT_NOT_FOUND" ? 404 : message === "DUPLICATE_SKU" ? 409 : 500;
+    const status = message === "UNAUTHENTICATED" ? 401 : message === "EMAIL_NOT_VERIFIED" ? 403 : message === "PRODUCT_NOT_FOUND" ? 404 : message === "DUPLICATE_SKU" ? 409 : message === "STOCK_BELOW_RESERVED" ? 422 : 500;
     if (status === 500) console.error("Product update failed:", error);
     return NextResponse.json({ error: status === 404 ? "পণ্য পাওয়া যায়নি।" : status === 409 ? "SKU অন্য পণ্যে ব্যবহৃত হচ্ছে।" : "পণ্য আপডেট করা যায়নি।" }, { status });
   }
