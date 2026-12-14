@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminServices, verifyAdminRequest } from "@/lib/server/firebase-admin";
+import { canPackerTransition } from "@/lib/server/order-workflow";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       const snap = await tx.get(ref);
       if (!snap.exists) throw new Error("ORDER_NOT_FOUND");
       const current = snap.data()!.status;
-      if (!((current === "pending" && next === "processing") || (current === "processing" && next === "shipped"))) {
+      if (!canPackerTransition(current, next)) {
         throw new Error("INVALID_TRANSITION");
       }
       const now = new Date();
