@@ -25,7 +25,7 @@ export default function HomePage() {
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
         </nav>
-        <a className="header-action" href="#categories">শপিং শুরু করুন <span>↗</span></a>
+        <Link className="header-action" href="/shop">শপিং শুরু করুন <span>↗</span></Link>
       </header>
 
       <section className="hero">
@@ -34,7 +34,7 @@ export default function HomePage() {
           <h1>প্রতিদিনের কেনাকাটায়<br /><em>বিশ্বাসের ঠিকানা</em></h1>
           <p>পছন্দের পণ্য খুঁজে নিন সহজেই। ঘরে বসে অর্ডার করুন, পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
           <div className="hero-actions">
-            <a className="primary-button" href="#categories">এখনই কেনাকাটা করুন <span>→</span></a>
+            <Link className="primary-button" href="/shop">এখনই কেনাকাটা করুন <span>→</span></Link>
             <a className="text-link" href="#about">আরও জানুন</a>
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
@@ -54,12 +54,12 @@ export default function HomePage() {
       <section className="categories-section" id="categories">
         <div className="section-heading"><div><span className="eyebrow">আপনার পছন্দের বিভাগ</span><h2>ক্যাটাগরি অনুযায়ী <em>কিনুন</em></h2></div><span className="section-side-note">পছন্দের পণ্য খুঁজে নিন</span></div>
         <div className="category-grid">
-          {categories.map((category, index) => <a className={`category-card category-${index + 1}`} href="#contact" key={category.name}><span className="category-icon">{category.icon}</span><span className="category-info"><strong>{category.name}</strong><small>{category.detail}</small></span><span className="category-arrow">↗</span></a>)}
+          {categories.map((category, index) => <Link className={`category-card category-${index + 1}`} href="/shop" key={category.name}><span className="category-icon">{category.icon}</span><span className="category-info"><strong>{category.name}</strong><small>{category.detail}</small></span><span className="category-arrow">↗</span></Link>)}
         </div>
-        <p className="coming-note">অনলাইন শপের পণ্য ও ক্যাটাগরি সংযুক্তির কাজ চলছে। শিগগিরই পূর্ণাঙ্গ কেনাকাটার সুবিধা চালু হবে।</p>
+        <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">স্ব</span><span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} স্বপ্ন সওদাগর</span><span>বাংলাদেশ</span></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">স্ব</span><span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} স্বপ্ন সওদাগর</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link></div></footer>
     </main>
   );
 }
