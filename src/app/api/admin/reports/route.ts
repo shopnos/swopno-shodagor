@@ -29,8 +29,7 @@ export async function GET(request: Request) {
     if (!from || !to || from > to) {
       return NextResponse.json({ error: "তারিখের সীমা সঠিক নয়।" }, { status: 422 });
     }
-    const exclusiveEnd = new Date(to);
-    exclusiveEnd.setUTCDate(exclusiveEnd.getUTCDate() + 1);
+    const exclusiveEnd = new Date(to.getTime() + 24 * 60 * 60 * 1000);
     const { db } = getAdminServices();
     const snapshot = await db.collection("orders")
       .where("createdAt", ">=", Timestamp.fromDate(from))
@@ -49,8 +48,8 @@ export async function GET(request: Request) {
       };
     });
     return NextResponse.json({
-      from: from.toISOString().slice(0, 10),
-      to: to.toISOString().slice(0, 10),
+      from: url.searchParams.get("from") ?? defaultFrom.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
+      to: url.searchParams.get("to") ?? defaultTo.toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
       report: summarizeOrders(orders),
       truncated: snapshot.size === 5000,
     });
