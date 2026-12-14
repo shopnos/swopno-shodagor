@@ -44,23 +44,34 @@ export function getAvailableStock(variant: Pick<ProductVariant, "stockQuantity" 
   return Math.max(0, variant.stockQuantity - variant.reservedQuantity);
 }
 
+export function getAvailableColorSizeStock(
+  color: Pick<ProductColor, "stockQuantity" | "reservedQuantity">,
+  size: Pick<ProductSizeVariant, "stockQuantity" | "reservedQuantity">,
+): number {
+  const stockQuantity = size.stockQuantity ?? color.stockQuantity ?? 0;
+  const reservedQuantity = size.stockQuantity !== undefined
+    ? (size.reservedQuantity ?? 0)
+    : (color.reservedQuantity ?? 0);
+  return Math.max(0, stockQuantity - reservedQuantity);
+}
+
 export function validateColorSizes(colors: ProductColor[]): string[] {
   const errors: string[] = [];
-  const seenSkus = new Set<string>();
   if (!colors.length) errors.push("Add at least one colour/design.");
   for (const color of colors) {
     if (!color.name.trim()) errors.push("Every colour/design needs a name.");
+    if (!Number.isSafeInteger(color.price) || (color.price ?? -1) < 0) errors.push(`Enter a valid regular price for ${color.name || "each colour"}.`);
+    if (color.salePrice !== undefined && (!Number.isSafeInteger(color.salePrice) || color.salePrice < 0 || color.salePrice >= (color.price ?? 0))) errors.push(`Sale price must be lower than regular price for ${color.name}.`);
+    if (!Number.isSafeInteger(color.stockQuantity) || (color.stockQuantity ?? -1) < 0) errors.push(`Enter a valid stock quantity for ${color.name || "each colour"}.`);
     if (!color.sizes.length) errors.push(`Add at least one size for ${color.name || "each colour"}.`);
+    const seenSizes = new Set<string>();
     for (const size of color.sizes) {
-      const sku = normalizeSku(size.sku);
-      if (!sku) errors.push(`SKU is required for ${color.name} / ${size.size}.`);
-      else if (seenSkus.has(sku)) errors.push(`Duplicate SKU: ${sku}.`);
-      seenSkus.add(sku);
-      if (!size.size.trim()) errors.push(`Size is required under ${color.name}.`);
-      if (!Number.isSafeInteger(size.price) || size.price < 0) errors.push(`Invalid price for ${color.name} / ${size.size}.`);
-      if (size.salePrice !== undefined && (!Number.isSafeInteger(size.salePrice) || size.salePrice < 0 || size.salePrice >= size.price)) errors.push(`Sale price must be lower than regular price for ${color.name} / ${size.size}.`);
-      if (!Number.isSafeInteger(size.stockQuantity) || size.stockQuantity < 0) errors.push(`Invalid stock for ${color.name} / ${size.size}.`);
-      if (!Number.isSafeInteger(size.reservedQuantity) || size.reservedQuantity < 0 || size.reservedQuantity > size.stockQuantity) errors.push(`Invalid reserved stock for ${color.name} / ${size.size}.`);
+      const normalizedSize = size.size.trim().toLocaleLowerCase("en");
+      if (!normalizedSize) errors.push(`Size is required under ${color.name}.`);
+      else if (seenSizes.has(normalizedSize)) errors.push(`Duplicate size ${size.size} under ${color.name}.`);
+      seenSizes.add(normalizedSize);
+      if (size.stockQuantity !== undefined && (!Number.isSafeInteger(size.stockQuantity) || size.stockQuantity < 0)) errors.push(`Invalid separate stock for ${color.name} / ${size.size}.`);
+      if (size.stockQuantity !== undefined && (!Number.isSafeInteger(size.reservedQuantity ?? 0) || (size.reservedQuantity ?? 0) > size.stockQuantity)) errors.push(`Invalid reserved stock for ${color.name} / ${size.size}.`);
     }
   }
   return errors;
