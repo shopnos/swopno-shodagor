@@ -93,23 +93,11 @@ function mapProduct(id: string, data: DocumentData, legacyColors: ProductColor[]
  * reading active product documents before this can return catalog data.
  */
 export async function getActiveProductBySlug(slug: string): Promise<Product | null> {
-  if (!db) throw new Error("Firebase is not configured. Storefront catalog is unavailable.");
-  const matches = await getDocs(query(
-    collection(db, "products"),
-    where("slug", "==", slug),
-    where("status", "==", "active"),
-    limit(1),
-  ));
-  const productDoc = matches.docs[0];
-  if (!productDoc) return null;
-
-  const data = productDoc.data();
-  let legacyColors: ProductColor[] = [];
-  if (data.productType !== "simple" && !Array.isArray(data.colors)) {
-    const legacy = await getDocs(collection(db, "products", productDoc.id, "variants"));
-    legacyColors = mapLegacyVariants(legacy.docs.map((item) => ({ ...item.data(), id: item.id })));
-  }
-  return mapProduct(productDoc.id, data, legacyColors);
+  const response = await fetch(`/api/store/products/${encodeURIComponent(slug)}`, { cache: "no-store" });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Firebase server catalog is unavailable.");
+  const result = await response.json() as { product?: Product };
+  return result.product ?? null;
 }
 
 /** Fetch one active product by document ID for trusted admin tooling. */
