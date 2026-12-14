@@ -43,6 +43,7 @@ export default function ProductRoute() {
       onProceedToCheckout={(selection) => {
         const query = new URLSearchParams({
           productId: selection.productId,
+          slug: product.slug,
           quantity: String(selection.quantity),
           ...(selection.colorId ? { colorId: selection.colorId } : {}),
           ...(selection.sizeId ? { sizeId: selection.sizeId } : {}),
