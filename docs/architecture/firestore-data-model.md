@@ -10,31 +10,33 @@ Common fields: `id`, `slug`, `name`, `shortDescription`, `description`, `categor
 A simple product has no colour/size selectors. It uses parent-level `sku`, `price`, optional `salePrice`, `stockQuantity`, and `reservedQuantity`. Do not create child variation rows for it.
 
 ### Variable product
-A variable product stores `colors[]`; each colour/design has `id`, `name`, optional `swatchImageUrl`, `imageUrls[]`, and `sizes[]`. Every size entry is an independent purchasable SKU with `id`, `size`, `sku`, `price`, optional `salePrice`, `stockQuantity`, `reservedQuantity`, and `isActive`.
+A variable product has no parent-level price or stock. It stores `colors[]`; each colour/design has `id`, `name`, optional `swatchImageUrl`, `imageUrls[]`, regular `price`, optional `salePrice`, a shared `stockQuantity` and `reservedQuantity`, and `sizes[]`.
+
+Each size has `id`, `size`, an automatically generated unique `sku`, and `isActive`. A size may optionally define its own `stockQuantity` and `reservedQuantity`. If the size stock is omitted, that size uses the parent colour's shared stock pool. If a size stock is explicitly set to zero, that size is out of stock. Price and sale price are inherited from the colour; optional legacy size-level price fields are retained only for backward compatibility.
+
+The shared colour stock is one pool used by every size that does not have a size-level stock override. It must never be counted once per size. When a size has its own stock override, that is a separate inventory pool and is not deducted from the colour pool. The storefront and future order/POS inventory service must resolve stock using the same rule.
 
 Example:
 ```json
 {
   "productType": "variable",
-  "videoUrl": "https://www.youtube.com/watch?v=VIDEO_ID",
   "colors": [{
     "id": "navy",
     "name": "Navy Blue",
-    "swatchImageUrl": "https://cdn.example.com/navy-swatch.jpg",
+    "price": 950,
+    "salePrice": 850,
+    "stockQuantity": 12,
+    "reservedQuantity": 0,
     "imageUrls": ["https://cdn.example.com/navy-main.jpg"],
-    "sizes": [{
-      "id": "navy-m",
-      "size": "M",
-      "sku": "SHIRT-NAVY-M",
-      "price": 950,
-      "salePrice": 850,
-      "stockQuantity": 8,
-      "reservedQuantity": 1,
-      "isActive": true
-    }]
+    "sizes": [
+      { "id": "navy-m", "size": "M", "sku": "SS-ABC12345-C01-S01", "isActive": true },
+      { "id": "navy-l", "size": "L", "sku": "SS-ABC12345-C01-S02", "stockQuantity": 3, "reservedQuantity": 0, "isActive": true }
+    ]
   }]
 }
 ```
+
+In this example, Navy M uses the shared colour stock of 12; Navy L has its own independent stock of 3. The shared pool is not multiplied by the number of sizes.
 
 ## Compatibility and migration
 
