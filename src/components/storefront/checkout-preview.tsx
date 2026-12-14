@@ -16,6 +16,7 @@ export function CheckoutPreview() {
   const sizeId = params.get("sizeId") ?? "";
   const quantity = Number(params.get("quantity") ?? "1");
   const [product, setProduct] = useState<Product | null>(null);
+  const [requestId] = useState(() => crypto.randomUUID());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [name, setName] = useState("");
@@ -60,7 +61,7 @@ export function CheckoutPreview() {
     try {
       const response = await fetch("/api/orders", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, colorId, sizeId, quantity, customerName: name, phone, address, deliveryZone: zone, note }),
+        body: JSON.stringify({ requestId, productId, colorId, sizeId, quantity, customerName: name, phone, address, deliveryZone: zone, note }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "অর্ডার গ্রহণ করা যায়নি।");
