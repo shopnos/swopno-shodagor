@@ -19,6 +19,21 @@ type UploadAuthResponse = {
 
 type ImageKitUploadResponse = { url?: string; fileId?: string; name?: string; message?: string };
 
+async function getVideoDuration(file: File): Promise<number> {
+  const video = document.createElement("video");
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    return await new Promise<number>((resolve, reject) => {
+      video.preload = "metadata";
+      video.onloadedmetadata = () => resolve(video.duration);
+      video.onerror = () => reject(new Error("ভিডিওর দৈর্ঘ্য যাচাই করা যায়নি।"));
+      video.src = objectUrl;
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export async function uploadProductMedia(file: File, folder = "gallery"): Promise<string> {
   const mediaType = file.type.startsWith("video/") ? "video" : "image";
   const allowed = mediaType === "video" ? ALLOWED_VIDEO_TYPES : ALLOWED_IMAGE_TYPES;
@@ -33,6 +48,12 @@ export async function uploadProductMedia(file: File, folder = "gallery"): Promis
     throw new Error(mediaType === "video"
       ? "ভিডিওর সর্বোচ্চ আকার ১০০ MB হতে পারবে।"
       : "প্রতি ছবির সর্বোচ্চ আকার ৮ MB হতে পারবে।");
+  }
+  if (mediaType === "video") {
+    const duration = await getVideoDuration(file);
+    if (!Number.isFinite(duration) || duration <= 0 || duration > 30) {
+      throw new Error("পণ্যের ভিডিও সর্বোচ্চ ৩০ সেকেন্ড হতে পারবে।");
+    }
   }
 
   const user = auth?.currentUser;
