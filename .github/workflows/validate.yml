@@ -61,6 +61,8 @@ jobs:
       # The emulator suite verifies public catalog access and role boundaries.
       - name: Firestore Rules emulator tests
         run: npm run test:rules
+      - name: Catalog stock inheritance tests
+        run: npm run test:catalog
       - name: TypeScript check
         run: npm run typecheck
       - name: ESLint
