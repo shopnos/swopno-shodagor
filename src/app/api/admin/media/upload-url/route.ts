@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       const message = validation.reason === "unsupported" ? "এই ফাইল ফরম্যাট সমর্থিত নয়।" :
         validation.reason === "too-large" ? (contentType.startsWith("video/") ? "ভিডিও সর্বোচ্চ ১০০ MB হতে পারবে।" : "ছবি সর্বোচ্চ ৮ MB হতে পারবে।") :
         "ফাইলের আকার সঠিক নয়।";
-      return NextResponse.json({ error: message }, { status: validation.reason === "unsupported" ? 415 : 413 });
+      return NextResponse.json({ error: message }, { status: validation.reason === "unsupported" ? 415 : validation.reason === "too-large" ? 413 : 400 });
     }
     const mediaType = validation.mediaType;
 
