@@ -63,6 +63,8 @@ jobs:
         run: npm run test:rules
       - name: Catalog stock inheritance tests
         run: npm run test:catalog
+      - name: Atomic inventory transaction tests
+        run: npm run test:inventory
       - name: TypeScript check
         run: npm run typecheck
       - name: ESLint
