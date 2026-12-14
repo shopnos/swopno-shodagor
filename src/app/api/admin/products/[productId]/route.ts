@@ -17,7 +17,26 @@ export async function GET(request: Request, context: { params: Promise<{ product
     const { db } = getAdminServices();
     const snapshot = await db.collection("products").doc(productId).get();
     if (!snapshot.exists) return NextResponse.json({ error: "পণ্য পাওয়া যায়নি।" }, { status: 404 });
-    return NextResponse.json({ product: { id: snapshot.id, ...snapshot.data() } });
+    const data = snapshot.data()!;
+    let colors = Array.isArray(data.colors) ? data.colors : [];
+    if (data.productType !== "simple" && !Array.isArray(data.colors)) {
+      const legacy = await db.collection("products").doc(productId).collection("variants").get();
+      const grouped = new Map<string, any>();
+      legacy.docs.forEach((item) => {
+        const row = item.data();
+        const name = typeof row.optionName === "string" ? row.optionName : "অন্যান্য";
+        const key = name.toLocaleLowerCase("en");
+        const size = { id: item.id, sku: row.sku ?? "", size: row.size ?? "এক সাইজ", price: row.price ?? 0, salePrice: row.salePrice, stockQuantity: row.stockQuantity ?? 0, reservedQuantity: row.reservedQuantity ?? 0, isActive: row.isActive !== false };
+        const group = grouped.get(key);
+        if (group) group.sizes.push(size);
+        else grouped.set(key, { id: key || "legacy-option", name, imageUrls: Array.isArray(row.imageUrls) ? row.imageUrls : [], sizes: [size], sortOrder: row.sortOrder ?? 0 });
+      });
+      colors = [...grouped.values()];
+    }
+    return NextResponse.json({ product: {
+      id: snapshot.id, ...data, productType: data.productType === "simple" ? "simple" : "variable",
+      ...(data.productType === "simple" ? {} : { colors }),
+    } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return NextResponse.json({ error: message === "UNAUTHENTICATED" ? "সাইন ইন করুন।" : "পণ্যের তথ্য লোড করা যায়নি।" }, { status: message === "UNAUTHENTICATED" ? 401 : 500 });
