@@ -90,5 +90,22 @@ export async function uploadProductMedia(file: File, folder = "gallery"): Promis
   if (!uploadResponse.ok || !uploaded.url) {
     throw new Error(uploaded.message ?? `ImageKit আপলোড ব্যর্থ হয়েছে (HTTP ${uploadResponse.status})।`);
   }
+
+  if (mediaType === "video") {
+    if (!uploaded.fileId) {
+      throw new Error("ImageKit file ID পাওয়া যায়নি; ভিডিওর দৈর্ঘ্য যাচাই করা সম্ভব নয়।");
+    }
+    const verificationResponse = await fetch("/api/admin/media/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ fileId: uploaded.fileId }),
+      cache: "no-store",
+    });
+    const verification = await verificationResponse.json().catch(() => ({})) as { error?: string; valid?: boolean };
+    if (!verificationResponse.ok || verification.valid !== true) {
+      throw new Error(verification.error ?? "ভিডিওর দৈর্ঘ্য সার্ভারে যাচাই করা যায়নি।");
+    }
+  }
+
   return uploaded.url;
 }

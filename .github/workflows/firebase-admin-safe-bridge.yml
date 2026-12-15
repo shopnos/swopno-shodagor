@@ -1,0 +1,79 @@
+name: Firebase Admin Safe Bridge
+
+on:
+  push:
+    branches:
+      - feature/siyabah-rebrand
+      - feature/swopno-shodagor-release-prep
+    paths:
+      - .github/workflows/firebase-admin-safe-bridge.yml
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Firebase account email to inspect (read-only)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-admin-safe-bridge
+  cancel-in-progress: false
+
+jobs:
+  inspect-auth-user:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin@^13
+
+      - name: Inspect Firebase Authentication user (read-only)
+        env:
+          FIREBASE_PROJECT_ID: swopno-shodagor
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          INSPECT_EMAIL: ${{ inputs.email || secrets.FIREBASE_TEST_ADMIN_EMAIL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { initializeApp, cert, deleteApp } from "firebase-admin/app";
+          import { getAuth } from "firebase-admin/auth";
+
+          const projectId = process.env.FIREBASE_PROJECT_ID;
+          const rawServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+          const email = (process.env.INSPECT_EMAIL || "").trim().toLowerCase();
+
+          if (!rawServiceAccount) throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON secret.");
+          if (!email) throw new Error("No email supplied for read-only inspection.");
+
+          const serviceAccount = JSON.parse(rawServiceAccount);
+          if (serviceAccount.project_id !== projectId) {
+            throw new Error("Service Account project_id does not match configured Firebase project.");
+          }
+
+          const app = initializeApp({ credential: cert(serviceAccount), projectId }, "safe-bridge");
+          try {
+            const auth = getAuth(app);
+            const user = await auth.getUserByEmail(email);
+            console.log("Firebase Admin read-only account inspection:");
+            console.log(JSON.stringify({
+              projectId,
+              uid: user.uid,
+              email: user.email,
+              emailVerified: user.emailVerified,
+              disabled: user.disabled,
+              providerIds: user.providerData.map((provider) => provider.providerId),
+              customClaims: user.customClaims || {},
+              createdAt: user.metadata.creationTime,
+              lastSignInAt: user.metadata.lastSignInTime || null,
+            }, null, 2));
+            console.log("No Firebase data was modified.");
+          } finally {
+            await deleteApp(app);
+          }
+          NODE

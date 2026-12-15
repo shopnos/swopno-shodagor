@@ -11,7 +11,7 @@ export type CartItem = {
   quantity: number;
 };
 
-const CART_KEY = "swopno-shodagor-cart";
+const CART_KEY = "siyabah-shop-cart";
 
 export function readCart(): CartItem[] {
   try {

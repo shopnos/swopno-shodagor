@@ -38,7 +38,7 @@ export default function EditAdminProductPage() {
   if (!product) return null;
 
   return <main className="min-h-screen bg-[#f7f5ef] px-4 py-8 text-[#172c27]"><div className="mx-auto max-w-4xl">
-    <Link href="/admin/products" className="text-sm font-semibold text-[#1d5949]">← পণ্যের তালিকা</Link>
+    <Link href="/admin/products" className="text-sm font-semibold text-[#0b6844]">← পণ্যের তালিকা</Link>
     {saved && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">পণ্য আপডেট হয়েছে।</p>}
     {saving && <p className="mt-2 text-sm">সংরক্ষণ হচ্ছে...</p>}
     <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm sm:p-7"><AdminAddProductForm initialProduct={product} onSave={save} onUploadImage={uploadProductMedia} onUploadVideo={uploadProductMedia} /></div>

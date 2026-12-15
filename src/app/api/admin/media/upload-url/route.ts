@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const ALLOWED_FOLDERS = new Set([
-  "gallery", "swatches", "color-gallery", "product-gallery", "videos",
+  "gallery", "swatches", "color-gallery", "product-gallery", "videos", "brand-assets",
 ]);
 
 export async function POST(request: Request) {
@@ -33,14 +33,12 @@ export async function POST(request: Request) {
         "ফাইলের আকার সঠিক নয়।";
       return NextResponse.json({ error: message }, { status: validation.reason === "unsupported" ? 415 : validation.reason === "too-large" ? 413 : 400 });
     }
-    const mediaType = validation.mediaType;
-
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
     const publicKey = process.env.IMAGEKIT_PUBLIC_KEY;
     const urlEndpoint = process.env.IMAGEKIT_URL_ENDPOINT?.replace(/\/$/, "");
     if (!privateKey || !publicKey || !urlEndpoint) {
       return NextResponse.json({
-        error: "ImageKit সেটআপ সম্পূর্ণ হয়নি। Netlify-তে IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY ও IMAGEKIT_URL_ENDPOINT যাচাই করুন।",
+        error: "ImageKit সেটআপ সম্পূর্ণ হয়নি। Netlify-এর Environment Variables-এ IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY ও IMAGEKIT_URL_ENDPOINT যাচাই করুন।",
       }, { status: 503 });
     }
 

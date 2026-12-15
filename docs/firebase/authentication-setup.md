@@ -50,6 +50,6 @@ In Authentication → Settings → Authorized domains, add only the domains actu
 
 - Firebase Console provider configuration has not been changed by this repository work.
 - Web App configuration has not yet been added to any hosting environment.
-- Custom-claim assignment for Super Admin/Manager/Packer is not implemented. It must be performed only by a trusted server environment, never by client code.
+- The first Super Admin is assigned through the one-time server bootstrap. Super Admin can assign Manager, Packer or Customer roles through the authenticated Admin staff route or the explicitly confirmed GitHub Actions Firebase Admin Operations workflow. Super Admin role assignment is not exposed through the general role-change workflow.
 - Firestore collections and role-aware security rules are not deployed.
 - No production domain or existing WooCommerce site is changed.

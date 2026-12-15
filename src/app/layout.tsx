@@ -1,27 +1,63 @@
 import type { Metadata, Viewport } from "next";
+import type { CSSProperties } from "react";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { getPublishedStorefrontSettings } from "@/lib/server/public-storefront-settings";
 
-export const metadata: Metadata = {
-  title: {
-    default: "স্বপ্ন সওদাগর | অনলাইন শপ",
-    template: "%s | স্বপ্ন সওদাগর",
-  },
-  description: "স্বপ্ন সওদাগর অনলাইন শপ। ঘরের বাজার থেকে পছন্দের পণ্য অর্ডার করুন।",
-  applicationName: "স্বপ্ন সওদাগর",
-  metadataBase: new URL("https://swopnoshodagor.shop"),
-};
+export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#123b32",
-};
+const siteUrl = "https://swopno-shodagor.netlify.app";
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublishedStorefrontSettings();
+  const brand = settings.storeNameBn || settings.storeNameEn || "স্বপ্ন সওদাগর";
+  const title = settings.browserTitle || brand;
+  const description = settings.metaDescription || settings.description || undefined;
+  const icons = settings.faviconUrl ? { icon: settings.faviconUrl, apple: settings.faviconUrl } : undefined;
+  const images = settings.socialImageUrl ? [settings.socialImageUrl] : undefined;
+
+  return {
+    title: { default: title, template: `%s | ${brand}` },
+    ...(description ? { description } : {}),
+    applicationName: brand,
+    openGraph: {
+      title,
+      ...(description ? { description } : {}),
+      url: siteUrl,
+      siteName: brand,
+      locale: "bn_BD",
+      type: "website",
+      ...(images ? { images } : {}),
+    },
+    twitter: {
+      card: images ? "summary_large_image" : "summary",
+      title,
+      ...(description ? { description } : {}),
+      ...(images ? { images } : {}),
+    },
+    metadataBase: new URL(siteUrl),
+    ...(icons ? { icons } : {}),
+  };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getPublishedStorefrontSettings();
+  return { width: "device-width", initialScale: 1, themeColor: settings.colors.primary };
+}
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getPublishedStorefrontSettings();
+  const themeStyle = {
+    "--green": settings.colors.primary,
+    "--green2": settings.colors.accent,
+    "--cream": settings.colors.background,
+    "--ink": settings.colors.text,
+    "--gold": settings.colors.secondary,
+  } as CSSProperties;
+
   return (
     <html lang="bn">
-      <body><AuthProvider>{children}</AuthProvider></body>
+      <body style={themeStyle}><AuthProvider>{children}</AuthProvider></body>
     </html>
   );
 }

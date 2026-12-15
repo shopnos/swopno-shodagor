@@ -31,12 +31,12 @@ export default function AdminBootstrapPage() {
   }
 
   if (loading) return <main className="grid min-h-screen place-items-center bg-[#f7f5ef] p-6">অ্যাকাউন্ট যাচাই হচ্ছে...</main>;
-  if (!user) return <main className="grid min-h-screen place-items-center bg-[#f7f5ef] p-6"><Link className="font-semibold text-[#1d5949]" href="/login">প্রথমে লগইন করুন</Link></main>;
+  if (!user) return <main className="grid min-h-screen place-items-center bg-[#f7f5ef] p-6"><Link className="font-semibold text-[#0b6844]" href="/login">প্রথমে লগইন করুন</Link></main>;
 
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-10 text-[#172c27]">
       <section className="mx-auto max-w-lg rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-xs font-bold tracking-widest text-[#9a8050]">ONE-TIME OWNER SETUP</p>
+        <p className="text-xs font-bold tracking-widest text-[#c99a32]">ONE-TIME OWNER SETUP</p>
         <h1 className="mt-2 text-2xl font-bold">প্রথম Super Admin তৈরি</h1>
         <p className="mt-3 text-sm leading-6 text-[#617169]">শুধু Firebase-এ যাচাইকৃত এবং সার্ভারে নির্ধারিত মালিকের ইমেইল দিয়ে এই ধাপ সম্পন্ন করা যাবে। Secret কখনো কাউকে পাঠাবেন না।</p>
         <p className="mt-4 text-sm">বর্তমান অ্যাকাউন্ট: <strong>{user.email}</strong></p>
@@ -46,7 +46,7 @@ export default function AdminBootstrapPage() {
           </label>
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           {message && <div className="rounded-lg bg-[#eef6ef] p-3 text-sm text-[#24563c]"><p>{message}</p><button type="button" onClick={async () => { await logout(); router.replace("/login"); }} className="mt-3 font-semibold underline">Sign out করে আবার Sign in করুন</button></div>}
-          <button type="submit" disabled={busy || Boolean(message)} className="w-full rounded-lg bg-[#123b32] px-4 py-3 font-semibold text-white disabled:opacity-50">{busy ? "যাচাই হচ্ছে..." : "Super Admin সেটআপ করুন"}</button>
+          <button type="submit" disabled={busy || Boolean(message)} className="w-full rounded-lg bg-[#06452f] px-4 py-3 font-semibold text-white disabled:opacity-50">{busy ? "যাচাই হচ্ছে..." : "Super Admin সেটআপ করুন"}</button>
         </form>
       </section>
     </main>

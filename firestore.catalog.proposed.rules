@@ -8,40 +8,52 @@ service cloud.firestore {
     function hasRole(role) {
       return signedIn() && request.auth.token.role == role;
     }
-    function isCatalogManager() {
+    function isManager() {
       return hasRole('super_admin') || hasRole('manager');
     }
     function isCatalogStaff() {
-      return isCatalogManager() || hasRole('packer');
-    }
-    function validProduct(data) {
-      return data.keys().hasAll(['name', 'slug', 'status'])
-        && data.status in ['draft', 'active', 'archived']
-        && (!data.keys().hasAny(['productType']) || data.productType in ['simple', 'variable']);
+      return isManager() || hasRole('packer');
     }
     function activeProduct(productId) {
       return exists(/databases/$(database)/documents/products/$(productId))
         && get(/databases/$(database)/documents/products/$(productId)).data.status == 'active';
     }
+    function publicPage(data) {
+      return data.status == 'published' && data.isVisible == true;
+    }
+    function publicSettingId(settingId) {
+      return settingId in ['storefront', 'contact', 'footer'];
+    }
 
+    // All privileged writes use Firebase Admin SDK from server routes.
+    // Browser clients, including managers, cannot write authoritative data directly.
     match /products/{productId} {
       allow get, list: if resource.data.status == 'active' || isCatalogStaff();
-      allow create: if isCatalogManager() && validProduct(request.resource.data);
-      allow update: if isCatalogManager() && validProduct(request.resource.data);
-      allow delete: if hasRole('super_admin');
+      allow create, update, delete: if false;
 
       match /variants/{variantId} {
         allow read: if activeProduct(productId) || isCatalogStaff();
-        allow create, update, delete: if isCatalogManager();
+        allow create, update, delete: if false;
       }
     }
 
     match /categories/{categoryId} {
       allow get, list: if resource.data.isActive == true || isCatalogStaff();
-      allow create, update: if isCatalogManager();
-      allow delete: if hasRole('super_admin');
+      allow create, update, delete: if false;
     }
 
+    match /settings/{settingId} {
+      allow get, list: if publicSettingId(settingId) && resource.data.status == 'published';
+      allow create, update, delete: if false;
+    }
+
+    match /pages/{pageId} {
+      allow get, list: if publicPage(resource.data) || isManager();
+      allow create, update, delete: if false;
+    }
+
+    // All other collections, including users, orders, settingsPrivate,
+    // integrations, auditLogs, skuIndex and inventory internals, remain denied.
     match /{document=**} {
       allow read, write: if false;
     }

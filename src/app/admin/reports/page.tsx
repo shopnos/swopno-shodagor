@@ -81,18 +81,18 @@ export default function AdminReportsPage() {
     const csv = "\uFEFF" + rows.map((row) => row.map((cell) => '"' + String(cell ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "swopno-shodagor-report-" + from + "-to-" + to + ".csv";
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "siyabah-report-" + from + "-to-" + to + ".csv";
     anchor.click(); URL.revokeObjectURL(url);
   }
 
   return <main className="min-h-screen bg-[#f7f5ef] px-4 py-8 text-[#172c27]"><div className="mx-auto max-w-6xl">
-    <Link href="/account" className="text-sm font-semibold text-[#1d5949]">← অ্যাকাউন্ট</Link>
+    <Link href="/account" className="text-sm font-semibold text-[#0b6844]">← অ্যাকাউন্ট</Link>
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">ব্যবসার রিপোর্ট</h1><p className="mt-1 text-sm text-[#617169]">নির্বাচিত সময়ের অর্ডার ও বিক্রয়ের সারাংশ</p></div>
       <button type="button" onClick={downloadCsv} disabled={!report} className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold disabled:opacity-40">CSV ডাউনলোড</button></div>
     <section className="mt-5 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4">
       <label className="grid gap-1 text-sm">শুরুর তারিখ<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-lg border p-2"/></label>
       <label className="grid gap-1 text-sm">শেষ তারিখ<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-lg border p-2"/></label>
-      <button type="button" onClick={() => void loadReport()} disabled={busy || !from || !to || from > to} className="rounded-lg bg-[#123b32] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? "তৈরি হচ্ছে..." : "রিপোর্ট দেখুন"}</button>
+      <button type="button" onClick={() => void loadReport()} disabled={busy || !from || !to || from > to} className="rounded-lg bg-[#06452f] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? "তৈরি হচ্ছে..." : "রিপোর্ট দেখুন"}</button>
     </section>
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {truncated && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">এই সময়সীমায় ৫,০০০টি অর্ডার পাওয়া গেছে। সম্পূর্ণ রিপোর্টের জন্য সময়সীমা ছোট করুন।</p>}

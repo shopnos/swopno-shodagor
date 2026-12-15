@@ -34,7 +34,7 @@ export default function ShopPage() {
   return <main className="min-h-screen bg-[#f7f5ef] px-4 py-7 text-[#172c27]">
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div><Link href="/" className="text-sm font-semibold text-[#1d5949]">← স্বপ্ন সওদাগর</Link><h1 className="mt-3 text-2xl font-bold">সব পণ্য</h1><p className="mt-1 text-sm text-[#617169]">পছন্দের পণ্য বেছে নিন, কার্টে যোগ করুন, তারপর COD-তে অর্ডার করুন।</p></div>
+        <div><Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link><h1 className="mt-3 text-2xl font-bold">সব পণ্য</h1><p className="mt-1 text-sm text-[#617169]">পছন্দের পণ্য বেছে নিন, কার্টে যোগ করুন, তারপর COD-তে অর্ডার করুন।</p></div>
         <div className="flex gap-2"><Link href="/cart" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">কার্ট</Link><Link href="/order-tracking" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">অর্ডার ট্র্যাক</Link></div>
       </header>
       <section className="mt-5 flex flex-wrap gap-3 rounded-xl bg-white p-4">

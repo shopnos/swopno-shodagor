@@ -36,14 +36,14 @@ export default function OrderTrackingPage() {
   }
   return <main className="min-h-screen bg-[#f7f5ef] px-4 py-9 text-[#172c27]">
     <div className="mx-auto max-w-xl">
-      <Link href="/" className="text-sm font-semibold text-[#1d5949]">← স্বপ্ন সওদাগর</Link>
+      <Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link>
       <h1 className="mt-5 text-2xl font-bold">আপনার অর্ডার ট্র্যাক করুন</h1>
       <p className="mt-2 text-sm text-[#617169]">অর্ডার নম্বর এবং অর্ডারের সময় দেওয়া মোবাইল নম্বর লিখুন।</p>
       <form onSubmit={submit} className="mt-5 grid gap-3 rounded-xl bg-white p-5 shadow-sm">
-        <label className="grid gap-1 text-sm font-medium">অর্ডার নম্বর<input required maxLength={80} value={orderNumber} onChange={(e)=>setOrderNumber(e.target.value)} className="rounded-lg border p-3" placeholder="যেমন SS-..." /></label>
+        <label className="grid gap-1 text-sm font-medium">অর্ডার নম্বর<input required maxLength={80} value={orderNumber} onChange={(e)=>setOrderNumber(e.target.value)} className="rounded-lg border p-3" placeholder="যেমন SY-..." /></label>
         <label className="grid gap-1 text-sm font-medium">মোবাইল নম্বর<input required inputMode="tel" maxLength={20} value={phone} onChange={(e)=>setPhone(e.target.value)} className="rounded-lg border p-3" placeholder="01XXXXXXXXX" /></label>
         {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button disabled={busy} className="rounded-lg bg-[#123b32] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"খোঁজা হচ্ছে...":"অর্ডার খুঁজুন"}</button>
+        <button disabled={busy} className="rounded-lg bg-[#06452f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy?"খোঁজা হচ্ছে...":"অর্ডার খুঁজুন"}</button>
       </form>
       {order&&<section className="mt-5 rounded-xl bg-white p-5 shadow-sm">
         <div className="flex flex-wrap justify-between gap-2"><div><p className="text-xs text-[#617169]">অর্ডার নম্বর</p><h2 className="font-bold">{order.orderNumber}</h2></div><strong>৳{order.total.toLocaleString("bn-BD")}</strong></div>

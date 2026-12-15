@@ -7,6 +7,7 @@ import {
   loginWithEmail,
   registerWithEmail,
   requestPasswordReset,
+  resendVerificationEmail,
 } from "@/lib/firebase/auth";
 import { isFirebaseConfigured } from "@/lib/firebase/client";
 
@@ -28,7 +29,7 @@ function getErrorMessage(error: unknown): string {
     if (messages[code]) return messages[code];
   }
   if (error instanceof Error && error.message === "EMAIL_NOT_VERIFIED") {
-    return "আপনার ইমেইল এখনো যাচাই করা হয়নি। রেজিস্ট্রেশনের সময় পাঠানো verification link-এ ক্লিক করে আবার লগইন করুন।";
+    return "আপনার ইমেইল এখনো যাচাই করা হয়নি। নিচের বাটন থেকে নতুন verification link পাঠান।";
   }
   if (error instanceof Error && error.message.includes("Firebase is not configured")) {
     return "Firebase এখনো সংযুক্ত করা হয়নি। Console-এর Web App configuration যোগ করার পর এই সুবিধা চালু হবে।";
@@ -43,6 +44,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [canResendVerification, setCanResendVerification] = useState(false);
 
   const title = mode === "login" ? "অ্যাকাউন্টে প্রবেশ করুন" : mode === "register" ? "নতুন অ্যাকাউন্ট খুলুন" : "পাসওয়ার্ড রিসেট";
   const submitLabel = mode === "login" ? "লগইন করুন" : mode === "register" ? "অ্যাকাউন্ট তৈরি করুন" : "রিসেট লিংক পাঠান";
@@ -52,6 +54,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setBusy(true);
     setError("");
     setNotice("");
+    setCanResendVerification(false);
     try {
       if (mode === "login") {
         await loginWithEmail(email, password);
@@ -66,6 +69,28 @@ export function AuthForm({ mode }: { mode: Mode }) {
       }
     } catch (caught) {
       setError(getErrorMessage(caught));
+      setCanResendVerification(
+        mode === "login" && caught instanceof Error && caught.message === "EMAIL_NOT_VERIFIED",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await resendVerificationEmail(email, password);
+      setCanResendVerification(false);
+      setNotice(
+        result === "sent"
+          ? "নতুন verification link পাঠানো হয়েছে। ইনবক্স ও Spam/Junk ফোল্ডার দেখুন। সর্বশেষ ইমেইলের লিংকটি একবারই ব্যবহার করুন।"
+          : "এই ইমেইলটি ইতিমধ্যে যাচাই করা হয়েছে। এখন লগইন করুন।",
+      );
+    } catch (caught) {
+      setError(getErrorMessage(caught));
     } finally {
       setBusy(false);
     }
@@ -74,8 +99,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-10 text-[#172c27]">
       <section className="mx-auto w-full max-w-md rounded-2xl border border-[#e6e9e2] bg-white p-6 shadow-sm sm:p-8">
-        <Link href="/" className="text-sm font-semibold text-[#1d5949]">← স্বপ্ন সওদাগর</Link>
-        <p className="mt-8 text-xs font-bold tracking-[.16em] text-[#9a8050]">SWOPNO SHODAGOR</p>
+        <Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link>
+        <p className="mt-8 text-xs font-bold tracking-[.16em] text-[#c99a32]">SIYABAH YASMIN</p>
         <h1 className="mt-2 text-2xl font-bold">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-[#6d7a73]">ইমেইল ও পাসওয়ার্ড ব্যবহার করে নিরাপদে প্রবেশ করুন।</p>
 
@@ -94,7 +119,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#1d5949]"
+              className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#0b6844]"
               placeholder="আপনার ইমেইল"
             />
           </label>
@@ -108,7 +133,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#1d5949]"
+                className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#0b6844]"
                 placeholder="কমপক্ষে ৬ অক্ষর"
               />
             </label>
@@ -118,13 +143,23 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <button
             type="submit"
             disabled={busy || !isFirebaseConfigured}
-            className="w-full rounded-lg bg-[#123b32] px-4 py-3 font-semibold text-white transition hover:bg-[#1d5949] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-[#06452f] px-4 py-3 font-semibold text-white transition hover:bg-[#0b6844] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? "অপেক্ষা করুন..." : submitLabel}
           </button>
+          {canResendVerification && (
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={busy || !email.trim() || password.length < 6}
+              className="w-full rounded-lg border border-[#0b6844] px-4 py-3 font-semibold text-[#0b6844] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? "অপেক্ষা করুন..." : "নতুন ভেরিফিকেশন ইমেইল পাঠান"}
+            </button>
+          )}
         </form>
 
-        <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-[#1d5949]">
+        <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-[#0b6844]">
           {mode === "login" && <><Link href="/register">নতুন অ্যাকাউন্ট তৈরি</Link><Link href="/reset-password">পাসওয়ার্ড ভুলে গেছেন?</Link></>}
           {mode === "register" && <Link href="/login">আগে থেকেই অ্যাকাউন্ট আছে? লগইন</Link>}
           {mode === "reset" && <Link href="/login">লগইন পেজে ফিরে যান</Link>}

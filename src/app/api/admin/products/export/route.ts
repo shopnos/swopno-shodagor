@@ -18,7 +18,7 @@ export async function GET(request: Request) {
         p.productType === "variable" && Array.isArray(p.colors) ? JSON.stringify(p.colors) : ""]);
     }
     const csv = serializeCsv(rows);
-    return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="swopno-shodagor-products.csv"', "Cache-Control": "no-store" } });
+    return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="siyabah-products.csv"', "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return NextResponse.json({ error: "CSV Export করা যায়নি।" }, { status: message === "UNAUTHENTICATED" ? 401 : 500 });

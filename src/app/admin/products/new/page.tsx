@@ -32,7 +32,7 @@ export default function NewAdminProductPage() {
         <section className="mx-auto max-w-xl rounded-2xl bg-white p-6 shadow-sm">
           <h1 className="text-xl font-bold">প্রবেশাধিকার নেই</h1>
           <p className="mt-2 text-sm text-[#617169]">পণ্য যোগ করতে Super Admin অথবা Manager অনুমতি প্রয়োজন।</p>
-          <Link className="mt-5 inline-block text-sm font-semibold text-[#1d5949]" href="/account">অ্যাকাউন্টে ফিরে যান</Link>
+          <Link className="mt-5 inline-block text-sm font-semibold text-[#0b6844]" href="/account">অ্যাকাউন্টে ফিরে যান</Link>
         </section>
       </main>
     );
@@ -41,14 +41,14 @@ export default function NewAdminProductPage() {
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-8 text-[#172c27]">
       <div className="mx-auto max-w-4xl">
-        <Link href="/account" className="text-sm font-semibold text-[#1d5949]">← অ্যাকাউন্ট</Link>
+        <Link href="/account" className="text-sm font-semibold text-[#0b6844]">← অ্যাকাউন্ট</Link>
         {saved ? (
           <section className="mt-6 rounded-2xl border border-[#dce8df] bg-white p-6 shadow-sm">
             <h1 className="text-xl font-bold">পণ্য Draft হিসেবে সংরক্ষিত হয়েছে</h1>
             <p className="mt-3 text-sm">Product ID: <code>{saved.id}</code></p>
             <p className="mt-2 text-sm">Slug: <code>{saved.slug}</code></p>
             <p className="mt-4 text-sm text-[#617169]">পণ্যটি Draft অবস্থায় সংরক্ষিত আছে, তাই এখনো ক্রেতারা দেখতে পাবেন না। ক্যাটাগরি, বিবরণ, ছবি ও দেওয়া মূল্য-স্টকের তথ্য সংরক্ষিত হয়েছে।</p>
-            <button type="button" onClick={() => setSaved(null)} className="mt-5 rounded-lg bg-[#123b32] px-4 py-3 text-sm font-semibold text-white">আরেকটি পণ্য যোগ করুন</button>
+            <button type="button" onClick={() => setSaved(null)} className="mt-5 rounded-lg bg-[#06452f] px-4 py-3 text-sm font-semibold text-white">আরেকটি পণ্য যোগ করুন</button>
           </section>
         ) : (
           <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm sm:p-7">
