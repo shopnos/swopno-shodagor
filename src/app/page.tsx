@@ -1,5 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
+import { getPublishedStorefrontSettings } from "@/lib/server/public-storefront-settings";
+
+export const dynamic = "force-dynamic";
 
 const categories = [
   { name: "নারী", detail: "পোশাক ও প্রয়োজনীয় সামগ্রী", icon: "✿" },
@@ -14,14 +16,16 @@ const benefits = [
   { title: "সারা বাংলাদেশে", text: "দেশজুড়ে ডেলিভারির সুবিধা।" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const settings = await getPublishedStorefrontSettings();
+  const storeName = settings.storeNameBn || settings.storeNameEn || "Siyabah Yasmin";
   return (
     <main className="home-main">
       <div className="announcement">Siyabah Yasmin-এ স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="Siyabah Yasmin হোম">
-          <Image className="brand-mark" src="/siyabah-logo.webp" alt="Siyabah Yasmin" width={48} height={48} unoptimized />
-          <span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span>
+        <Link className="brand" href="/" aria-label={storeName + " হোম"}>
+          {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
+          <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
         </Link>
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
@@ -31,19 +35,19 @@ export default function HomePage() {
 
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow"><i /> আপনার পছন্দ, আমাদের অগ্রাধিকার</span>
-          <h1>প্রতিদিনের কেনাকাটায়<br /><em>বিশ্বাসের ঠিকানা</em></h1>
-          <p>পছন্দের পণ্য খুঁজে নিন সহজেই। ঘরে বসে অর্ডার করুন, পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
+          {settings.tagline && <span className="eyebrow"><i /> {settings.tagline}</span>}
+          <h1>{storeName}</h1>
+          {settings.description && <p>{settings.description}</p> }
           <div className="hero-actions">
             <Link className="primary-button" href="/shop">এখনই কেনাকাটা করুন <span>→</span></Link>
             <a className="text-link" href="#about">আরও জানুন</a>
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
-        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><Image src="/siyabah-logo.webp" alt="Siyabah Yasmin official logo" className="hero-logo" width={320} height={320} priority unoptimized />
+        <div className="hero-art" aria-label={storeName + " ব্র্যান্ড"}>{settings.mainLogoUrl && <img src={settings.mainLogoUrl} alt={storeName} className="hero-logo" /> }
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
-          <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>Siyabah<br />Yasmin</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
+          <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>{storeName}</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
           <span className="floating-dot dot-one">✦</span><span className="floating-dot dot-two">✿</span>
         </div>
       </section>
@@ -60,7 +64,7 @@ export default function HomePage() {
         <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact"><div><Link className="brand footer-brand" href="/"><img className="brand-mark" src="/siyabah-logo.webp" alt="Siyabah Yasmin" /><span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} Siyabah Yasmin</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com/siyabahyasmin" target="_blank" rel="noreferrer">Facebook</a></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/">{settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}<span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span></Link>{settings.footerDescription && <p>{settings.footerDescription}</p>}</div><div className="footer-right"><span>{settings.copyrightText || "© " + new Date().getFullYear() + " " + storeName}</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com/siyabahyasmin" target="_blank" rel="noreferrer">Facebook</a></div></footer>
     </main>
   );
 }
