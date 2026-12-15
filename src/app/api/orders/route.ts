@@ -139,7 +139,7 @@ export async function POST(request: Request) {
       }
 
       const deliveryFee = deliveryFees[deliveryZone];
-      const orderNumber = "SS-" + now.getTime().toString(36).toUpperCase() + "-" + randomUUID().slice(0, 5).toUpperCase();
+      const orderNumber = "SY-" + now.getTime().toString(36).toUpperCase() + "-" + randomUUID().slice(0, 5).toUpperCase();
       const orderResult = { orderId: orderRef.id, orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
 
       for (const [id, patch] of productPatches) {
