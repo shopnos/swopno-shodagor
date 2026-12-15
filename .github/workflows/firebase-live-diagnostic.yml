@@ -1,6 +1,11 @@
 name: Live Firebase Admin Diagnostic
 
 on:
+  push:
+    branches:
+      - feature/siyabah-rebrand
+    paths:
+      - .github/workflows/firebase-live-diagnostic.yml
   workflow_dispatch:
     inputs:
       confirm_live_test:
@@ -17,7 +22,7 @@ concurrency:
 
 jobs:
   firebase-live-test:
-    if: ${{ inputs.confirm_live_test == 'RUN' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm_live_test == 'RUN' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
