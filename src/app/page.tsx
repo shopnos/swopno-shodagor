@@ -19,7 +19,7 @@ const benefits = [
 
 export default async function HomePage() {
   const settings = await getPublishedStorefrontSettings();
-  const storeName = settings.storeNameBn || settings.storeNameEn || "Siyabah Yasmin";
+  const storeName = settings.storeNameBn || settings.storeNameEn || "স্বপ্ন সওদাগর";
   return (
     <main className="home-main">
       {(settings.storeNameBn || settings.storeNameEn || settings.tagline) && <div className="announcement">{storeName}{settings.tagline ? " · " + settings.tagline : ""}</div>}
@@ -65,7 +65,7 @@ export default async function HomePage() {
         <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact"><div><Link className="brand footer-brand" href="/">{settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}<span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span></Link>{settings.footerDescription && <p>{settings.footerDescription}</p>}</div><div className="footer-right"><span>{settings.copyrightText || "© " + new Date().getFullYear() + " " + storeName}</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com/siyabahyasmin" target="_blank" rel="noreferrer">Facebook</a></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/">{settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}<span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span></Link>{settings.footerDescription && <p>{settings.footerDescription}</p>}</div><div className="footer-right"><span>{settings.copyrightText || "© " + new Date().getFullYear() + " " + storeName}</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com" target="_blank" rel="noreferrer">Facebook</a></div></footer>
     </main>
   );
 }
