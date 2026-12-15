@@ -9,6 +9,15 @@ export const metadata: Metadata = {
   },
   description: "Siyabah Yasmin-এর অনলাইন শপ। পছন্দের পণ্য ঘরে বসে অর্ডার করুন, ক্যাশ অন ডেলিভারিতে গ্রহণ করুন।",
   applicationName: "Siyabah Yasmin",
+  openGraph: {
+    title: "Siyabah Yasmin | Online Shop",
+    description: "Siyabah Yasmin-এর অনলাইন শপ। পছন্দের পণ্য ঘরে বসে অর্ডার করুন।",
+    url: "https://siyabah.shop",
+    siteName: "Siyabah Yasmin",
+    locale: "bn_BD",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Siyabah Yasmin", description: "Siyabah Yasmin Online Shop" },
   metadataBase: new URL("https://siyabah.shop"),
 };
 
