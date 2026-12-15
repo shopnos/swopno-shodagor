@@ -151,7 +151,7 @@ jobs:
               if (adminUser.uid !== signInData.localId) {
                 throw new Error("Admin SDK and Identity Toolkit returned different UIDs for the test email.");
               }
-              pass("Firebase Authentication sign-in", `uid matches; REST emailVerified=${signInData.emailVerified}`);
+              pass("Firebase Authentication sign-in", `uid matches; REST sign-in succeeded (emailVerified is not a field in this response)`);
 
               const decoded = await auth.verifyIdToken(signInData.idToken, true);
               if (decoded.uid !== adminUser.uid) {
@@ -170,7 +170,7 @@ jobs:
                   "Email verification mismatch: Admin SDK, Identity Toolkit sign-in response and ID token claims do not agree.",
                 );
               }
-              pass("Firebase email verification consistency", "Admin SDK, REST response and ID token claim agree.");
+              pass("Firebase email verification consistency", "Admin SDK user record and ID token claim agree; sign-in REST response does not include emailVerified.");
             } catch (error) {
               fail("Firebase Authentication token verification", error);
             }
