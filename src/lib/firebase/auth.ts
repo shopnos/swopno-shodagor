@@ -39,6 +39,32 @@ export async function registerWithEmail(email: string, password: string): Promis
   return credential.user;
 }
 
+/**
+ * Resend verification for an existing account without leaving an unverified
+ * user signed in. Returns already-verified when Firebase reports the email
+ * has since been verified.
+ */
+export async function resendVerificationEmail(
+  email: string,
+  password: string,
+): Promise<"sent" | "already-verified"> {
+  const configuredAuth = getConfiguredAuth();
+  const credential = await signInWithEmailAndPassword(
+    configuredAuth,
+    email.trim().toLowerCase(),
+    password,
+  );
+
+  try {
+    await credential.user.reload();
+    if (credential.user.emailVerified) return "already-verified";
+    await sendEmailVerification(credential.user);
+    return "sent";
+  } finally {
+    await signOut(configuredAuth);
+  }
+}
+
 /** Sign in only after the account email has been verified. */
 export async function loginWithEmail(email: string, password: string): Promise<User> {
   const credential = await signInWithEmailAndPassword(
@@ -46,6 +72,7 @@ export async function loginWithEmail(email: string, password: string): Promise<U
     email.trim().toLowerCase(),
     password,
   );
+  await credential.user.reload();
   if (!credential.user.emailVerified) {
     await signOut(getConfiguredAuth());
     throw new Error("EMAIL_NOT_VERIFIED");
