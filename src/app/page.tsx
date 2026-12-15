@@ -19,7 +19,7 @@ export default function HomePage() {
       <div className="announcement">Siyabah Yasmin-এ স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Siyabah Yasmin হোম">
-          <span className="brand-mark">SY</span>
+          <img className="brand-mark" src="/siyabah-logo.webp" alt="Siyabah Yasmin" />
           <span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span>
         </Link>
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
@@ -59,7 +59,7 @@ export default function HomePage() {
         <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">SY</span><span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} Siyabah Yasmin</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com/siyabahyasmin" target="_blank" rel="noreferrer">Facebook</a></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/"><img className="brand-mark" src="/siyabah-logo.webp" alt="Siyabah Yasmin" /><span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} Siyabah Yasmin</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com/siyabahyasmin" target="_blank" rel="noreferrer">Facebook</a></div></footer>
     </main>
   );
 }
