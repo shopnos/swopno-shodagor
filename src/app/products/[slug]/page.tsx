@@ -38,7 +38,7 @@ export default function ProductRoute() {
   if (!product) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><h1>পণ্য পাওয়া যায়নি</h1><p>পণ্যটি সরানো হয়েছে অথবা বর্তমানে বিক্রির জন্য নেই।</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
 
   return <div className="min-h-screen bg-white">
-    <div className="mx-auto max-w-6xl px-4 py-5"><Link href="/" className="text-sm font-semibold text-[#1d5949]">← স্বপ্ন সওদাগর</Link></div>
+    <div className="mx-auto max-w-6xl px-4 py-5"><Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link></div>
     <ProductDetailsPage
       product={product}
       onProceedToCheckout={(selection) => {
