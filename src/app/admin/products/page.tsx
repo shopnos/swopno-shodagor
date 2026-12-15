@@ -56,7 +56,7 @@ export default function AdminProductsPage() {
   }
 
   if (user.role !== "super_admin" && user.role !== "manager") {
-    return <main className="min-h-screen bg-[#f7f5ef] p-6 text-[#172c27]"><section className="mx-auto max-w-xl rounded-2xl bg-white p-6"><h1 className="text-xl font-bold">প্রবেশাধিকার নেই</h1><p className="mt-2 text-sm">পণ্যের তালিকা দেখতে Super Admin অথবা Manager অনুমতি প্রয়োজন।</p><Link className="mt-5 inline-block text-sm font-semibold text-[#1d5949]" href="/account">অ্যাকাউন্টে ফিরে যান</Link></section></main>;
+    return <main className="min-h-screen bg-[#f7f5ef] p-6 text-[#172c27]"><section className="mx-auto max-w-xl rounded-2xl bg-white p-6"><h1 className="text-xl font-bold">প্রবেশাধিকার নেই</h1><p className="mt-2 text-sm">পণ্যের তালিকা দেখতে Super Admin অথবা Manager অনুমতি প্রয়োজন।</p><Link className="mt-5 inline-block text-sm font-semibold text-[#0b6844]" href="/account">অ্যাকাউন্টে ফিরে যান</Link></section></main>;
   }
 
   return (
@@ -64,13 +64,13 @@ export default function AdminProductsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link href="/account" className="text-sm font-semibold text-[#1d5949]">← অ্যাকাউন্ট</Link>
+            <Link href="/account" className="text-sm font-semibold text-[#0b6844]">← অ্যাকাউন্ট</Link>
             <h1 className="mt-3 text-2xl font-bold">পণ্য ব্যবস্থাপনা</h1>
             <p className="mt-1 text-sm text-[#617169]">সর্বশেষ ১০০টি পণ্য। নতুন পণ্য যোগ করলে সেটি Draft হিসেবে থাকবে।</p>
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => void loadProducts()} disabled={busy} className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-sm font-semibold disabled:opacity-50">রিফ্রেশ</button>
-            <Link href="/admin/products/new" className="rounded-lg bg-[#123b32] px-4 py-3 text-sm font-semibold text-white">+ নতুন পণ্য</Link>
+            <Link href="/admin/products/new" className="rounded-lg bg-[#06452f] px-4 py-3 text-sm font-semibold text-white">+ নতুন পণ্য</Link>
           </div>
         </div>
 
@@ -95,7 +95,7 @@ export default function AdminProductsPage() {
                       <span>উপলভ্য স্টক: {product.stockQuantity.toLocaleString("bn-BD")}</span>
                     </div>
                   </div>
-                  <Link href={`/admin/products/${product.id}/edit`} className="rounded-lg border border-[#cbd8cf] px-4 py-2 text-sm font-semibold text-[#1d5949]">সম্পাদনা</Link>
+                  <Link href={`/admin/products/${product.id}/edit`} className="rounded-lg border border-[#cbd8cf] px-4 py-2 text-sm font-semibold text-[#0b6844]">সম্পাদনা</Link>
                 </article>
               ))}
             </div>
