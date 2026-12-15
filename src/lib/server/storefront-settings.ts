@@ -1,8 +1,8 @@
 import "server-only";
 
 export const storefrontDefaults = {
-  storeNameBn: "",
-  storeNameEn: "",
+  storeNameBn: "স্বপ্ন সওদাগর",
+  storeNameEn: "Swopno Shodagor",
   shortName: "",
   tagline: "",
   description: "",
