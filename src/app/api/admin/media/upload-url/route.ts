@@ -33,8 +33,6 @@ export async function POST(request: Request) {
         "ফাইলের আকার সঠিক নয়।";
       return NextResponse.json({ error: message }, { status: validation.reason === "unsupported" ? 415 : validation.reason === "too-large" ? 413 : 400 });
     }
-    const mediaType = validation.mediaType;
-
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
     const publicKey = process.env.IMAGEKIT_PUBLIC_KEY;
     const urlEndpoint = process.env.IMAGEKIT_URL_ENDPOINT?.replace(/\/$/, "");
