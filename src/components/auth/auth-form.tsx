@@ -74,8 +74,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-10 text-[#172c27]">
       <section className="mx-auto w-full max-w-md rounded-2xl border border-[#e6e9e2] bg-white p-6 shadow-sm sm:p-8">
-        <Link href="/" className="text-sm font-semibold text-[#1d5949]">← স্বপ্ন সওদাগর</Link>
-        <p className="mt-8 text-xs font-bold tracking-[.16em] text-[#9a8050]">SWOPNO SHODAGOR</p>
+        <Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link>
+        <p className="mt-8 text-xs font-bold tracking-[.16em] text-[#c99a32]">SIYABAH YASMIN</p>
         <h1 className="mt-2 text-2xl font-bold">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-[#6d7a73]">ইমেইল ও পাসওয়ার্ড ব্যবহার করে নিরাপদে প্রবেশ করুন।</p>
 
@@ -94,7 +94,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#1d5949]"
+              className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#0b6844]"
               placeholder="আপনার ইমেইল"
             />
           </label>
@@ -108,7 +108,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#1d5949]"
+                className="mt-2 w-full rounded-lg border border-[#d8dfd8] px-3 py-3 outline-none focus:border-[#0b6844]"
                 placeholder="কমপক্ষে ৬ অক্ষর"
               />
             </label>
@@ -118,13 +118,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <button
             type="submit"
             disabled={busy || !isFirebaseConfigured}
-            className="w-full rounded-lg bg-[#123b32] px-4 py-3 font-semibold text-white transition hover:bg-[#1d5949] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-[#06452f] px-4 py-3 font-semibold text-white transition hover:bg-[#0b6844] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? "অপেক্ষা করুন..." : submitLabel}
           </button>
         </form>
 
-        <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-[#1d5949]">
+        <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-[#0b6844]">
           {mode === "login" && <><Link href="/register">নতুন অ্যাকাউন্ট তৈরি</Link><Link href="/reset-password">পাসওয়ার্ড ভুলে গেছেন?</Link></>}
           {mode === "register" && <Link href="/login">আগে থেকেই অ্যাকাউন্ট আছে? লগইন</Link>}
           {mode === "reset" && <Link href="/login">লগইন পেজে ফিরে যান</Link>}
