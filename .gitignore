@@ -10,3 +10,7 @@ build/
 .netlify/
 .DS_Store
 *.tsbuildinfo
+
+# Generated deployment bundle
+cpanel-deploy/
+siyabah-cpanel-deploy.zip
