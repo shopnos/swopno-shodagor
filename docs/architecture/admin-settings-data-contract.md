@@ -1,4 +1,4 @@
-# Siyabah Yasmin admin settings and access-control data contract
+# Swopno Shodagor admin settings and access-control data contract
 
 Status: implementation contract for the first settings workstream. This document does not deploy or change live Firebase Security Rules.
 
