@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { getCatalogPrice, getCatalogStock } from "@/lib/storefront/catalog-summary";
@@ -16,7 +15,6 @@ export async function GET() {
     const products = snapshot.docs.map((doc) => {
       const data = doc.data();
       const images = Array.isArray(data.imageUrls) ? data.imageUrls : [];
-      const colors = Array.isArray(data.colors) ? data.colors : [];
       const price = getCatalogPrice(data);
       const stock = getCatalogStock(data);
       const salePrice = data.productType === "simple" && typeof data.salePrice === "number"
