@@ -34,7 +34,7 @@ Open http://localhost:3000.
 
 The intended hosting target is the user's existing Ummah Host BD cPanel account using its Node.js Application / Passenger feature. Deployment is **not yet confirmed**. Before production launch, verify account resource limits, SSH access, Passenger startup behavior, Next.js production build compatibility, available disk space and domain/subdomain mapping.
 
-Netlify is no longer the intended deployment target. The old `netlify.toml` file is retained temporarily until the cPanel deployment path is validated and then can be removed.
+Netlify is not used for the new deployment target. cPanel compatibility must pass before the application is launched.
 
 ## Backend identifiers
 
