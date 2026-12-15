@@ -37,6 +37,7 @@ export default function BrandSettingsPage() {
   const [settings, setSettings] = useState<Settings>(blank);
   const [published, setPublished] = useState<Settings | null>(null);
   const [hasDraft, setHasDraft] = useState(false);
+  const [versions, setVersions] = useState<Array<{ version: number; publishedAt?: string | null }>>([]);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState("");
   const [message, setMessage] = useState("");
@@ -51,7 +52,7 @@ export default function BrandSettingsPage() {
       ...(body ? { body: JSON.stringify(body) } : {}),
       cache: "no-store",
     });
-    const data = await response.json().catch(() => ({})) as { error?: string; details?: string[]; settings?: Settings; published?: Settings | null; hasDraft?: boolean; message?: string };
+    const data = await response.json().catch(() => ({})) as { error?: string; details?: string[]; settings?: Settings; published?: Settings | null; hasDraft?: boolean; versions?: Array<{ version: number; publishedAt?: string | null }>; message?: string };
     if (!response.ok) throw new Error([data.error, ...(data.details ?? [])].filter(Boolean).join(" "));
     return data;
   }, []);
@@ -63,6 +64,7 @@ export default function BrandSettingsPage() {
       setSettings({ ...blank, ...(data.settings ?? {}), colors: { ...blank.colors, ...(data.settings?.colors ?? {}) } });
       setPublished(data.published ?? null);
       setHasDraft(data.hasDraft === true);
+      setVersions(data.versions ?? []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "সেটিংস লোড হয়নি।");
     } finally { setBusy(false); }
@@ -94,6 +96,17 @@ export default function BrandSettingsPage() {
       setHasDraft(true);
       setMessage("Draft সংরক্ষিত হয়েছে। এখনো পাবলিক সাইটে প্রকাশ হয়নি।");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Draft সংরক্ষণ হয়নি।"); }
+    finally { setBusy(false); }
+  }
+
+  async function restoreVersion(version: number) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const result = await request("/api/admin/settings/storefront/revert", "POST", { version });
+      setSettings({ ...blank, ...(result.settings ?? {}) });
+      setHasDraft(true);
+      setMessage("সংস্করণ " + version + " Draft-এ আনা হয়েছে। পরিবর্তন প্রকাশ করতে Publish করুন।");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "সংস্করণ ফিরিয়ে আনা যায়নি।"); }
     finally { setBusy(false); }
   }
 
@@ -206,6 +219,7 @@ export default function BrandSettingsPage() {
               <button onClick={() => void saveDraft()} disabled={busy || !!uploading} className="mt-4 w-full rounded-lg border border-[#0b6844] px-4 py-3 text-sm font-bold text-[#0b6844] disabled:opacity-50">{busy ? "অপেক্ষা করুন..." : "Save Draft"}</button>
               <button onClick={() => void publish()} disabled={busy || !!uploading} className="mt-2 w-full rounded-lg px-4 py-3 text-sm font-bold text-white disabled:opacity-50" style={{ background: settings.colors.primary }}>Publish Changes</button>
               <button onClick={() => void load()} disabled={busy || !!uploading} className="mt-2 w-full rounded-lg bg-[#f2f4ef] px-4 py-3 text-sm font-semibold">Reload Saved Data</button>
+              {versions.length > 0 && <div className="mt-4 border-t pt-4"><h3 className="text-sm font-bold">Version History</h3><p className="mt-1 text-xs text-[#68766d]">পুরোনো সংস্করণ Draft-এ ফিরিয়ে আনতে পারবেন। Publish না করা পর্যন্ত লাইভ সাইট বদলাবে না।</p><div className="mt-2 grid gap-2">{versions.map((item) => <div key={item.version} className="flex items-center justify-between gap-2 rounded-lg bg-[#f7f8f5] p-2"><span className="text-xs">Version {item.version}</span><button type="button" onClick={() => void restoreVersion(item.version)} disabled={busy || !!uploading} className="rounded border bg-white px-2 py-1 text-xs">Restore to Draft</button></div>)}</div></div>}
             </section>
           </aside>
         </section>
