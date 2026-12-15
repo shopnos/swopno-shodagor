@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 /* eslint-disable @next/next/no-img-element */
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getPublishedStorefrontSettings();
-  const storeName = settings.storeNameBn || settings.storeNameEn || "Siyabah Yasmin";
+  const storeName = settings.storeNameBn || settings.storeNameEn || "স্বপ্ন সওদাগর";
   return (
     <div className="min-h-screen bg-[#f6f4eb]">
       <header className="border-b border-[#d9ad45]/40 bg-[#06452f] text-white">
