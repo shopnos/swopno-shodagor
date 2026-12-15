@@ -1,6 +1,6 @@
 # Trusted Admin and Role Management Design
 
-Status: partial implementation on the development branch only. Not deployed.
+Status: server-side Admin SDK routes and a scoped GitHub Actions operations workflow are implemented on the release-preparation branch. Hosted preview validation remains outstanding.
 Last reviewed: 2026-12-05.
 
 ## Security requirements
@@ -14,7 +14,7 @@ Last reviewed: 2026-12-05.
 
 ## Proposed architecture
 
-Use Netlify Functions as the trusted server-side boundary and Firebase Admin SDK only inside those functions. Keep the Firebase project on Spark while validating this option. The Admin SDK service-account credential, Firebase project ID, and one-time bootstrap secret must be configured as Netlify server-side environment variables. They must not use NEXT_PUBLIC_ prefixes.
+Use Next.js Route Handlers deployed through Netlify's Next.js adapter as the trusted server-side boundary and Firebase Admin SDK only inside those server handlers. Keep the Firebase project on Spark while validating this option. The Admin SDK service-account credential, Firebase project ID, and one-time bootstrap secret must be configured as Netlify server-side environment variables. They must not use NEXT_PUBLIC_ prefixes.
 
 The initial Super Admin bootstrap is implemented at `POST /api/admin/bootstrap` and is designed to be one-time and fail closed:
 1. Require a valid Firebase ID token from a verified email account.
@@ -36,7 +36,7 @@ After bootstrap, role changes must require an authenticated caller whose verifie
 
 ## Firestore rules
 
-The current deny-all rules remain in place. Before enabling any client access:
+The current deny-all rules remain in place and are now tested against anonymous, customer, packer, manager and super_admin emulator contexts. The current application uses server routes for Firestore business-data access. Before enabling any direct client access:
 - use request.auth.token.role (or a single agreed custom-claim key) for authorization;
 - validate ownership for customer documents;
 - prevent clients from writing role claims, prices, stock balances, order totals or audit records;
@@ -68,4 +68,4 @@ The public Firebase web configuration remains separate and is still needed for b
 
 ## Limitations and safety status
 
-These endpoints are code only until a preview deployment has the environment variables configured. They have not been tested against the owner's Firebase project. The role-assignment endpoint/UI, Admin dashboard route, product edit/archive flow, legacy SKU indexing migration, and automated endpoint integration tests are not implemented. The Firestore deny-all rules remain active and must not be relaxed until all access paths are reviewed and tested. No Firebase Rules or billing settings were changed.
+The Admin SDK routes and GitHub workflow are code until the Netlify preview has the required environment variables. The Firebase live diagnostic confirms Admin SDK connectivity, but the full app endpoints have not yet been tested through the hosted preview. The Admin staff route supports Super Admin role updates for manager, packer and customer accounts. The GitHub Actions Firebase Admin Operations workflow supports read-only inspection and explicitly confirmed role updates. The role workflow never grants or modifies Super Admin. Hosted endpoint authorization tests, full admin dashboard coverage, legacy SKU indexing migration and final preview validation remain outstanding. The Firestore deny-all rules remain active and must not be relaxed until all access paths are reviewed and tested. No Firebase Rules or billing settings were changed.
