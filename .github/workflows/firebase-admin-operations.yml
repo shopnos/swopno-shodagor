@@ -1,0 +1,174 @@
+name: Firebase Admin Operations
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Choose one narrowly scoped Firebase Admin operation"
+        required: true
+        type: choice
+        options:
+          - inspect-auth-user
+          - inspect-bootstrap
+          - collection-counts
+          - set-user-role
+      email:
+        description: "Firebase account email (required for inspect-auth-user and set-user-role)"
+        required: false
+        type: string
+      role:
+        description: "Role to assign (set-user-role only; Super Admin cannot be granted here)"
+        required: false
+        type: choice
+        options:
+          - customer
+          - packer
+          - manager
+      confirmation:
+        description: "For set-user-role only, type CHANGE ROLE exactly"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-admin-operations
+  cancel-in-progress: false
+
+jobs:
+  firebase-admin-operation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin@^13
+
+      - name: Run selected Firebase Admin operation
+        env:
+          FIREBASE_PROJECT_ID: swopno-shodagor
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          OPERATION: ${{ inputs.operation }}
+          TARGET_EMAIL: ${{ inputs.email }}
+          TARGET_ROLE: ${{ inputs.role }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { initializeApp, cert, deleteApp } from "firebase-admin/app";
+          import { getAuth } from "firebase-admin/auth";
+          import { getFirestore } from "firebase-admin/firestore";
+
+          const projectId = process.env.FIREBASE_PROJECT_ID;
+          const operation = process.env.OPERATION;
+          const email = (process.env.TARGET_EMAIL || "").trim().toLowerCase();
+          const role = process.env.TARGET_ROLE || "";
+          const confirmation = process.env.CONFIRMATION || "";
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+
+          if (!raw) throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON GitHub secret.");
+          const serviceAccount = JSON.parse(raw);
+          if (serviceAccount.project_id !== projectId) {
+            throw new Error("Service Account project_id does not match the configured Firebase project.");
+          }
+
+          const allowedOperations = new Set([
+            "inspect-auth-user", "inspect-bootstrap", "collection-counts", "set-user-role"
+          ]);
+          if (!allowedOperations.has(operation)) throw new Error("Unsupported Admin operation.");
+
+          const app = initializeApp({ credential: cert(serviceAccount), projectId }, "admin-operations");
+          try {
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+
+            if (operation === "inspect-auth-user") {
+              if (!email) throw new Error("Enter the Firebase account email.");
+              const user = await auth.getUserByEmail(email);
+              console.log(JSON.stringify({
+                operation,
+                projectId,
+                uid: user.uid,
+                email: user.email,
+                emailVerified: user.emailVerified,
+                disabled: user.disabled,
+                role: typeof user.customClaims?.role === "string" ? user.customClaims.role : "customer",
+                providerIds: user.providerData.map((provider) => provider.providerId),
+                createdAt: user.metadata.creationTime,
+                lastSignInAt: user.metadata.lastSignInTime || null
+              }, null, 2));
+              console.log("Read-only operation. No Firebase data changed.");
+            }
+
+            if (operation === "inspect-bootstrap") {
+              const snap = await db.doc("_system/adminBootstrap").get();
+              const data = snap.data() || {};
+              console.log(JSON.stringify({
+                operation,
+                projectId,
+                exists: snap.exists,
+                status: data.status || "not-initialized",
+                ownerUidPresent: Boolean(data.ownerUid),
+                reservedAtPresent: Boolean(data.reservedAt),
+                completedAtPresent: Boolean(data.completedAt)
+              }, null, 2));
+              console.log("Read-only operation. Owner email and private document fields are not printed.");
+            }
+
+            if (operation === "collection-counts") {
+              const collections = [
+                "products", "categories", "orders", "users", "settings",
+                "inventoryMovements", "posSales", "auditLogs"
+              ];
+              const counts = {};
+              for (const name of collections) {
+                const result = await db.collection(name).count().get();
+                counts[name] = result.data().count;
+              }
+              const bootstrap = await db.doc("_system/adminBootstrap").get();
+              console.log(JSON.stringify({
+                operation, projectId, counts,
+                bootstrapInitialized: bootstrap.exists && bootstrap.data()?.status === "complete"
+              }, null, 2));
+              console.log("Only aggregate counts were read; document contents were not exported.");
+            }
+
+            if (operation === "set-user-role") {
+              if (confirmation !== "CHANGE ROLE") {
+                throw new Error("Role changes require the exact confirmation text CHANGE ROLE.");
+              }
+              if (!email) throw new Error("Enter the target Firebase account email.");
+              if (!["manager", "packer", "customer"].includes(role)) {
+                throw new Error("Only manager, packer or customer can be assigned by this workflow.");
+              }
+              const target = await auth.getUserByEmail(email);
+              if (target.disabled) throw new Error("Disabled accounts cannot receive a role change.");
+              if (!target.emailVerified) throw new Error("Verify the target account email before assigning a role.");
+              if (target.customClaims?.role === "super_admin") {
+                throw new Error("This workflow cannot change an existing Super Admin account.");
+              }
+              const claims = { ...(target.customClaims || {}), role };
+              await auth.setCustomUserClaims(target.uid, claims);
+              await auth.revokeRefreshTokens(target.uid);
+              await db.collection("auditLogs").add({
+                action: "firebase_admin_workflow_role_updated",
+                targetUid: target.uid,
+                targetEmail: target.email || email,
+                role,
+                actor: "github-actions-authorized-workflow",
+                createdAt: new Date()
+              });
+              console.log(JSON.stringify({
+                operation, projectId, uid: target.uid, email: target.email, assignedRole: role,
+                emailVerified: target.emailVerified,
+                note: "Role updated. The user must sign out and sign in again to refresh the ID token."
+              }, null, 2));
+            }
+          } finally {
+            await deleteApp(app);
+          }
+          NODE
