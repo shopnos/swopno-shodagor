@@ -18,11 +18,12 @@ Do not put actual values in Git, source code, this document or chat. Redeploy af
 - Upload signature generated server-side and expires after 30 minutes.
 - Images: JPEG, PNG, WebP, AVIF and GIF; application limit 8 MB each.
 - Videos: MP4, WebM and MOV; application limit 100 MB.
-- Browser uploader checks video duration and rejects videos longer than 30 seconds.
+- Browser uploader performs an early duration check. After upload, the server fetches the file details from ImageKit and verifies the provider-reported duration.
+- If the provider reports a video longer than 30 seconds (or no valid duration), the server rejects it and attempts to delete it from the dedicated `/products/videos/` folder.
 - Uploaded media is organized under `/products/` folders for gallery, swatches, color gallery, videos and brand assets.
 - The private ImageKit key is not returned to the browser.
 
-The 30-second duration check is currently client-side. It prevents normal Admin UI selection of longer videos but is not a server-side media-probe guarantee. Before accepting untrusted uploads at scale, add server-side duration verification using provider metadata or a controlled media-processing service.
+The 30-second limit is checked twice: locally for quick feedback and server-side against ImageKit's file-details metadata. The server only attempts deletion for files in the dedicated product-video folder. If ImageKit's metadata API is unavailable, the upload is rejected and must not be saved to the product. The private ImageKit API key is used only on the server.
 
 ## Required live acceptance test
 
