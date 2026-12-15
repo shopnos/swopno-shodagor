@@ -1,23 +1,25 @@
-# Siyabah Yasmin
+# Swopno Shodagor
 
-Bangladesh-focused, Bengali-first e-commerce platform for **Siyabah Yasmin** at [https://siyabah.shop](https://siyabah.shop).
+Bangladesh-focused, Bengali-first, mobile-first e-commerce platform for **স্বপ্ন সওদাগর**.
 
-## Repository and branches
+## Repository and branch strategy
 
-- Branding and cPanel deployment work: `feature/siyabah-rebrand`
-- Previous development baseline: `setup/development-environment`
-- Safety snapshot before rebranding: `backup/pre-siyabah-rebrand-2026-12-15`
+- Protected integration baseline: `setup/development-environment`
+- Current release-preparation work: `feature/swopno-shodagor-release-prep`
+- Source feature branch: `feature/siyabah-rebrand`
+- Safety snapshot: `backup/pre-siyabah-rebrand-2026-12-15`
 
-The existing WordPress/WooCommerce website on `swopnoshodagor.shop` is separate and must not be modified.
+The source feature branch is 465 commits ahead and 2 commits behind `main`, and 107 commits ahead of `setup/development-environment`. The histories have diverged from `main`. Do not merge this branch into `main` directly. Integrate through a reviewed pull request to `setup/development-environment`; do not merge until its checks and deployment preview are reviewed.
+
+The existing WordPress/WooCommerce website at `swopnoshodagor.shop` is separate and must not be modified.
 
 ## Technology
 
-- Next.js 16.5.0 (App Router)
-- React 19.3.1
-- TypeScript and Tailwind CSS 4
+- Next.js App Router, React, TypeScript and Tailwind CSS
 - Firebase Authentication, Firestore and Firebase Admin SDK
-- ImageKit for product media
-- Node.js 22.23.0 target for the current cPanel compatibility assessment
+- Netlify for hosting the Next.js application
+- ImageKit for product and brand media
+- Cash on Delivery (COD) as the initial checkout method
 
 ## Local development
 
@@ -30,57 +32,71 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Deployment target
+## Hosting target
 
-The intended hosting target is the user's existing Ummah Host BD cPanel account using its Node.js Application / Passenger feature. Deployment is **not yet confirmed**. Before production launch, verify account resource limits, SSH access, Passenger startup behavior, Next.js production build compatibility, available disk space and domain/subdomain mapping.
+The agreed hosting target is the existing Netlify project:
 
-Netlify is not used for the new deployment target. cPanel compatibility must pass before the application is launched.
+- Netlify site: https://swopno-shodagor.netlify.app/
+- Repository: `shopnos/swopno-shodagor`
+- Integration/release branch: `setup/development-environment` (verify the Netlify production-branch setting before merging)
+- Build command: `npm run build`
+- Publish directory: `.next`
 
-## Backend identifiers
+Netlify's maintained Next.js OpenNext adapter supports the App Router, SSR, Route Handlers and server-side functions. Netlify detects and configures this automatically for supported Next.js versions. Do not use the old cPanel/Passenger package workflow for this project.
 
-The current Firebase project ID remains `swopno-shodagor` intentionally to preserve the existing backend configuration and data. This is an internal technical identifier, not the public store brand. Do not create or switch Firebase projects without an explicit migration plan.
+The application has not been declared production-ready by this repository update. A successful CI build is not proof that the latest code is deployed. Verify the Netlify deploy preview, environment variables and runtime smoke tests before release.
 
-## Security and environment
+## Firebase
 
-- Keep Firebase Admin service-account JSON and all private keys outside source control.
-- Set server secrets only in the hosting provider's environment variables.
-- Review and deploy Firestore security rules only after the rules and role-based access paths have been tested.
-- The currently deployed Firestore rules were previously reported as deny-all; live database functionality must be verified before launch.
+- Project ID: `swopno-shodagor`
+- Keep the existing project and data. Do not create a replacement project or migrate collections without a separate approved plan.
+- Firebase Admin credentials and private keys must remain in server-only environment variables / GitHub Actions secrets.
+- The live Firestore rules file intentionally remains deny-all. Do not deploy broader rules until all application access paths and role tests pass.
+
+## Environment variables
+
+Public Firebase web configuration (Netlify build and runtime contexts):
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID=swopno-shodagor`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+
+Server-only Firebase Admin:
+- `FIREBASE_PROJECT_ID=swopno-shodagor`
+- `FIREBASE_SERVICE_ACCOUNT_JSON`
+- `ADMIN_BOOTSTRAP_SECRET` (temporary, remove/rotate after one-time bootstrap)
+- `ADMIN_BOOTSTRAP_EMAIL`
+
+ImageKit (server-only private key):
+- `IMAGEKIT_PUBLIC_KEY`
+- `IMAGEKIT_PRIVATE_KEY` (mark as secret)
+- `IMAGEKIT_URL_ENDPOINT`
+
+Set variables in Netlify Project configuration → Environment variables. Runtime server variables must be available to Functions as well as Builds; do not put secrets in `netlify.toml` or any `NEXT_PUBLIC_` variable. Redeploy after changing environment variables.
 
 ## Verification
 
-Run:
-
 ```bash
-npm run lint
-npm run typecheck
-npm run build
+npm run test:rules
 npm run test:catalog
+npm run test:catalog-summary
+npm run test:inventory
 npm run test:reports
 npm run test:csv
 npm run test:order-workflow
+npm run test:pos-idempotency
+npm run test:checkout-cart
 npm run test:imagekit
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-Emulator-backed tests additionally require Firebase Emulator Suite.
+The Firestore emulator tests do not connect to or modify the live Firebase project. The live Admin diagnostic uses privileged Admin SDK credentials and bypasses Firestore Security Rules; it is a connectivity and Admin SDK test, not a client-rules test.
 
+## Safety
 
-## Live Firebase diagnostic (manual)
-
-The manual GitHub Actions workflow `.github/workflows/firebase-live-diagnostic.yml` tests the Firebase Admin SDK against the configured Firebase project. It creates one uniquely named document under `_diagnostics/firebase-live-tests/runs`, reads and updates it, then deletes it and verifies cleanup. It also signs in a verified Email/Password test account and checks its ID token with Firebase Admin Auth, including revocation checking.
-
-Before running it, add these four **Actions secrets** in GitHub:
-`Settings → Secrets and variables → Actions → New repository secret`
-
-| Secret name | Value |
-|---|---|
-| `FIREBASE_SERVICE_ACCOUNT_JSON` | Entire contents of the downloaded Firebase service-account JSON file |
-| `FIREBASE_WEB_API_KEY` | Web app's Firebase API key from Firebase project settings |
-| `FIREBASE_TEST_ADMIN_EMAIL` | Email address of an existing verified Email/Password test account |
-| `FIREBASE_TEST_ADMIN_PASSWORD` | Password for that test account |
-
-The workflow targets Firebase project ID `swopno-shodagor`. Do not commit the service-account JSON, paste it into chat, or put it in a normal repository variable. The API key is not an Admin credential, but it is stored as an Actions secret here to keep the setup in one place.
-
-To run: open **Actions → Live Firebase Admin Diagnostic → Run workflow**, select `feature/siyabah-rebrand`, enter `RUN` in the confirmation field, and start the workflow. The test account must have Email/Password sign-in enabled and a verified email address. This diagnostic checks token validity and verified-email status; it does not independently prove the application's Super Admin role/authorization rules.
-
-The Admin SDK uses privileged server credentials and bypasses Firestore Security Rules. This diagnostic does not modify Firestore Rules, IAM, users, or business collections. Its only Firestore write is the temporary diagnostic document, which the workflow attempts to delete even if a later test fails. Check the run log to confirm the cleanup step passed.
+- Do not change `swopnoshodagor.shop`, its DNS, WordPress files or WooCommerce database.
+- Do not merge to `main` or deploy production before the release checklist is complete.
+- Do not activate Firebase Blaze, paid integrations or paid media plans without owner approval.
