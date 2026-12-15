@@ -96,3 +96,18 @@ footer{background:radial-gradient(circle at 90% 0%,#0b6844,#043723 65%);border-t
 .admin-product-form,.integration-settings{border-color:#e9dec9;border-radius:18px;background:linear-gradient(145deg,#fffdf9,#fbf5ef);box-shadow:0 12px 35px #4936190b}
 .admin-product-form button,.integration-settings>button{border-color:#d9ad45;background:#fdf7eb;color:#06452f;border-radius:20px}
 @media(max-width:760px){.hero-art{height:310px;border-radius:44% 44% 20px 20px}.hero-logo{width:min(82%,275px)}.hero:before{left:9px;top:12px;font-size:32px}.hero:after{right:10px;bottom:8px;font-size:38px}.category-card{border-radius:15px}}
+
+
+/* Shared botanical treatment for every customer and admin route */
+main:not(.home-main){background:radial-gradient(ellipse at 4% 4%,#f9efe5 0,transparent 26%),radial-gradient(ellipse at 96% 12%,#f4e8e5 0,transparent 24%),linear-gradient(180deg,#fffdf9,#fbf8f2);min-height:70vh}
+main:not(.home-main) h1,main:not(.home-main) h2{font-family:Georgia,"Noto Serif Bengali",serif;color:#06452f}
+main:not(.home-main) button,main:not(.home-main) [role=button]{border-radius:12px}
+main:not(.home-main) input,main:not(.home-main) select,main:not(.home-main) textarea{border-color:#e4d8c2;border-radius:10px;background:#fffdfa}
+main:not(.home-main) input:focus,main:not(.home-main) select:focus,main:not(.home-main) textarea:focus{outline:2px solid #d9ad4566;border-color:#c99a32}
+main:not(.home-main) article,main:not(.home-main) .card,main:not(.home-main) [class*=card]{border-color:#eadfcf}
+main:not(.home-main) button[type=submit],main:not(.home-main) .primary-button{background:linear-gradient(135deg,#06452f,#0b6844);color:#fff;border:1px solid #d9ad45}
+.admin-product-form,.integration-settings{position:relative;overflow:hidden}
+.admin-product-form:before,.integration-settings:before{content:"❀";position:absolute;right:16px;top:10px;color:#d9ad45;opacity:.2;font-size:38px;pointer-events:none}
+.admin-product-form h1,.integration-settings h1{color:#06452f}
+.site-header .brand-mark,.footer-brand .brand-mark{display:block}
+@media(max-width:760px){main:not(.home-main){background:radial-gradient(ellipse at 0 0,#f9efe5 0,transparent 32%),#fffdf9}main:not(.home-main) h1{font-size:clamp(23px,6vw,32px)}}
