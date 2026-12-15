@@ -39,7 +39,7 @@ export default function HomePage() {
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
-        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><img src="/siyabah-logo.webp" alt="Siyabah Yasmin" className="hero-logo" /></div>
+        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড পরিচিতি"><div className="brand-hero-logo"><span>SY</span><strong>Siyabah<br />Yasmin</strong><small>সিয়াবাহ ইয়াসমিন</small></div></div>
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
           <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>Siyabah<br />Yasmin</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
@@ -59,7 +59,7 @@ export default function HomePage() {
         <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">SY</span><span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} Siyabah Yasmin</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">SY</span><span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} Siyabah Yasmin</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link><a href="https://www.facebook.com/siyabahyasmin" target="_blank" rel="noreferrer">Facebook</a></div></footer>
     </main>
   );
 }
