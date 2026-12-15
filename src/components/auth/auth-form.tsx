@@ -7,6 +7,7 @@ import {
   loginWithEmail,
   registerWithEmail,
   requestPasswordReset,
+  resendVerificationEmail,
 } from "@/lib/firebase/auth";
 import { isFirebaseConfigured } from "@/lib/firebase/client";
 
@@ -28,7 +29,7 @@ function getErrorMessage(error: unknown): string {
     if (messages[code]) return messages[code];
   }
   if (error instanceof Error && error.message === "EMAIL_NOT_VERIFIED") {
-    return "আপনার ইমেইল এখনো যাচাই করা হয়নি। রেজিস্ট্রেশনের সময় পাঠানো verification link-এ ক্লিক করে আবার লগইন করুন।";
+    return "আপনার ইমেইল এখনো যাচাই করা হয়নি। নিচের বাটন থেকে নতুন verification link পাঠান।";
   }
   if (error instanceof Error && error.message.includes("Firebase is not configured")) {
     return "Firebase এখনো সংযুক্ত করা হয়নি। Console-এর Web App configuration যোগ করার পর এই সুবিধা চালু হবে।";
@@ -43,6 +44,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [canResendVerification, setCanResendVerification] = useState(false);
 
   const title = mode === "login" ? "অ্যাকাউন্টে প্রবেশ করুন" : mode === "register" ? "নতুন অ্যাকাউন্ট খুলুন" : "পাসওয়ার্ড রিসেট";
   const submitLabel = mode === "login" ? "লগইন করুন" : mode === "register" ? "অ্যাকাউন্ট তৈরি করুন" : "রিসেট লিংক পাঠান";
@@ -52,6 +54,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setBusy(true);
     setError("");
     setNotice("");
+    setCanResendVerification(false);
     try {
       if (mode === "login") {
         await loginWithEmail(email, password);
@@ -64,6 +67,28 @@ export function AuthForm({ mode }: { mode: Mode }) {
         await requestPasswordReset(email);
         setNotice("পাসওয়ার্ড রিসেটের নির্দেশনা থাকলে আপনার ইমেইলে পাঠানো হয়েছে।");
       }
+    } catch (caught) {
+      setError(getErrorMessage(caught));
+      setCanResendVerification(
+        mode === "login" && caught instanceof Error && caught.message === "EMAIL_NOT_VERIFIED",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await resendVerificationEmail(email, password);
+      setCanResendVerification(false);
+      setNotice(
+        result === "sent"
+          ? "নতুন verification link পাঠানো হয়েছে। ইনবক্স ও Spam/Junk ফোল্ডার দেখুন। সর্বশেষ ইমেইলের লিংকটি একবারই ব্যবহার করুন।"
+          : "এই ইমেইলটি ইতিমধ্যে যাচাই করা হয়েছে। এখন লগইন করুন।",
+      );
     } catch (caught) {
       setError(getErrorMessage(caught));
     } finally {
@@ -122,6 +147,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
           >
             {busy ? "অপেক্ষা করুন..." : submitLabel}
           </button>
+          {canResendVerification && (
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={busy || !email.trim() || password.length < 6}
+              className="w-full rounded-lg border border-[#0b6844] px-4 py-3 font-semibold text-[#0b6844] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? "অপেক্ষা করুন..." : "নতুন ভেরিফিকেশন ইমেইল পাঠান"}
+            </button>
+          )}
         </form>
 
         <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-[#0b6844]">
