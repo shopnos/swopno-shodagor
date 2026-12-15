@@ -39,7 +39,7 @@ export default function HomePage() {
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
-        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড পরিচিতি"><div className="brand-hero-logo"><span>SY</span><strong>Siyabah<br />Yasmin</strong><small>সিয়াবাহ ইয়াসমিন</small></div></div>
+        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><img src="/siyabah-logo.webp" alt="Siyabah Yasmin official logo" className="hero-logo" />
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
           <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>Siyabah<br />Yasmin</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
