@@ -31,7 +31,7 @@ Updated: 2026-12-15
 1. Latest release-preparation CI build and all newly added emulator tests must finish successfully.
 2. Firebase Admin Operations has a successful read-only bootstrap inspection. Its role-change path is implemented but has not been run against a real target account; do not change any user's role without a specific instruction.
 3. Live Firestore rules remain deny-all. This is intentional because business data is accessed through authenticated Next.js server routes using Admin SDK. Admin SDK tests bypass Firestore Rules. Do not deploy the old catalog proposal.
-4. ImageKit credentials are not confirmed in Netlify. The Admin upload UI has not yet completed a real preview upload. The 30-second duration check currently runs in the browser; server-side media-duration enforcement remains a hardening task before treating it as a strict security guarantee.
+4. ImageKit credentials are not confirmed in Netlify. The Admin upload UI has not yet completed a real preview upload. Video duration is checked locally and then verified server-side using ImageKit file metadata; over-limit files are rejected and deletion is attempted.
 5. Netlify dashboard production branch, Build/Functions environment variable scopes, deploy preview and live runtime have not been independently verified in this audit.
 6. Hosted end-to-end tests remain outstanding: product create/edit/publish, media upload, customer COD order, tracking, concurrent stock reservation, POS, packer/delivery transitions, reports, role boundaries and integration toggles.
 7. The Netlify deploy target is prepared in code, but no production deployment was initiated. The old WooCommerce site was not touched.
@@ -51,7 +51,7 @@ Updated: 2026-12-15
 ### 3. Complete ImageKit media acceptance
 - Configure ImageKit public/private keys and URL endpoint in Netlify Build and Functions contexts.
 - Test image, swatch, multiple gallery and video upload from the deploy preview.
-- Add server-side video-duration verification and delete/reject videos over 30 seconds before production launch.
+- Run the live video-upload acceptance test to confirm ImageKit returns duration metadata and the over-limit file deletion path works.
 - Confirm ImageKit quotas for the expected catalog and traffic.
 
 ### 4. Complete hosted commerce tests
