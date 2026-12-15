@@ -6,9 +6,11 @@ import { getPublishedStorefrontSettings } from "@/lib/server/public-storefront-s
 
 export const dynamic = "force-dynamic";
 
+const siteUrl = "https://swopno-shodagor.netlify.app";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublishedStorefrontSettings();
-  const brand = settings.storeNameBn || settings.storeNameEn || "Siyabah Yasmin";
+  const brand = settings.storeNameBn || settings.storeNameEn || "স্বপ্ন সওদাগর";
   const title = settings.browserTitle || brand;
   const description = settings.metaDescription || settings.description || undefined;
   const icons = settings.faviconUrl ? { icon: settings.faviconUrl, apple: settings.faviconUrl } : undefined;
@@ -21,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       ...(description ? { description } : {}),
-      url: "https://siyabah.shop",
+      url: siteUrl,
       siteName: brand,
       locale: "bn_BD",
       type: "website",
@@ -33,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ...(description ? { description } : {}),
       ...(images ? { images } : {}),
     },
-    metadataBase: new URL("https://siyabah.shop"),
+    metadataBase: new URL(siteUrl),
     ...(icons ? { icons } : {}),
   };
 }
