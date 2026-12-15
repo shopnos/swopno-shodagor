@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary", title: "Siyabah Yasmin", description: "Siyabah Yasmin Online Shop" },
   metadataBase: new URL("https://siyabah.shop"),
+  icons: { icon: "/siyabah-logo.webp", apple: "/siyabah-logo.webp" },
 };
 
 export const viewport: Viewport = {
