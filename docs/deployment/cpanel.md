@@ -11,7 +11,7 @@ Target: the existing Ummah Host BD cPanel account, in a separate Node.js applica
 
 ## Repository build
 
-The app uses Node.js 24.18.0 (see `.nvmrc`) and Next.js standalone output. Run:
+The app uses Node.js 22.23.0 (see `.nvmrc`) and Next.js standalone output. Run:
 
 ```bash
 npm install
@@ -26,7 +26,7 @@ The cPanel Passenger startup filename is `app.js`. It loads `.next/standalone/se
 
 ## cPanel application settings (only after provider approval)
 
-- Node.js version: 24.18.0, if the provider confirms Passenger support for this version.
+- Node.js version: 22.23.0, if the provider confirms Passenger support for this version.
 - Application mode: Production.
 - Application root: a new folder outside `public_html`, for example `siyabah-app`.
 - Application URL: `siyabah.shop` only after the host confirms domain mapping will not replace the existing website unexpectedly.
@@ -37,7 +37,7 @@ The cPanel Passenger startup filename is `app.js`. It loads `.next/standalone/se
 
 1. cPanel disk usage was reported as 3,764 MB of 5,000 MB, leaving about 1,236 MB. Confirm available disk and inode limits.
 2. Obtain the account's RAM, CPU, Entry Process and process limits.
-3. Confirm Passenger and Node.js 24.18.0 compatibility with the hosting provider.
+3. Confirm Passenger and Node.js 22.23.0 compatibility with the hosting provider.
 4. Confirm SSH/Terminal and build-command support.
 5. Confirm whether the domain can be mapped to the Node.js application while the old WordPress site remains untouched.
 6. Verify Firebase Firestore rules and server credentials before any live order or inventory test.
