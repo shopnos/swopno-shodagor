@@ -42,7 +42,7 @@ export default function HomePage() {
         <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><img src="/siyabah-logo.webp" alt="Siyabah Yasmin" className="hero-logo" /></div>
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
-          <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>স্বপ্ন<br />সওদাগর</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
+          <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>Siyabah<br />Yasmin</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
           <span className="floating-dot dot-one">✦</span><span className="floating-dot dot-two">✿</span>
         </div>
       </section>
