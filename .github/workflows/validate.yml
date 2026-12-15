@@ -92,3 +92,12 @@ jobs:
       # Ensure dynamic storefront and checkout routes prerender successfully.
       - name: Production build
         run: npm run build
+      - name: Package cPanel deployment
+        run: npm run package:cpanel && cd cpanel-deploy && zip -qr ../siyabah-cpanel-deploy.zip .
+      - name: Upload cPanel deployment bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: siyabah-cpanel-deploy
+          path: siyabah-cpanel-deploy.zip
+          if-no-files-found: error
+          retention-days: 7
