@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AdminAddProductForm, type ProductDraft } from "@/components/admin/add-product-form";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getAdminProduct, updateAdminProduct } from "@/lib/catalog/admin-api";
-import { uploadProductMedia } from "@/lib/firebase/storage";
+import { uploadProductMedia } from "@/lib/media/imagekit-upload";
 import type { Product } from "@/types/catalog";
 
 export default function EditAdminProductPage() {
