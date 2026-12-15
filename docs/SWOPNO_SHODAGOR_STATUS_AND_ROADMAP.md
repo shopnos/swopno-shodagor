@@ -18,7 +18,8 @@ Updated: 2026-12-15
 - Live Firebase Admin Diagnostic passed on the release branch: Admin SDK initialization, temporary Firestore create/read/update/delete, Auth sign-in, user lookup and ID token verification passed.
 - Added emulator tests against the actual production `firestore.rules` deny-all policy for anonymous, customer, packer, manager and super_admin contexts. Kept the older proposed catalog rules separate and undeployed.
 - Existing tests cover catalog stock inheritance, checkout transactions, inventory, CSV round trips, order workflow, POS idempotency, reports and ImageKit signature/file validation.
-- The prior source-branch production build and POS tests passed. A fresh full CI run for the latest release-preparation commit is pending; check Actions before calling this branch validated.
+- Full GitHub Actions validation passed on the latest release-preparation commit: proposed and production deny-all Firestore emulator suites, catalog, inventory, checkout, CSV, order workflow, POS, reports, ImageKit duration validation, TypeScript, ESLint and production build all passed.
+- POS Idempotency workflow passed on the same latest commit.
 
 ## Branch integration findings
 - Repository default branch: `main`.
@@ -32,7 +33,7 @@ Updated: 2026-12-15
 2. Firebase Admin Operations has a successful read-only bootstrap inspection. Its role-change path is implemented but has not been run against a real target account; do not change any user's role without a specific instruction.
 3. Live Firestore rules remain deny-all. This is intentional because business data is accessed through authenticated Next.js server routes using Admin SDK. Admin SDK tests bypass Firestore Rules. Do not deploy the old catalog proposal.
 4. ImageKit credentials are not confirmed in Netlify. The Admin upload UI has not yet completed a real preview upload. Video duration is checked locally and then verified server-side using ImageKit file metadata; over-limit files are rejected and deletion is attempted.
-5. Netlify dashboard production branch, Build/Functions environment variable scopes, deploy preview and live runtime have not been independently verified in this audit.
+5. Netlify deploy preview is ready at https://deploy-preview-1--swopno-shodagor.netlify.app/. The preview's page/API smoke tests, production branch setting and Build/Functions environment variable scopes still need verification.
 6. Hosted end-to-end tests remain outstanding: product create/edit/publish, media upload, customer COD order, tracking, concurrent stock reservation, POS, packer/delivery transitions, reports, role boundaries and integration toggles.
 7. The Netlify deploy target is prepared in code, but no production deployment was initiated. The old WooCommerce site was not touched.
 
@@ -61,9 +62,9 @@ Updated: 2026-12-15
 - Verify POS idempotency, packer workflow, delivery confirmation, inventory, audit logs, staff roles, settings, CSV and reports.
 
 ### 5. Release
-- Verify all CI/emulator tests and the Netlify deploy preview.
+- CI/emulator tests are green and Netlify deploy preview is generated; complete browser/API smoke tests on the preview.
 - Confirm required environment variables and domain routing.
 - Obtain owner release approval before production merge/deploy.
 
 ## Current assessment
-The code baseline and Firebase Admin connectivity are substantially improved. Branding and Netlify configuration have been reconciled in the release branch; scoped Admin operations and deny-all rules tests are in place. The project is not production-ready until latest CI, Netlify configuration, ImageKit credentials/upload, server-side video validation and hosted end-to-end tests are complete.
+The code baseline, Firebase Admin connectivity and automated tests are substantially improved. Branding and Netlify configuration have been reconciled in the release branch; scoped Admin operations, deny-all rules tests and server-side ImageKit video-duration checks are in place. CI is green and a Netlify deploy preview is ready. The project is not production-ready until preview smoke tests, Netlify environment settings, real ImageKit uploads and hosted end-to-end commerce tests are complete.
