@@ -5,6 +5,7 @@ on:
     branches:
       - setup/development-environment
       - feature/siyabah-rebrand
+      - feature/swopno-shodagor-release-prep
   pull_request:
     branches:
       - setup/development-environment
@@ -88,16 +89,6 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
-      # Build the checkout preview as part of the full route validation.
-      # Ensure dynamic storefront and checkout routes prerender successfully.
+      # Validate the same Next.js build Netlify will deploy.
       - name: Production build
         run: npm run build
-      - name: Package cPanel deployment
-        run: npm run package:cpanel && cd cpanel-deploy && zip -qr ../siyabah-cpanel-deploy.zip .
-      - name: Upload cPanel deployment bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: siyabah-cpanel-deploy
-          path: siyabah-cpanel-deploy.zip
-          if-no-files-found: error
-          retention-days: 7
