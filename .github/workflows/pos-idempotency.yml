@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - setup/development-environment
+      - feature/siyabah-rebrand
   pull_request:
     branches:
       - setup/development-environment
@@ -17,11 +18,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          ref: setup/development-environment
+          ref: ${{ github.ref }}
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24.12.0
+          node-version: 24.18.0
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
