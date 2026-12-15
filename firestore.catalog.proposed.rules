@@ -14,33 +14,9 @@ service cloud.firestore {
     function isCatalogStaff() {
       return isManager() || hasRole('packer');
     }
-    function validProduct(data) {
-      return data.keys().hasAll(['name', 'slug', 'status'])
-        && data.status in ['draft', 'active', 'archived']
-        && (!data.keys().hasAny(['productType']) || data.productType in ['simple', 'variable']);
-    }
     function activeProduct(productId) {
       return exists(/databases/$(database)/documents/products/$(productId))
         && get(/databases/$(database)/documents/products/$(productId)).data.status == 'active';
-    }
-    function validCategory(data) {
-      return data.keys().hasAll(['name', 'slug', 'level', 'parentId', 'isActive', 'sortOrder'])
-        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
-        && data.slug is string && data.slug.size() > 0 && data.slug.size() <= 160
-        && data.level in ['category', 'subcategory', 'child_category']
-        && data.isActive is bool
-        && data.sortOrder is int
-        && (
-          (data.level == 'category' && data.parentId == null)
-          ||
-          (data.level == 'subcategory' && data.parentId is string
-            && exists(/databases/$(database)/documents/categories/$(data.parentId))
-            && get(/databases/$(database)/documents/categories/$(data.parentId)).data.level == 'category')
-          ||
-          (data.level == 'child_category' && data.parentId is string
-            && exists(/databases/$(database)/documents/categories/$(data.parentId))
-            && get(/databases/$(database)/documents/categories/$(data.parentId)).data.level == 'subcategory')
-        );
     }
     function publicPage(data) {
       return data.status == 'published' && data.isVisible == true;
@@ -49,38 +25,31 @@ service cloud.firestore {
       return settingId in ['storefront', 'contact', 'footer'];
     }
 
+    // All privileged writes use Firebase Admin SDK from server routes.
+    // Browser clients, including managers, cannot write authoritative data directly.
     match /products/{productId} {
       allow get, list: if resource.data.status == 'active' || isCatalogStaff();
-      allow create: if isManager() && validProduct(request.resource.data);
-      allow update: if isManager() && validProduct(request.resource.data);
-      allow delete: if hasRole('super_admin');
+      allow create, update, delete: if false;
 
       match /variants/{variantId} {
         allow read: if activeProduct(productId) || isCatalogStaff();
-        allow create, update, delete: if isManager();
+        allow create, update, delete: if false;
       }
     }
 
     match /categories/{categoryId} {
       allow get, list: if resource.data.isActive == true || isCatalogStaff();
-      allow create: if isManager() && validCategory(request.resource.data);
-      allow update: if isManager() && validCategory(request.resource.data);
-      allow delete: if hasRole('super_admin');
+      allow create, update, delete: if false;
     }
 
     match /settings/{settingId} {
       allow get, list: if publicSettingId(settingId) && resource.data.status == 'published';
-      allow create, update: if isManager() && publicSettingId(settingId);
-      allow delete: if hasRole('super_admin') && publicSettingId(settingId);
+      allow create, update, delete: if false;
     }
 
     match /pages/{pageId} {
       allow get, list: if publicPage(resource.data) || isManager();
-      allow create, update: if isManager()
-        && request.resource.data.keys().hasAll(['title', 'slug', 'content', 'status', 'isVisible'])
-        && request.resource.data.status in ['draft', 'published']
-        && request.resource.data.isVisible is bool;
-      allow delete: if hasRole('super_admin');
+      allow create, update, delete: if false;
     }
 
     // All other collections, including users, orders, settingsPrivate,
