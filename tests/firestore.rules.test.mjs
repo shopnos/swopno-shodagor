@@ -73,40 +73,27 @@ test("anonymous visitors can read legacy variants only for active products", asy
   await assertFails(getDoc(doc(db, "products", "draft-shirt", "variants", "navy-m")));
 });
 
-test("manager can create and update catalog products", async () => {
-  const db = env.authenticatedContext("manager-1", { role: "manager" }).firestore();
-  await assertSucceeds(setDoc(doc(db, "products", "manager-product"), {
+test("browser clients cannot write catalog data; privileged writes stay server-side", async () => {
+  const managerDb = env.authenticatedContext("manager-1", { role: "manager" }).firestore();
+  await assertFails(setDoc(doc(managerDb, "products", "manager-product"), {
     name: "Manager Product", slug: "manager-product", status: "draft", productType: "simple",
   }));
-  await assertSucceeds(setDoc(doc(db, "products", "active-shirt"), {
+  await assertFails(setDoc(doc(managerDb, "products", "active-shirt"), {
     name: "Updated Shirt", slug: "active-shirt", status: "active", productType: "variable",
   }));
 });
 
-test("manager can create a valid three-level category hierarchy", async () => {
+test("manager browser writes to categories are denied and must use trusted server routes", async () => {
   const db = env.authenticatedContext("manager-2", { role: "manager" }).firestore();
-  await assertSucceeds(setDoc(doc(db, "categories", "root-home"), {
+  await assertFails(setDoc(doc(db, "categories", "root-home"), {
     name: "Home", slug: "home", level: "category", parentId: null, isActive: true, sortOrder: 1,
   }));
-  await assertSucceeds(setDoc(doc(db, "categories", "kitchen"), {
-    name: "Kitchen", slug: "kitchen", level: "subcategory", parentId: "root-home", isActive: true, sortOrder: 0,
-  }));
-  await assertSucceeds(setDoc(doc(db, "categories", "cookware"), {
-    name: "Cookware", slug: "cookware", level: "child_category", parentId: "kitchen", isActive: true, sortOrder: 0,
-  }));
 });
 
-test("category hierarchy rejects a child with a root parent", async () => {
-  const db = env.authenticatedContext("manager-3", { role: "manager" }).firestore();
-  await assertFails(setDoc(doc(db, "categories", "invalid-child"), {
-    name: "Invalid", slug: "invalid", level: "child_category", parentId: "root-fashion", isActive: true, sortOrder: 0,
-  }));
-});
-
-test("manager can update public settings and pages but not private integration settings", async () => {
+test("manager browser writes to settings and pages are denied", async () => {
   const db = env.authenticatedContext("manager-4", { role: "manager" }).firestore();
-  await assertSucceeds(setDoc(doc(db, "settings", "contact"), { status: "draft", floatingChannel: "none" }));
-  await assertSucceeds(setDoc(doc(db, "pages", "return-policy"), {
+  await assertFails(setDoc(doc(db, "settings", "contact"), { status: "draft", floatingChannel: "none" }));
+  await assertFails(setDoc(doc(db, "pages", "return-policy"), {
     title: "Return Policy", slug: "return-policy", content: "", status: "draft", isVisible: false,
   }));
   await assertFails(setDoc(doc(db, "settings", "integrations"), { bkashEnabled: true }));
