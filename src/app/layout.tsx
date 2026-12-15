@@ -4,18 +4,18 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: "স্বপ্ন সওদাগর | অনলাইন শপ",
-    template: "%s | স্বপ্ন সওদাগর",
+    default: "Siyabah Yasmin | অনলাইন শপ",
+    template: "%s | Siyabah Yasmin",
   },
-  description: "স্বপ্ন সওদাগর অনলাইন শপ। ঘরের বাজার থেকে পছন্দের পণ্য অর্ডার করুন।",
-  applicationName: "স্বপ্ন সওদাগর",
-  metadataBase: new URL("https://swopnoshodagor.shop"),
+  description: "Siyabah Yasmin-এর অনলাইন শপ। পছন্দের পণ্য ঘরে বসে অর্ডার করুন, ক্যাশ অন ডেলিভারিতে গ্রহণ করুন।",
+  applicationName: "Siyabah Yasmin",
+  metadataBase: new URL("https://siyabah.shop"),
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#123b32",
+  themeColor: "#06452f",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
