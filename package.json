@@ -1,10 +1,10 @@
 {
-  "name": "siyabah-shop",
+  "name": "swopno-shodagor",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/prepare-cpanel.mjs",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -17,8 +17,7 @@
     "test:order-workflow": "node --experimental-strip-types --test tests/order-workflow.test.mjs",
     "test:imagekit": "node --experimental-strip-types --test tests/imagekit.test.mjs",
     "test:checkout-cart": "firebase emulators:exec --only firestore --project demo-swopno-shodagor \"node --experimental-strip-types --test tests/multi-item-checkout.test.mjs\"",
-    "test:catalog-summary": "node --experimental-strip-types --test tests/catalog-summary.test.mjs",
-    "package:cpanel": "node scripts/package-cpanel.mjs"
+    "test:catalog-summary": "node --experimental-strip-types --test tests/catalog-summary.test.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
