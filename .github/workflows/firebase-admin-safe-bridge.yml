@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/siyabah-rebrand
+      - feature/swopno-shodagor-release-prep
     paths:
       - .github/workflows/firebase-admin-safe-bridge.yml
   workflow_dispatch:
