@@ -15,7 +15,7 @@ const benefits = [
 
 export default function HomePage() {
   return (
-    <main>
+    <main className="home-main">
       <div className="announcement">Siyabah Yasmin-এ স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Siyabah Yasmin হোম">
