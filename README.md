@@ -1,25 +1,27 @@
-# স্বপ্ন সওদাগর
+# Siyabah Yasmin
 
-Bangladesh-focused, Bengali-first e-commerce platform with a mobile-first storefront and administration experience.
+Bangladesh-focused, Bengali-first e-commerce platform for **Siyabah Yasmin** at [https://siyabah.shop](https://siyabah.shop).
 
-## Current development branch
+## Repository and branches
 
-`setup/development-environment`
+- Branding and cPanel deployment work: `feature/siyabah-rebrand`
+- Previous development baseline: `setup/development-environment`
+- Safety snapshot before rebranding: `backup/pre-siyabah-rebrand-2026-12-15`
 
-The existing production WooCommerce website is separate and must not be modified as part of this project.
+The existing WordPress/WooCommerce website on `swopnoshodagor.shop` is separate and must not be modified.
 
 ## Technology
 
 - Next.js 16.5.0 (App Router)
 - React 19.3.1
-- TypeScript
-- Tailwind CSS 4
-- Firebase planned for authentication, Firestore and storage
-- Netlify planned for deployment
+- TypeScript and Tailwind CSS 4
+- Firebase Authentication, Firestore and Firebase Admin SDK
+- ImageKit for product media
+- Node.js 24.18.0 target for the current cPanel compatibility assessment
 
 ## Local development
 
-Requirements: Node.js 22 or later and npm.
+Requirements: Node.js 24.x and npm.
 
 ```bash
 npm install
@@ -28,23 +30,36 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Current status
+## Deployment target
 
-- [x] Initial Next.js application structure
-- [x] Bengali mobile-first storefront landing page
-- [x] Automated build and type-check verification
-- [x] Firebase browser SDK setup (waits for project web-app config)
-- [x] Firebase email/password client helpers, Bengali login/registration/password-reset pages and email-verification flow (not deployed)
-- [x] Firebase Authentication Console setup guide
-- [x] Firebase auth session provider and account page (client-side experience only)
-- [ ] Owner: enable Firebase Email/Password provider in Console and add Web App configuration to the approved hosting environment
-- [ ] Configure trusted server-side role-claim assignment
-- [ ] Complete server-verified role-based access control and role-aware Firestore Rules
-- [x] Initial product, category and variant TypeScript data contracts
-- [ ] Firestore collections, indexes and secure rules
-- [ ] Cart, COD checkout and order management
-- [ ] Admin dashboard
-- [ ] CSV validation and import workflow
-- [ ] Netlify preview deployment
+The intended hosting target is the user's existing Ummah Host BD cPanel account using its Node.js Application / Passenger feature. Deployment is **not yet confirmed**. Before production launch, verify account resource limits, SSH access, Passenger startup behavior, Next.js production build compatibility, available disk space and domain/subdomain mapping.
 
-No production Firebase credentials, API keys, payment credentials or customer data belong in source control. Keep secrets in environment variables and hosting-provider secret settings.
+Netlify is no longer the intended deployment target. The old `netlify.toml` file is retained temporarily until the cPanel deployment path is validated and then can be removed.
+
+## Backend identifiers
+
+The current Firebase project ID remains `swopno-shodagor` intentionally to preserve the existing backend configuration and data. This is an internal technical identifier, not the public store brand. Do not create or switch Firebase projects without an explicit migration plan.
+
+## Security and environment
+
+- Keep Firebase Admin service-account JSON and all private keys outside source control.
+- Set server secrets only in the hosting provider's environment variables.
+- Review and deploy Firestore security rules only after the rules and role-based access paths have been tested.
+- The currently deployed Firestore rules were previously reported as deny-all; live database functionality must be verified before launch.
+
+## Verification
+
+Run:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run test:catalog
+npm run test:reports
+npm run test:csv
+npm run test:order-workflow
+npm run test:imagekit
+```
+
+Emulator-backed tests additionally require Firebase Emulator Suite.
