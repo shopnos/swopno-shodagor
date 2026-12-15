@@ -52,7 +52,7 @@ export default function BrandSettingsPage() {
       ...(body ? { body: JSON.stringify(body) } : {}),
       cache: "no-store",
     });
-    const data = await response.json().catch(() => ({})) as { error?: string; details?: string[]; settings?: Settings; published?: Settings | null; hasDraft?: boolean; versions?: Array<{ version: number; publishedAt?: string | null }>; message?: string };
+    const data = await response.json().catch(() => ({})) as { error?: string; details?: string[]; settings?: Settings; published?: Settings | null; hasDraft?: boolean; versions?: Array<{ version: number; publishedAt?: string | null }>; message?: string; version?: number };
     if (!response.ok) throw new Error([data.error, ...(data.details ?? [])].filter(Boolean).join(" "));
     return data;
   }, []);
