@@ -22,14 +22,16 @@ export async function GET(request: Request) {
   try {
     await authorize(request);
     const { db } = getAdminServices();
-    const [draft, published] = await Promise.all([
+    const [draft, published, versions] = await Promise.all([
       db.collection("settingsDraft").doc("storefront").get(),
       db.collection("settings").doc("storefront").get(),
+      db.collection("settingsVersions").doc("storefront").collection("versions").orderBy("publishedVersion", "desc").limit(10).get(),
     ]);
     const data = draft.exists ? draft.data() : published.exists ? published.data() : storefrontDefaults;
     return NextResponse.json({
       settings: { ...storefrontDefaults, ...(data ?? {}) },
       published: published.exists ? published.data() : null,
+      versions: versions.docs.map((item) => ({ version: item.data().publishedVersion, publishedAt: item.data().publishedAt ?? null })),
       hasDraft: draft.exists,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
@@ -91,6 +93,7 @@ export async function POST(request: Request) {
         ...validation.value,
         status: "published",
         publishedVersion: version,
+        version,
         publishedAt: now,
         publishedBy: user.uid,
         updatedAt: now,
