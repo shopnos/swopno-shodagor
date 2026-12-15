@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const ALLOWED_FOLDERS = new Set([
-  "gallery", "swatches", "color-gallery", "product-gallery", "videos",
+  "gallery", "swatches", "color-gallery", "product-gallery", "videos", "brand-assets",
 ]);
 
 export async function POST(request: Request) {
