@@ -60,7 +60,7 @@ export default function AdminOrdersPage() {
   if (user.role !== "super_admin" && user.role !== "manager") return <main className="p-8">প্রবেশাধিকার নেই।</main>;
 
   return <main className="min-h-screen bg-[#f7f5ef] px-4 py-8 text-[#172c27]"><div className="mx-auto max-w-5xl">
-    <Link href="/account" className="text-sm font-semibold text-[#1d5949]">← অ্যাকাউন্ট</Link>
+    <Link href="/account" className="text-sm font-semibold text-[#0b6844]">← অ্যাকাউন্ট</Link>
     <div className="mt-4 flex items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">অর্ডার ব্যবস্থাপনা</h1><p className="mt-1 text-sm text-[#617169]">সর্বশেষ ১০০টি COD অর্ডার</p></div><button type="button" onClick={() => void refresh()} disabled={busy} className="rounded-lg border bg-white px-4 py-2 text-sm">রিফ্রেশ</button></div>
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {busy ? <p className="mt-6">অর্ডার লোড হচ্ছে...</p> : orders.length === 0 ? <p className="mt-6 rounded-xl bg-white p-6">এখনো কোনো অর্ডার নেই।</p> :
@@ -69,7 +69,7 @@ export default function AdminOrdersPage() {
         <div className="mt-3 text-sm"><p><strong>{order.customer.name ?? "নাম নেই"}</strong> · {order.customer.phone ?? ""}</p><p className="mt-1 text-[#617169]">{order.customer.address ?? ""}</p>
           {order.items.map((item, i) => <p key={i} className="mt-2">{item.productName} {item.variantName ? "· " + item.variantName : ""} × {item.quantity} · ৳{Number(item.lineTotal ?? 0).toLocaleString("bn-BD")}</p>)}
         </div>
-        {order.status === "shipped" && <button type="button" onClick={() => void markDelivered(order)} disabled={acting === order.id} className="mt-4 mr-2 rounded-lg bg-[#123b32] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{acting === order.id ? "আপডেট হচ্ছে..." : "ডেলিভারি ও COD পেমেন্ট নিশ্চিত"}</button>}
+        {order.status === "shipped" && <button type="button" onClick={() => void markDelivered(order)} disabled={acting === order.id} className="mt-4 mr-2 rounded-lg bg-[#06452f] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{acting === order.id ? "আপডেট হচ্ছে..." : "ডেলিভারি ও COD পেমেন্ট নিশ্চিত"}</button>}
         {order.status === "pending" && <button type="button" onClick={() => void cancel(order)} disabled={acting === order.id} className="mt-4 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">{acting === order.id ? "বাতিল হচ্ছে..." : "অর্ডার বাতিল ও স্টক ফেরত"}</button>}
       </article>)}</div>}
   </div></main>;
