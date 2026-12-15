@@ -65,8 +65,10 @@ jobs:
           distribution: temurin
           java-version: '25'
       # The emulator suite verifies public catalog access and role boundaries.
-      - name: Firestore Rules emulator tests
+      - name: Proposed Firestore role-policy emulator tests
         run: npm run test:rules
+      - name: Production deny-all Firestore Rules emulator tests
+        run: npm run test:rules:deny-all
       - name: Catalog stock inheritance tests
         run: npm run test:catalog
       - name: Public catalog price and stock tests
