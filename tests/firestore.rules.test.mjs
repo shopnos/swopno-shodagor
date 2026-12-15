@@ -34,7 +34,7 @@ before(async () => {
       name: "Women", slug: "women", level: "subcategory", parentId: "root-fashion", isActive: true, sortOrder: 0,
     });
     await setDoc(doc(firestore, "settings", "storefront"), {
-      status: "published", storeNameBn: "সিয়াবাহ ইয়াসমিন",
+      status: "published", storeNameBn: "স্বপ্ন সওদাগর",
     });
     await setDoc(doc(firestore, "settings", "integrations"), {
       status: "published", bkashEnabled: false,
