@@ -16,11 +16,11 @@ const benefits = [
 export default function HomePage() {
   return (
     <main>
-      <div className="announcement">স্বপ্ন সওদাগরে স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
+      <div className="announcement">Siyabah Yasmin-এ স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="স্বপ্ন সওদাগর হোম">
-          <span className="brand-mark">স্ব</span>
-          <span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span>
+        <Link className="brand" href="/" aria-label="Siyabah Yasmin হোম">
+          <span className="brand-mark">SY</span>
+          <span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span>
         </Link>
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
@@ -39,7 +39,7 @@ export default function HomePage() {
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
-        <div className="hero-art" aria-label="স্বপ্ন সওদাগর অনলাইন শপের পরিচিতি">
+        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><img src="/siyabah-logo.webp" alt="Siyabah Yasmin" className="hero-logo" /></div>
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
           <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>স্বপ্ন<br />সওদাগর</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
@@ -59,7 +59,7 @@ export default function HomePage() {
         <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">স্ব</span><span><strong>স্বপ্ন সওদাগর</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} স্বপ্ন সওদাগর</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link></div></footer>
+      <footer id="contact"><div><Link className="brand footer-brand" href="/"><span className="brand-mark">SY</span><span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span></Link><p>বিশ্বাস ও যত্নের সঙ্গে আপনার অনলাইন কেনাকাটা।</p></div><div className="footer-right"><span>© {new Date().getFullYear()} Siyabah Yasmin</span><span>বাংলাদেশ</span><Link href="/order-tracking">অর্ডার ট্র্যাক</Link><Link href="/account">আমার অ্যাকাউন্ট</Link></div></footer>
     </main>
   );
 }
