@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { getPublishedStorefrontSettings } from "@/lib/server/public-storefront-settings";
 
@@ -21,7 +22,7 @@ export default async function HomePage() {
   const storeName = settings.storeNameBn || settings.storeNameEn || "Siyabah Yasmin";
   return (
     <main className="home-main">
-      <div className="announcement">Siyabah Yasmin-এ স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
+      {(settings.storeNameBn || settings.storeNameEn || settings.tagline) && <div className="announcement">{storeName}{settings.tagline ? " · " + settings.tagline : ""}</div>}
       <header className="site-header">
         <Link className="brand" href="/" aria-label={storeName + " হোম"}>
           {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
@@ -46,8 +47,8 @@ export default async function HomePage() {
         </div>
         <div className="hero-art" aria-label={storeName + " ব্র্যান্ড"}>{settings.mainLogoUrl && <img src={settings.mainLogoUrl} alt={storeName} className="hero-logo" /> }
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-          <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
-          <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>{storeName}</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
+          
+          <div className="art-card card-front"><span className="art-spark">✳</span><strong>{storeName}</strong>{settings.tagline && <><span className="art-line" /><small>{settings.tagline}</small></>}</div>
           <span className="floating-dot dot-one">✦</span><span className="floating-dot dot-two">✿</span>
         </div>
       </section>
