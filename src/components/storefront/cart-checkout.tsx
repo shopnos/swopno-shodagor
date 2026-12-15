@@ -102,11 +102,11 @@ export function CartCheckout() {
   }
 
   if (loading) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center">কার্টের পণ্য যাচাই হচ্ছে...</main>;
-  if (confirmed) return <main className="mx-auto min-h-screen max-w-xl bg-white px-5 py-12 text-[#172c27]"><section className="rounded-2xl border border-[#dce8df] p-6"><h1 className="text-2xl font-bold">অর্ডার গ্রহণ করা হয়েছে</h1><p className="mt-3">অর্ডার নম্বর: <strong>{confirmed.orderNumber}</strong></p><p className="mt-2">সর্বমোট: <strong>৳{confirmed.total.toLocaleString("bn-BD")}</strong></p><p className="mt-4 text-sm leading-7">পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করবেন। অর্ডার নিশ্চিত করতে আমাদের প্রতিনিধি প্রয়োজনে যোগাযোগ করবেন।</p><Link href="/order-tracking" className="mt-4 inline-block text-sm font-semibold text-[#1d5949]">অর্ডার ট্র্যাক করুন</Link></section></main>;
-  if (!lines.length) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p>{error || "কার্ট এখনো খালি।"}</p><Link href="/shop" className="mt-4 inline-block text-sm font-semibold text-[#1d5949]">পণ্য দেখুন</Link></main>;
+  if (confirmed) return <main className="mx-auto min-h-screen max-w-xl bg-white px-5 py-12 text-[#172c27]"><section className="rounded-2xl border border-[#dce8df] p-6"><h1 className="text-2xl font-bold">অর্ডার গ্রহণ করা হয়েছে</h1><p className="mt-3">অর্ডার নম্বর: <strong>{confirmed.orderNumber}</strong></p><p className="mt-2">সর্বমোট: <strong>৳{confirmed.total.toLocaleString("bn-BD")}</strong></p><p className="mt-4 text-sm leading-7">পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করবেন। অর্ডার নিশ্চিত করতে আমাদের প্রতিনিধি প্রয়োজনে যোগাযোগ করবেন।</p><Link href="/order-tracking" className="mt-4 inline-block text-sm font-semibold text-[#0b6844]">অর্ডার ট্র্যাক করুন</Link></section></main>;
+  if (!lines.length) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p>{error || "কার্ট এখনো খালি।"}</p><Link href="/shop" className="mt-4 inline-block text-sm font-semibold text-[#0b6844]">পণ্য দেখুন</Link></main>;
 
   return <main className="mx-auto min-h-screen max-w-xl bg-white px-5 py-10 text-[#172c27]">
-    <Link href="/cart" className="text-sm font-semibold text-[#1d5949]">← কার্টে ফিরে যান</Link>
+    <Link href="/cart" className="text-sm font-semibold text-[#0b6844]">← কার্টে ফিরে যান</Link>
     <h1 className="mt-6 text-2xl font-bold">অর্ডার সম্পন্ন করুন</h1>
     <section className="mt-5 space-y-3 rounded-xl border border-[#e6e9e2] p-4">
       {lines.map(({ cartItem, unitPrice, stock, variantName }) => <div key={[cartItem.productId,cartItem.colorId,cartItem.sizeId].join(":")} className="flex justify-between gap-3 text-sm">
@@ -122,7 +122,7 @@ export function CartCheckout() {
       <label className="block text-sm font-medium">অতিরিক্ত নির্দেশনা (ঐচ্ছিক)<textarea className="mt-1 w-full rounded-lg border p-3" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <section className="rounded-xl bg-[#f7f8f5] p-4 text-sm"><div className="flex justify-between"><span>পণ্যের মূল্য</span><span>৳{subtotal.toLocaleString("bn-BD")}</span></div><div className="mt-2 flex justify-between"><span>ডেলিভারি চার্জ</span><span>৳{delivery[zone].toLocaleString("bn-BD")}</span></div><div className="mt-3 flex justify-between border-t pt-3 text-base font-bold"><span>সর্বমোট</span><span>৳{total.toLocaleString("bn-BD")}</span></div><p className="mt-3 text-xs text-[#617169]">পেমেন্ট: ক্যাশ অন ডেলিভারি। পণ্য হাতে পেয়ে দেখে তারপর টাকা দেবেন।</p></section>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      <button type="submit" disabled={busy || lines.some((line) => line.cartItem.quantity > line.stock || line.unitPrice <= 0)} className="w-full rounded-lg bg-[#123b32] px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "অর্ডার জমা হচ্ছে..." : "অর্ডার নিশ্চিত করুন"}</button>
+      <button type="submit" disabled={busy || lines.some((line) => line.cartItem.quantity > line.stock || line.unitPrice <= 0)} className="w-full rounded-lg bg-[#06452f] px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "অর্ডার জমা হচ্ছে..." : "অর্ডার নিশ্চিত করুন"}</button>
     </form>
   </main>;
 }
