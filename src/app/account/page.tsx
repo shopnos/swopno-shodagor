@@ -52,7 +52,7 @@ export default function AccountPage() {
           </div>
           <div>
             <p className="text-xs text-[#6d7a73]">ইমেইল যাচাই</p>
-            <p className="mt-1 font-semibold">যাচাই করা হয়েছে</p>
+            <p className="mt-1 font-semibold">{user.emailVerified ? "যাচাই করা হয়েছে" : "যাচাই করা হয়নি"}</p>
           </div>
           <div>
             <p className="text-xs text-[#6d7a73]">অ্যাকাউন্টের ভূমিকা</p>
