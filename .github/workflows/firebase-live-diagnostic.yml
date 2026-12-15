@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/siyabah-rebrand
+      - feature/swopno-shodagor-release-prep
     paths:
       - .github/workflows/firebase-live-diagnostic.yml
   workflow_dispatch:
