@@ -1,0 +1,175 @@
+name: Live Firebase Admin Diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_live_test:
+        description: "Type RUN to confirm a live Firebase test (creates and deletes one temporary Firestore document)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-live-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  firebase-live-test:
+    if: ${{ inputs.confirm_live_test == 'RUN' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run live Firebase Admin diagnostics
+        env:
+          FIREBASE_PROJECT_ID: swopno-shodagor
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+          FIREBASE_TEST_ADMIN_EMAIL: ${{ secrets.FIREBASE_TEST_ADMIN_EMAIL }}
+          FIREBASE_TEST_ADMIN_PASSWORD: ${{ secrets.FIREBASE_TEST_ADMIN_PASSWORD }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomUUID } from "node:crypto";
+          import { initializeApp, cert, deleteApp } from "firebase-admin/app";
+          import { getAuth } from "firebase-admin/auth";
+          import { getFirestore } from "firebase-admin/firestore";
+
+          const required = [
+            "FIREBASE_SERVICE_ACCOUNT_JSON",
+            "FIREBASE_WEB_API_KEY",
+            "FIREBASE_TEST_ADMIN_EMAIL",
+            "FIREBASE_TEST_ADMIN_PASSWORD",
+            "FIREBASE_PROJECT_ID",
+          ];
+          for (const name of required) {
+            if (!process.env[name]) throw new Error(`Missing required GitHub secret/environment: ${name}`);
+          }
+
+          const projectId = process.env.FIREBASE_PROJECT_ID;
+          const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+          if (serviceAccount.project_id !== projectId) {
+            throw new Error("Service Account project_id does not match the configured Firebase project.");
+          }
+
+          let app;
+          let docRef;
+          let created = false;
+          let failed = false;
+          const results = [];
+          const pass = (label, detail = "") => {
+            results.push({ label, status: "PASS", detail });
+            console.log(`PASS: ${label}${detail ? ` - ${detail}` : ""}`);
+          };
+          const fail = (label, error) => {
+            failed = true;
+            results.push({ label, status: "FAIL", detail: error?.message || String(error) });
+            console.error(`FAIL: ${label} - ${error?.message || String(error)}`);
+          };
+
+          try {
+            app = initializeApp({
+              credential: cert(serviceAccount),
+              projectId,
+            }, `live-diagnostic-${randomUUID()}`);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            pass("Firebase Admin SDK initialization", `project=${projectId}`);
+
+            const testId = randomUUID();
+            docRef = db.collection("_diagnostics").doc("firebase-live-tests").collection("runs").doc(testId);
+
+            try {
+              const initialData = {
+                purpose: "temporary-live-connectivity-diagnostic",
+                projectId,
+                createdAt: new Date().toISOString(),
+                status: "created",
+              };
+              await docRef.create(initialData);
+              created = true;
+              pass("Firestore write", "temporary diagnostic document created");
+
+              const firstRead = await docRef.get();
+              if (!firstRead.exists || firstRead.data()?.status !== "created") {
+                throw new Error("Created document could not be read back with expected data.");
+              }
+              pass("Firestore read", "created document and expected fields verified");
+
+              await docRef.update({ status: "updated", updatedAt: new Date().toISOString() });
+              const updatedRead = await docRef.get();
+              if (!updatedRead.exists || updatedRead.data()?.status !== "updated") {
+                throw new Error("Updated document did not return the expected status.");
+              }
+              pass("Firestore update", "updated document read back successfully");
+            } catch (error) {
+              fail("Firestore create/read/update", error);
+            }
+
+            try {
+              const signInResponse = await fetch(
+                `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(process.env.FIREBASE_WEB_API_KEY)}`,
+                {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({
+                    email: process.env.FIREBASE_TEST_ADMIN_EMAIL,
+                    password: process.env.FIREBASE_TEST_ADMIN_PASSWORD,
+                    returnSecureToken: true,
+                  }),
+                },
+              );
+              const signInData = await signInResponse.json();
+              if (!signInResponse.ok) {
+                const code = signInData?.error?.message || `HTTP_${signInResponse.status}`;
+                throw new Error(`Firebase email/password sign-in failed: ${code}`);
+              }
+              if (signInData.emailVerified !== true) {
+                throw new Error("The test account email is not verified.");
+              }
+              pass("Firebase Authentication sign-in", "verified email/password account signed in");
+
+              const decoded = await auth.verifyIdToken(signInData.idToken, true);
+              if (decoded.uid !== signInData.localId || decoded.email_verified !== true) {
+                throw new Error("Admin SDK token verification returned unexpected identity claims.");
+              }
+              pass("Firebase Admin ID token verification", "signature, expiry/revocation check, UID and verified-email claim passed");
+            } catch (error) {
+              fail("Firebase Authentication token verification", error);
+            }
+          } catch (error) {
+            fail("Firebase Admin SDK connection", error);
+          } finally {
+            if (docRef && created) {
+              try {
+                await docRef.delete();
+                const afterDelete = await docRef.get();
+                if (afterDelete.exists) throw new Error("Diagnostic document still exists after delete.");
+                pass("Firestore delete and cleanup", "temporary document deleted and absence verified");
+              } catch (error) {
+                fail("Firestore delete and cleanup", error);
+              }
+            } else {
+              console.log("Firestore cleanup: no document was created, so no deletion was needed.");
+            }
+            if (app) await deleteApp(app);
+          }
+
+          console.log("\nDiagnostic summary:");
+          for (const item of results) {
+            console.log(`${item.status}: ${item.label}${item.detail ? ` | ${item.detail}` : ""}`);
+          }
+          if (failed) process.exitCode = 1;
+          NODE
