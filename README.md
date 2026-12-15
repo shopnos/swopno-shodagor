@@ -63,3 +63,24 @@ npm run test:imagekit
 ```
 
 Emulator-backed tests additionally require Firebase Emulator Suite.
+
+
+## Live Firebase diagnostic (manual)
+
+The manual GitHub Actions workflow `.github/workflows/firebase-live-diagnostic.yml` tests the Firebase Admin SDK against the configured Firebase project. It creates one uniquely named document under `_diagnostics/firebase-live-tests/runs`, reads and updates it, then deletes it and verifies cleanup. It also signs in a verified Email/Password test account and checks its ID token with Firebase Admin Auth, including revocation checking.
+
+Before running it, add these four **Actions secrets** in GitHub:
+`Settings → Secrets and variables → Actions → New repository secret`
+
+| Secret name | Value |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Entire contents of the downloaded Firebase service-account JSON file |
+| `FIREBASE_WEB_API_KEY` | Web app's Firebase API key from Firebase project settings |
+| `FIREBASE_TEST_ADMIN_EMAIL` | Email address of an existing verified Email/Password test account |
+| `FIREBASE_TEST_ADMIN_PASSWORD` | Password for that test account |
+
+The workflow targets Firebase project ID `swopno-shodagor`. Do not commit the service-account JSON, paste it into chat, or put it in a normal repository variable. The API key is not an Admin credential, but it is stored as an Actions secret here to keep the setup in one place.
+
+To run: open **Actions → Live Firebase Admin Diagnostic → Run workflow**, select `feature/siyabah-rebrand`, enter `RUN` in the confirmation field, and start the workflow. The test account must have Email/Password sign-in enabled and a verified email address. This diagnostic checks token validity and verified-email status; it does not independently prove the application's Super Admin role/authorization rules.
+
+The Admin SDK uses privileged server credentials and bypasses Firestore Security Rules. This diagnostic does not modify Firestore Rules, IAM, users, or business collections. Its only Firestore write is the temporary diagnostic document, which the workflow attempts to delete even if a later test fails. Check the run log to confirm the cleanup step passed.
