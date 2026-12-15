@@ -1,9 +1,7 @@
-# Firebase Storage is not used by the current media uploader
+# Firebase Storage status
 
-Firebase Storage was not activated because this Firebase project is on the Spark plan and the console requires Blaze to create/use its Storage bucket.
+Firebase Storage is not used by the current Swopno Shodagor implementation. The Firebase project remains on the Spark plan and Storage bucket setup was not activated.
 
-The staging implementation now uses Cloudflare R2 for product images and videos. Do not create a Firebase Storage bucket, add `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, or deploy `storage.rules` for this project.
+The selected media provider is ImageKit. See [IMAGEKIT_MEDIA_SETUP.md](./IMAGEKIT_MEDIA_SETUP.md) for signed upload configuration, application limits and live acceptance tests.
 
-See [R2_MEDIA_SETUP.md](./R2_MEDIA_SETUP.md) for the Cloudflare bucket, API token, CORS, public media domain, and Netlify environment setup.
-
-Firestore rules are separate. Do not deploy Firestore rules as part of media storage setup.
+Do not enable Firebase Storage or upgrade Firebase billing as part of this setup without a separate owner decision. Firestore Rules are independent of product-media storage.
