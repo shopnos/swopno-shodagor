@@ -22,8 +22,8 @@ Updated: 2026-12-15
 - Latest validation workflow passed on commit dd69e3def61d7f5dcc673d4cd674b92f364c8e5d0fd9878a802bb73a7aef6090. POS idempotency workflow also passed.
 
 ## Important unresolved discrepancies / blockers
-1. The active branch is named `feature/siyabah-rebrand`; its README currently brands the app as “Siyabah Yasmin” and points to siyabah.shop. This conflicts with the agreed Swopno Shodagor product identity and must be corrected before launch.
-2. The active feature branch is 464 commits ahead and 2 commits behind `main`; it is also 106 commits ahead of `setup/development-environment`. Do not merge blindly. Review the branch history and select a deliberate integration strategy.
+1. The active branch is named `feature/swopno-shodagor-release-prep`; its README currently brands the app as “Siyabah Yasmin” and points to siyabah.shop. This conflicts with the agreed Swopno Shodagor product identity and must be corrected before launch.
+2. The source feature branch is 465 commits ahead and 2 commits behind `main`; it is also 107 commits ahead of `setup/development-environment`. Do not merge blindly. Review the branch history and select a deliberate integration strategy.
 3. Repository documentation is inconsistent about hosting: the agreed target was Netlify, while the current README describes cPanel and says deployment is unconfirmed.
 4. Media documentation is inconsistent: the active uploader code uses ImageKit, while another setup document refers to Cloudflare R2. No live upload has yet been confirmed. Firebase Storage was not enabled because the project is on Spark and the console requires Blaze.
 5. The current `firestore.rules` intentionally denies all client reads/writes. The successful live diagnostic used Firebase Admin SDK, which bypasses Firestore Rules. It does not prove customer storefront or browser access works.
