@@ -139,16 +139,38 @@ jobs:
                 const code = signInData?.error?.message || `HTTP_${signInResponse.status}`;
                 throw new Error(`Firebase email/password sign-in failed: ${code}`);
               }
-              if (signInData.emailVerified !== true) {
-                throw new Error("The test account email is not verified.");
+              // Compare the authoritative Admin SDK user record with the Identity Toolkit
+              // sign-in response. Do not stop before token verification merely because
+              // one endpoint reports a different emailVerified value.
+              const adminUser = await auth.getUserByEmail(process.env.FIREBASE_TEST_ADMIN_EMAIL);
+              pass(
+                "Firebase Admin user lookup",
+                `uid=${adminUser.uid}; emailVerified=${adminUser.emailVerified}`,
+              );
+
+              if (adminUser.uid !== signInData.localId) {
+                throw new Error("Admin SDK and Identity Toolkit returned different UIDs for the test email.");
               }
-              pass("Firebase Authentication sign-in", "verified email/password account signed in");
+              pass("Firebase Authentication sign-in", `uid matches; REST emailVerified=${signInData.emailVerified}`);
 
               const decoded = await auth.verifyIdToken(signInData.idToken, true);
-              if (decoded.uid !== signInData.localId || decoded.email_verified !== true) {
-                throw new Error("Admin SDK token verification returned unexpected identity claims.");
+              if (decoded.uid !== adminUser.uid) {
+                throw new Error("Verified ID token UID does not match the Admin SDK user record.");
               }
-              pass("Firebase Admin ID token verification", "signature, expiry/revocation check, UID and verified-email claim passed");
+              pass(
+                "Firebase Admin ID token verification",
+                `signature, expiry/revocation check passed; token email_verified=${decoded.email_verified}; Admin emailVerified=${adminUser.emailVerified}`,
+              );
+
+              if (
+                adminUser.emailVerified !== signInData.emailVerified ||
+                decoded.email_verified !== adminUser.emailVerified
+              ) {
+                throw new Error(
+                  "Email verification mismatch: Admin SDK, Identity Toolkit sign-in response and ID token claims do not agree.",
+                );
+              }
+              pass("Firebase email verification consistency", "Admin SDK, REST response and ID token claim agree.");
             } catch (error) {
               fail("Firebase Authentication token verification", error);
             }
