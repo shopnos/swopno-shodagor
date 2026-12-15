@@ -1,6 +1,11 @@
 name: Firebase Admin Operations
 
 on:
+  push:
+    branches:
+      - feature/swopno-shodagor-release-prep
+    paths:
+      - .github/workflows/firebase-admin-operations.yml
   workflow_dispatch:
     inputs:
       operation:
@@ -53,7 +58,7 @@ jobs:
         env:
           FIREBASE_PROJECT_ID: swopno-shodagor
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-          OPERATION: ${{ inputs.operation }}
+          OPERATION: ${{ inputs.operation || 'inspect-bootstrap' }}
           TARGET_EMAIL: ${{ inputs.email }}
           TARGET_ROLE: ${{ inputs.role }}
           CONFIRMATION: ${{ inputs.confirmation }}
@@ -152,16 +157,31 @@ jobs:
                 throw new Error("This workflow cannot change an existing Super Admin account.");
               }
               const claims = { ...(target.customClaims || {}), role };
-              await auth.setCustomUserClaims(target.uid, claims);
-              await auth.revokeRefreshTokens(target.uid);
-              await db.collection("auditLogs").add({
-                action: "firebase_admin_workflow_role_updated",
+              const auditRef = db.collection("auditLogs").doc();
+              await auditRef.create({
+                action: "firebase_admin_workflow_role_update_requested",
                 targetUid: target.uid,
-                targetEmail: target.email || email,
                 role,
                 actor: "github-actions-authorized-workflow",
+                status: "pending",
                 createdAt: new Date()
               });
+              try {
+                await auth.setCustomUserClaims(target.uid, claims);
+                await auth.revokeRefreshTokens(target.uid);
+                await auditRef.update({
+                  action: "firebase_admin_workflow_role_updated",
+                  status: "success",
+                  completedAt: new Date()
+                });
+              } catch (error) {
+                await auditRef.update({
+                  status: "failed",
+                  failureCode: error instanceof Error ? error.name : "UNKNOWN",
+                  completedAt: new Date()
+                }).catch(() => undefined);
+                throw error;
+              }
               console.log(JSON.stringify({
                 operation, projectId, uid: target.uid, email: target.email, assignedRole: role,
                 emailVerified: target.emailVerified,
