@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -71,7 +73,7 @@ export default function BrandSettingsPage() {
   }, [request]);
 
   useEffect(() => { if (!loading && !user) router.replace("/login"); }, [loading, user, router]);
-  useEffect(() => { if (!loading && user && (user.role === "super_admin" || user.role === "manager")) void load(); }, [loading, user, load]);
+  useEffect(() => { if (!loading && user && (user.role === "super_admin" || user.role === "manager")) void Promise.resolve().then(load); }, [loading, user, load]);
 
   function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     setSettings((current) => ({ ...current, [key]: value }));
