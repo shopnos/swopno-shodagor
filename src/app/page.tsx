@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const categories = [
@@ -19,7 +20,7 @@ export default function HomePage() {
       <div className="announcement">Siyabah Yasmin-এ স্বাগতম · কেনাকাটা হোক সহজ ও স্বাচ্ছন্দ্যময়</div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Siyabah Yasmin হোম">
-          <img className="brand-mark" src="/siyabah-logo.webp" alt="Siyabah Yasmin" />
+          <Image className="brand-mark" src="/siyabah-logo.webp" alt="Siyabah Yasmin" width={48} height={48} unoptimized />
           <span><strong>Siyabah Yasmin</strong><small>আপনার অনলাইন শপ</small></span>
         </Link>
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
@@ -39,7 +40,7 @@ export default function HomePage() {
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
-        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><img src="/siyabah-logo.webp" alt="Siyabah Yasmin official logo" className="hero-logo" />
+        <div className="hero-art" aria-label="Siyabah Yasmin ব্র্যান্ড লোগো"><Image src="/siyabah-logo.webp" alt="Siyabah Yasmin official logo" className="hero-logo" width={320} height={320} priority unoptimized />
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
           <div className="art-card card-back"><span>পছন্দের সবকিছু</span><b>এক জায়গায়</b></div>
           <div className="art-card card-front"><span className="art-spark">✳</span><small>SHOP • LOVE • REPEAT</small><strong>Siyabah<br />Yasmin</strong><span className="art-line" /><small>কেনাকাটা হোক আনন্দের</small></div>
