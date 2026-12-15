@@ -17,11 +17,11 @@ The existing WordPress/WooCommerce website on `swopnoshodagor.shop` is separate 
 - TypeScript and Tailwind CSS 4
 - Firebase Authentication, Firestore and Firebase Admin SDK
 - ImageKit for product media
-- Node.js 24.18.0 target for the current cPanel compatibility assessment
+- Node.js 22.23.0 target for the current cPanel compatibility assessment
 
 ## Local development
 
-Requirements: Node.js 24.x and npm.
+Requirements: Node.js 22.x and npm.
 
 ```bash
 npm install
