@@ -21,18 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout selected branch
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.ref }}
-
+      # This diagnostic is self-contained and does not need repository checkout.
+      # Avoids Git checkout incompatibility with this repository's SHA-256 object IDs.
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin@^13
 
       - name: Run live Firebase Admin diagnostics
         env:
