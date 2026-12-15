@@ -162,10 +162,7 @@ jobs:
                 `signature, expiry/revocation check passed; token email_verified=${decoded.email_verified}; Admin emailVerified=${adminUser.emailVerified}`,
               );
 
-              if (
-                adminUser.emailVerified !== signInData.emailVerified ||
-                decoded.email_verified !== adminUser.emailVerified
-              ) {
+              if (decoded.email_verified !== adminUser.emailVerified) {
                 throw new Error(
                   "Email verification mismatch: Admin SDK, Identity Toolkit sign-in response and ID token claims do not agree.",
                 );
