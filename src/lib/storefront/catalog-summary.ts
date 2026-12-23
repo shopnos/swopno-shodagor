@@ -29,3 +29,52 @@ export function getCatalogStock(product: Record<string, any>): number {
     return total + stock;
   }, 0);
 }
+export type CatalogPricing = {
+  regularPrice: number;
+  salePrice?: number;
+  discountPercent: number;
+};
+
+export function getCatalogPricing(product: Record<string, any>): CatalogPricing {
+  if (product.productType === "simple") {
+    const rawPrice = typeof product.price === "number" && Number.isFinite(product.price) ? product.price : 0;
+    const rawSale = typeof product.salePrice === "number" && Number.isFinite(product.salePrice) ? product.salePrice : undefined;
+    if (rawSale !== undefined && rawSale > 0 && rawPrice > rawSale) {
+      return {
+        regularPrice: rawPrice,
+        salePrice: rawSale,
+        discountPercent: Math.round(((rawPrice - rawSale) / rawPrice) * 100),
+      };
+    }
+    return {
+      regularPrice: rawSale ?? rawPrice,
+      discountPercent: 0,
+    };
+  }
+  const colors = Array.isArray(product.colors) ? product.colors : [];
+  let best: { effective: number; regular: number; sale?: number } | null = null;
+  for (const color of colors) {
+    const sizes = Array.isArray(color.sizes) ? color.sizes : [];
+    for (const size of sizes) {
+      if (size.isActive === false) continue;
+      const regular = size.price ?? color.price;
+      const sale = size.salePrice ?? color.salePrice;
+      const effective = sale ?? regular;
+      if (typeof effective !== "number" || !Number.isFinite(effective)) continue;
+      const regularNum = typeof regular === "number" && Number.isFinite(regular) ? regular : effective;
+      const saleNum = typeof sale === "number" && Number.isFinite(sale) && sale > 0 && regularNum > sale ? sale : undefined;
+      if (!best || effective < best.effective) {
+        best = { effective, regular: regularNum, sale: saleNum };
+      }
+    }
+  }
+  if (!best) return { regularPrice: 0, discountPercent: 0 };
+  if (best.sale !== undefined) {
+    return {
+      regularPrice: best.regular,
+      salePrice: best.sale,
+      discountPercent: Math.round(((best.regular - best.sale) / best.regular) * 100),
+    };
+  }
+  return { regularPrice: best.effective, discountPercent: 0 };
+}
