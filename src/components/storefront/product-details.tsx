@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Product, ProductColor } from "@/types/catalog";
 import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   product: Product;
@@ -40,6 +41,12 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const unitPrice = productType === "simple"
     ? (product.salePrice ?? product.price ?? 0)
     : selectedSize && activeColor ? (selectedSize.salePrice ?? activeColor.salePrice ?? selectedSize.price ?? activeColor.price ?? 0) : 0;
+  const regularPrice = productType === "simple"
+    ? (product.price ?? unitPrice)
+    : selectedSize && activeColor ? (selectedSize.price ?? activeColor.price ?? unitPrice) : unitPrice;
+  const discountPercent = regularPrice > unitPrice && regularPrice > 0
+    ? Math.round(((regularPrice - unitPrice) / regularPrice) * 100)
+    : 0;
   const gallery = useMemo(() => {
     const images = productType === "variable" && activeColor?.imageUrls.length
       ? activeColor.imageUrls : product.imageUrls;
@@ -93,7 +100,17 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
 
       <section className="product-info">
         <h1>{product.name}</h1>
-        <p className="product-price">৳{unitPrice.toLocaleString("bn-BD")}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="product-price">৳{unitPrice.toLocaleString("bn-BD")}</p>
+          {discountPercent > 0 && (
+            <>
+              <del className="text-sm text-[var(--muted)]">৳{regularPrice.toLocaleString("bn-BD")}</del>
+              <span className="rounded-full bg-[#b42318] px-2.5 py-0.5 text-xs font-bold text-white">
+                -{discountPercent.toLocaleString("bn-BD")}%
+              </span>
+            </>
+          )}
+        </div>
         <p className={availableStock > 0 ? "stock-available" : "stock-empty"}>{availableStock > 0 ? `স্টকে আছে: ${availableStock}` : "স্টক নেই"}</p>
         {product.shortDescription && <p>{product.shortDescription}</p>}
 
@@ -115,7 +132,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             })}
           </div></div>
         </>}
-        <button type="button" className="buy-now-button" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</button>
+        <Button variant="primary" size="lg" fullWidth disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
       </section>
 
       {videoOpen && hasVideo && <div className="media-modal" role="dialog" aria-modal="true" aria-label="পণ্যের ভিডিও" onClick={() => setVideoOpen(false)}>
@@ -131,7 +148,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="sheet-product">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={gallery[0]} alt="" />
-            <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("bn-BD")} · স্টক {availableStock}</p></div>
+            <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("bn-BD")}{discountPercent > 0 && <del className="ml-1.5 text-xs opacity-70">৳{regularPrice.toLocaleString("bn-BD")}</del>} · স্টক {availableStock}</p></div>
           </div>
           {productType === "variable" && <>
             <h3>রঙ/ডিজাইন</h3><div className="swatch-row compact">{colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
@@ -144,7 +161,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             })}</div>
           </>}
           <div className="quantity-control"><span>পরিমাণ</span><div><button type="button" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button><strong>{quantity}</strong><button type="button" disabled={quantity >= availableStock} onClick={() => setQuantity((q) => Math.min(availableStock, q + 1))}>+</button></div></div>
-          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("bn-BD")}</strong></div><div className="grid gap-2"><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</button><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই চেকআউট করুন</button></div></div>
+          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("bn-BD")}</strong></div><div className="grid gap-2"><Button variant="secondary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button><Button variant="primary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই চেকআউট করুন</Button></div></div>
         </section>
       </div>}
     </main>
