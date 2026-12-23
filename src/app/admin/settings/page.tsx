@@ -31,7 +31,8 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     number: "৩",
     title: "ব্যানার ও ক্যাটাগরি মিডিয়া",
     description: "হোমপেজ হিরো ব্যানার, প্রোমো ব্যানার, ক্যাটাগরি থাম্বনেইল ও ব্যানার।",
-    status: "planned",
+    href: "/admin/settings/media",
+status: "active",
   },
   {
     number: "৪",
