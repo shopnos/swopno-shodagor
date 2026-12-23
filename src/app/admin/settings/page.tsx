@@ -42,7 +42,8 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     number: "৫",
     title: "যোগাযোগ ও ফ্লোটিং বাবল",
     description: "WhatsApp, Messenger, ফোন কল বা IMO ফ্লোটিং বাবল ও ফুটার লিংক।",
-    status: "planned",
+    href: "/admin/settings/contact",
+status: "active",
   },
   {
     number: "৬",
