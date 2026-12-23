@@ -1,9 +1,14 @@
 # Swopno Shodagor — Project Status and Roadmap
 Updated: 2026-12-15
+> **Status Update (2026-12-23):**
+> - Brand: **Siyabah Yasmin (`https://siyabah.shop`)**
+> - Hosting target: **Ummah Host BD cPanel** (Node.js / Passenger; **Netlify** is dropped)
+> - Media provider: **ImageKit** (**Cloudflare R2** and **Firebase Storage** are dropped)
+> - Live Firestore rules remain deny-all pending reviewed approval.
 
 ## Scope and non-negotiable constraints
 - Product: Swopno Shodagor, Bangladesh-focused, Bengali-first, mobile-first e-commerce.
-- Planned stack: Next.js App Router + Tailwind, Firebase Authentication + Firestore + Admin SDK, Netlify hosting.
+- Planned stack: Next.js App Router + Tailwind, Firebase Authentication + Firestore + Admin SDK, Ummah Host BD cPanel hosting (Node.js / Passenger), ImageKit media.
 - Initial checkout: Cash on Delivery only. bKash, SMS and courier providers remain disabled until separately configured.
 - The existing WooCommerce site at swopnoshodagor.shop must not be modified.
 - Do not deploy or merge the current feature branch to production until the identity, hosting target, security rules and hosted end-to-end tests are reconciled.
@@ -34,7 +39,7 @@ Updated: 2026-12-15
 ## Remaining work, in execution order
 ### Phase 1 — Reconcile project identity and deployment baseline
 - Restore Swopno Shodagor branding across README, metadata, logos, visible copy and deployment documentation.
-- Reconcile the intended Netlify target with the current cPanel documentation; retain only the hosting route the owner confirms as the target.
+- Finalize Ummah Host BD cPanel (Node.js / Passenger) hosting documentation; Netlify is dropped.
 - Review branch divergence and establish one protected integration branch. Do not force-push or merge the 464-commit divergence blindly.
 
 ### Phase 2 — Complete Firebase administration safely
@@ -44,7 +49,7 @@ Updated: 2026-12-15
 - Review and test Firestore Rules against the actual client access matrix before any deployment. Keep deny-all rules until those tests pass.
 
 ### Phase 3 — Resolve media storage
-- Choose one provider (ImageKit or Cloudflare R2) and remove contradictory code/docs.
+- Use ImageKit and remove contradictory code/docs.
 - Confirm plan quotas and configure secrets in the chosen hosting environment.
 - Test direct image upload, colour swatch/gallery upload and short product video upload from the Admin UI.
 
