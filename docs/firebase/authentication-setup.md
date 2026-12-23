@@ -34,7 +34,7 @@ The expected project ID is `swopno-shodagor`. The remaining values must be copie
 
 ## 3. Authorized domains
 
-In Authentication → Settings → Authorized domains, add only the domains actually used by the approved deployment, such as the eventual Netlify preview domain and the approved staging domain. Do not add arbitrary domains.
+In Authentication → Settings → Authorized domains, add only the domains actually used by the approved deployment, such as `siyabah.shop` and the approved cPanel staging domain. Do not add arbitrary domains.
 
 ## 4. Current application behavior
 
