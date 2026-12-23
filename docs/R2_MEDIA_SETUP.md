@@ -1,10 +1,11 @@
 # ImageKit media storage setup
-
+> Note: Filename is legacy; this project uses **ImageKit** (not Cloudflare R2) and **Ummah Host BD cPanel** (not Netlify).
+> 
 The admin uploader requests short-lived upload authentication from the Next.js server. The browser uploads files directly to ImageKit. The ImageKit private key is never sent to the browser or committed to Git.
 
-## Required Netlify environment variables
+## Required cPanel Node.js environment variables
 
-Set these for the staging deploy context first:
+Set these as cPanel Node.js environment variables for the staging deployment first:
 
 - `IMAGEKIT_PUBLIC_KEY`: ImageKit public API key.
 - `IMAGEKIT_PRIVATE_KEY`: ImageKit private API key. Mark this value as a secret.
