@@ -24,7 +24,8 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     number: "২",
     title: "থিম, রঙ ও বাটন স্টাইল",
     description: "রেডিমেড থিম প্রিসেট, theme.json আপলোড/ডাউনলোড ও বাটন স্টাইল।",
-    status: "planned",
+    href: "/admin/settings/theme",
+    status: "active",
   },
   {
     number: "৩",
