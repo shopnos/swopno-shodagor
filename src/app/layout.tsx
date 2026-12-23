@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { getPublishedStorefrontSettings } from "@/lib/server/public-storefront-settings";
-
+import { FloatingContactBubble } from "@/components/storefront/floating-contact-bubble";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="bn">
-      <body style={themeStyle}><AuthProvider>{children}</AuthProvider></body>
+      <body style={themeStyle}><AuthProvider>{children}<<FloatingContactBubble />/AuthProvider></body>
     </html>
   );
 }
