@@ -26,4 +26,4 @@ The previous CI run identified TypeScript typing issues in the dashboard stock a
 ## Still requires hosted/live verification
 - Confirm ImageKit environment variables in the hosting environment and perform real image/video uploads.
 - End-to-end test COD checkout, stock contention across simultaneous orders, POS, packer transitions, delivery confirmation and expense/profit reports against the hosted Firebase project.
-- Netlify production deployment is currently blocked by the Free-plan monthly credit limit. No production deployment has been performed by this batch.
+- Production hosting target is Ummah Host BD cPanel (Node.js / Passenger). Netlify is no longer used. Hosting plan purchase and live cPanel deployment are still pending.
