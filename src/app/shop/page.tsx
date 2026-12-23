@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type StoreProduct = {
   id: string; slug: string; name: string; shortDescription: string; categoryName: string;
-  productType: "simple" | "variable"; imageUrl: string | null; price: number; salePrice?: number; stock: number;
+  productType: "simple" | "variable"; imageUrl: string | null; price: number; salePrice?: number; discountPercent?: number; stock: number;
 };
 export default function ShopPage() {
   const [products, setProducts] = useState<StoreProduct[]>([]);
@@ -45,8 +45,8 @@ export default function ShopPage() {
       {loading ? <p className="mt-6 text-sm">পণ্য লোড হচ্ছে...</p> : !visible.length ? <p className="mt-6 rounded-xl bg-white p-8 text-center text-sm text-[#617169]">এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি।</p> :
         <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visible.map((product) => <article key={product.id} className="overflow-hidden rounded-xl bg-white shadow-sm">
           <Link href={"/products/"+encodeURIComponent(product.slug)} className="block">
-            <div className="aspect-square bg-[#f2f3ef]">{product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-xs text-[#75827a]">ছবি নেই</div>}</div>
-            <div className="p-3"><h2 className="line-clamp-2 min-h-10 text-sm font-semibold">{product.name}</h2><p className="mt-2 text-sm font-bold">৳{(product.salePrice ?? product.price).toLocaleString("bn-BD")}</p><p className={product.stock > 0 ? "mt-1 text-xs text-green-700" : "mt-1 text-xs text-red-700"}>{product.stock > 0 ? "স্টকে আছে" : "স্টক নেই"}</p></div>
+            <div className="relative aspect-square bg-[#f2f3ef]">{product.discountPercent && product.discountPercent > 0 ? (<span className="absolute left-2 top-2 rounded-full bg-[#b42318] px-2 py-0.5 text-[11px] font-bold text-white">-{product.discountPercent.toLocaleString("bn-BD")}%</span>) : null}{product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-xs text-[#75827a]">ছবি নেই</div>}</div>
+            <div className="p-3"><h2 className="line-clamp-2 min-h-10 text-sm font-semibold">{product.name}</h2><div className="mt-2 flex flex-wrap items-center gap-1.5"><p className="mt-2 text-sm font-bold text-[var(--green)]">৳{(product.salePrice ?? product.price).toLocaleString("bn-BD")}</p>{product.salePrice !== undefined && product.price > product.salePrice && (<del className="text-xs text-[var(--muted)]">৳{product.price.toLocaleString("bn-BD")}</del>)}</div><p className={product.stock > 0 ? "mt-1 text-xs text-green-700" : "mt-1 text-xs text-red-700"}>{product.stock > 0 ? "স্টকে আছে" : "স্টক নেই"}</p></div>
           </Link>
         </article>)}</section>}
     </div>
