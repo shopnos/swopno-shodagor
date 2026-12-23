@@ -14,7 +14,7 @@ Last reviewed: 2026-12-05.
 
 ## Proposed architecture
 
-Use Netlify Functions as the trusted server-side boundary and Firebase Admin SDK only inside those functions. Keep the Firebase project on Spark while validating this option. The Admin SDK service-account credential, Firebase project ID, and one-time bootstrap secret must be configured as Netlify server-side environment variables. They must not use NEXT_PUBLIC_ prefixes.
+Use Next.js Node.js API routes running on Ummah Host BD cPanel (Passenger) as the trusted server-side boundary and Firebase Admin SDK only inside those functions. Keep the Firebase project on Spark while validating this option. The Admin SDK service-account credential, Firebase project ID, and one-time bootstrap secret must be configured as cPanel server-side environment variables. They must not use NEXT_PUBLIC_ prefixes.
 
 The initial Super Admin bootstrap is implemented at `POST /api/admin/bootstrap` and is designed to be one-time and fail closed:
 1. Require a valid Firebase ID token from a verified email account.
@@ -45,7 +45,7 @@ The current deny-all rules remain in place. Before enabling any client access:
 
 ## Billing and operational constraints
 
-Netlify Functions and Firebase Admin SDK are a candidate to avoid Firebase Cloud Functions' Blaze requirement. This is not a guarantee of zero cost. Confirm current Netlify plan limits, function execution limits and secure environment-variable support before deployment. Do not enable Firebase Blaze or any paid service without explicit owner approval.
+Next.js Node.js API routes running on Ummah Host BD cPanel (Passenger) and Firebase Admin SDK are a candidate to avoid Firebase Cloud Functions' Blaze requirement. This is not a guarantee of zero cost. Confirm current cPanel Node.js / Passenger resource limits, function execution limits and secure environment-variable support before deployment. Do not enable Firebase Blaze or any paid service without explicit owner approval.
 
 ## Implemented on the development branch
 
