@@ -59,11 +59,8 @@ function isPreviewableUrl(url: string): boolean {
 }
 
 function SafePreviewImage({ src, alt }: { src: string; alt: string }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc === src.trim();
 
   if (!src.trim() || !isPreviewableUrl(src) || failed) {
     return (
@@ -77,7 +74,7 @@ function SafePreviewImage({ src, alt }: { src: string; alt: string }) {
     <img
       src={src.trim()}
       alt={alt}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src.trim())}
       className="h-20 w-28 shrink-0 rounded-lg border border-[var(--line)] bg-white object-cover"
     />
   );
