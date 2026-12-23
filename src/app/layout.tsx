@@ -18,6 +18,7 @@ import {
 } from "@/lib/server/marketing-settings";
 import { FloatingContactBubble } from "@/components/storefront/floating-contact-bubble";
 import { MarketingScripts } from "@/components/storefront/marketing-scripts";
+import { NetworkStatusBanner } from "@/components/storefront/network-status-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -130,6 +131,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </Suspense>
           <Suspense fallback={null}>
             <MarketingScripts config={publicMarketing} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <NetworkStatusBanner />
           </Suspense>
         </AuthProvider>
       </body>
