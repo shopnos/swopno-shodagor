@@ -6,10 +6,19 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Product } from "@/types/catalog";
 import { CartCheckout } from "@/components/storefront/cart-checkout";
 import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
-
-const delivery = { dhaka: 70, nearby: 100, outside: 120 } as const;
+import {
+  ACCOUNT_TYPE_LABELS,
+  MFS_METHOD_LABELS,
+  computeCheckoutDeliveryFee,
+  computePaymentExtraCharge,
+  getEnabledPaymentMethods,
+  useCheckoutSettings,
+  type DeliveryZoneKey,
+  type PaymentMethodKey,
+} from "@/components/storefront/use-checkout-settings";
 
 function SingleProductCheckout() {
+  const { deliverySettings, paymentSettings } = useCheckoutSettings();
   const params = useSearchParams();
   const productId = params.get("productId") ?? "";
   const slug = params.get("slug") ?? "";
@@ -23,7 +32,9 @@ function SingleProductCheckout() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [zone, setZone] = useState<keyof typeof delivery>("dhaka");
+  const [zone, setZone] = useState<DeliveryZoneKey>("dhaka");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodKey>("cod");
+  const [trxId, setTrxId] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState<{ orderNumber: string; total: number } | null>(null);
@@ -49,8 +60,19 @@ function SingleProductCheckout() {
   const unitPrice = !product ? 0 : product.productType === "simple"
     ? (product.salePrice ?? product.price ?? 0)
     : color && size ? (size.salePrice ?? color.salePrice ?? size.price ?? color.price ?? 0) : 0;
+  const enabledPaymentMethods = getEnabledPaymentMethods(paymentSettings);
+  const activePaymentMethod = enabledPaymentMethods.includes(paymentMethod)
+    ? paymentMethod
+    : enabledPaymentMethods[0];
+  const activeMfsSettings = activePaymentMethod === "cod" ? null : paymentSettings[activePaymentMethod];
+
   const subtotal = unitPrice * quantity;
-  const total = subtotal + delivery[zone];
+  const deliveryFee = computeCheckoutDeliveryFee(deliverySettings, zone, 1, subtotal);
+  const dhakaFee = computeCheckoutDeliveryFee(deliverySettings, "dhaka", 1, subtotal);
+  const nearbyFee = computeCheckoutDeliveryFee(deliverySettings, "nearby", 1, subtotal);
+  const outsideFee = computeCheckoutDeliveryFee(deliverySettings, "outside", 1, subtotal);
+  const extraCharge = computePaymentExtraCharge(paymentSettings, activePaymentMethod, subtotal + deliveryFee);
+  const total = subtotal + deliveryFee + extraCharge;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,11 +80,18 @@ function SingleProductCheckout() {
     if (!product || quantity > stock || (product.productType === "variable" && (!color || !size))) {
       setError("নির্বাচিত পণ্যের স্টক বা ভ্যারিয়েশন আর পাওয়া যাচ্ছে না।"); return;
     }
+    if (activeMfsSettings?.requireTrxId && !trxId.trim()) {
+      setError("অনুগ্রহ করে ট্রানজেকশন আইডি (TrxID) লিখুন।"); return;
+    }
+    const paymentNote = activePaymentMethod === "cod"
+      ? ""
+      : `[পেমেন্ট: ${MFS_METHOD_LABELS[activePaymentMethod]}${trxId.trim() ? ` | TrxID: ${trxId.trim()}` : ""}]`;
+    const combinedNote = [note.trim(), paymentNote].filter(Boolean).join(" ").slice(0, 500);
     setBusy(true);
     try {
       const response = await fetch("/api/orders", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId, productId, colorId, sizeId, quantity, customerName: name, phone, address, deliveryZone: zone, note }),
+        body: JSON.stringify({ requestId, productId, colorId, sizeId, quantity, customerName: name, phone, address, deliveryZone: zone, note: combinedNote }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "অর্ডার গ্রহণ করা যায়নি।");
@@ -86,9 +115,73 @@ function SingleProductCheckout() {
       <label className="block text-sm font-medium">আপনার নাম<input className="mt-1 w-full rounded-lg border p-3" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
       <label className="block text-sm font-medium">মোবাইল নম্বর<input className="mt-1 w-full rounded-lg border p-3" required inputMode="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01XXXXXXXXX" /></label>
       <label className="block text-sm font-medium">সম্পূর্ণ ঠিকানা<textarea className="mt-1 w-full rounded-lg border p-3" required maxLength={500} rows={3} value={address} onChange={(e) => setAddress(e.target.value)} /></label>
-      <label className="block text-sm font-medium">ডেলিভারি এলাকা<select className="mt-1 w-full rounded-lg border p-3" value={zone} onChange={(e) => setZone(e.target.value as keyof typeof delivery)}><option value="dhaka">ঢাকা সিটি (৳৭০)</option><option value="nearby">ঢাকার আশপাশ (৳১০০)</option><option value="outside">ঢাকার বাইরে (৳১২০)</option></select></label>
+      <label className="block text-sm font-medium">ডেলিভারি এলাকা<select className="mt-1 w-full rounded-lg border p-3" value={zone} onChange={(e) => setZone(e.target.value as DeliveryZoneKey)}><option value="dhaka">ঢাকা সিটি ({dhakaFee === 0 ? "ফ্রি" : `৳${dhakaFee.toLocaleString("bn-BD")}`})</option><option value="nearby">ঢাকার আশপাশ ({nearbyFee === 0 ? "ফ্রি" : `৳${nearbyFee.toLocaleString("bn-BD")}`})</option><option value="outside">ঢাকার বাইরে ({outsideFee === 0 ? "ফ্রি" : `৳${outsideFee.toLocaleString("bn-BD")}`})</option></select></label>
+      {deliverySettings.freeDeliveryEnabled && (
+        <p className="text-xs text-[#0b6844]">
+          {subtotal >= deliverySettings.freeDeliveryMinSubtotal
+            ? "অভিনন্দন! আপনার অর্ডারে ফ্রি ডেলিভারি প্রযোজ্য হয়েছে।"
+            : `৳${deliverySettings.freeDeliveryMinSubtotal.toLocaleString("bn-BD")} বা তার বেশি অর্ডারে ফ্রি ডেলিভারি।`}
+        </p>
+      )}
+      {deliverySettings.extraPerKgEnabled && (
+        <p className="text-xs text-[#617169]">
+          ওজন {deliverySettings.baseWeightKg.toLocaleString("bn-BD")} কেজির বেশি হলে অতিরিক্ত প্রতি কেজি ৳{deliverySettings.extraPerKgRate.toLocaleString("bn-BD")}।
+        </p>
+      )}
+      <fieldset className="space-y-2 rounded-xl border border-[#e6e9e2] p-4">
+        <legend className="px-1 text-sm font-medium">পেমেন্ট পদ্ধতি</legend>
+        {enabledPaymentMethods.map((method) => {
+          const isSelected = activePaymentMethod === method;
+          const label = method === "cod" ? paymentSettings.cod.label : MFS_METHOD_LABELS[method];
+          const extraPct = method === "cod" ? 0 : paymentSettings[method].extraChargePercent;
+          return (
+            <label key={method} className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-3 text-sm ${isSelected ? "border-[#06452f] bg-[#f4faf6]" : "border-[#e6e9e2]"}`}>
+              <span className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={method}
+                  checked={isSelected}
+                  onChange={() => setPaymentMethod(method)}
+                />
+                <span className="font-medium">{label}</span>
+              </span>
+              {extraPct > 0 && <span className="text-xs text-[#617169]">+{extraPct.toLocaleString("bn-BD")}% চার্জ</span>}
+            </label>
+          );
+        })}
+        {activePaymentMethod === "cod" && paymentSettings.cod.instructions && (
+          <p className="pt-1 text-xs text-[#617169]">{paymentSettings.cod.instructions}</p>
+        )}
+        {activeMfsSettings && (
+          <div className="mt-2 space-y-2 rounded-lg bg-[#f7f8f5] p-3 text-xs text-[#172c27]">
+            <p>
+              <strong>{MFS_METHOD_LABELS[activePaymentMethod as "bkash" | "nagad" | "rocket"]} ({ACCOUNT_TYPE_LABELS[activeMfsSettings.accountType]}):</strong>{" "}
+              <span className="font-semibold">{activeMfsSettings.accountNumber}</span>
+              {activeMfsSettings.accountName ? ` (${activeMfsSettings.accountName})` : ""}
+            </p>
+            {activeMfsSettings.instructions && <p className="text-[#617169]">{activeMfsSettings.instructions}</p>}
+            {activeMfsSettings.extraChargePercent > 0 && (
+              <p className="text-[#617169]">অতিরিক্ত চার্জ: {activeMfsSettings.extraChargePercent.toLocaleString("bn-BD")}% (৳{extraCharge.toLocaleString("bn-BD")})</p>
+            )}
+            {activeMfsSettings.requireTrxId && (
+              <label className="block pt-1 text-xs font-medium">
+                ট্রানজেকশন আইডি (TrxID)
+                <input
+                  className="mt-1 w-full rounded-lg border bg-white p-2.5 text-sm"
+                  required
+                  maxLength={60}
+                  value={trxId}
+                  onChange={(e) => setTrxId(e.target.value)}
+                  placeholder="যেমন: 9A8B7C6D5E"
+                />
+              </label>
+            )}
+          </div>
+        )}
+      </fieldset>
       <label className="block text-sm font-medium">অতিরিক্ত নির্দেশনা (ঐচ্ছিক)<textarea className="mt-1 w-full rounded-lg border p-3" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <section className="rounded-xl bg-[#f7f8f5] p-4 text-sm"><div className="flex justify-between"><span>পণ্যের মূল্য</span><span>৳{subtotal.toLocaleString("bn-BD")}</span></div><div className="mt-2 flex justify-between"><span>ডেলিভারি চার্জ</span><span>৳{delivery[zone].toLocaleString("bn-BD")}</span></div><div className="mt-3 flex justify-between border-t pt-3 text-base font-bold"><span>সর্বমোট</span><span>৳{total.toLocaleString("bn-BD")}</span></div><p className="mt-3 text-xs text-[#617169]">পেমেন্ট: ক্যাশ অন ডেলিভারি। পণ্য হাতে পেয়ে দেখে তারপর টাকা দেবেন।</p></section>
+      <section className="rounded-xl bg-[#f7f8f5] p-4 text-sm"><div className="flex justify-between"><span>পণ্যের মূল্য</span><span>৳{subtotal.toLocaleString("bn-BD")}</span></div><div className="mt-2 flex justify-between"><span>ডেলিভারি চার্জ</span><span>{deliveryFee === 0 ? "ফ্রি" : `৳${deliveryFee.toLocaleString("bn-BD")}`}</span></div>{extraCharge > 0 && <div className="mt-2 flex justify-between"><span>পেমেন্ট চার্জ</span><span>৳{extraCharge.toLocaleString("bn-BD")}</span></div>}<div className="mt-3 flex justify-between border-t pt-3 text-base font-bold"><span>সর্বমোট</span><span>৳{total.toLocaleString("bn-BD")}</span></div><p className="mt-3 text-xs text-[#617169]">পেমেন্ট: {activePaymentMethod === "cod" ? paymentSettings.cod.label : MFS_METHOD_LABELS[activePaymentMethod]}{activePaymentMethod === "cod" && paymentSettings.cod.instructions ? `। ${paymentSettings.cod.instructions}` : ""}</p></section>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={busy || stock < quantity || unitPrice <= 0} className="w-full rounded-lg bg-[#06452f] px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "অর্ডার জমা হচ্ছে..." : "অর্ডার নিশ্চিত করুন"}</button>
     </form>
