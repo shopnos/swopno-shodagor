@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { getPublishedStorefrontSettings } from "@/lib/server/public-storefront-settings";
@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="bn">
-      <body style={themeStyle}><AuthProvider>{children}<<FloatingContactBubble />/AuthProvider></body>
+      <body style={themeStyle}><AuthProvider>{children}<Suspense fallback={null}><FloatingContactBubble /></Suspense></AuthProvider></body>
     </html>
   );
 }
