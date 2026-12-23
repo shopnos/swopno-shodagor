@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
               <span className="block text-xs text-[#f2d27b]">Admin Panel</span>
             </span>
           </Link>
-          <Link href="/admin/settings/brand" className="shrink-0 rounded-md border border-[#d9ad45]/70 px-3 py-2 text-xs font-semibold text-[#f2d27b] hover:bg-white/10">Brand Settings</Link>
+          <Link href="/admin/settings" className="shrink-0 rounded-md border border-[#d9ad45]/70 px-3 py-2 text-xs font-semibold text-[#f2d27b] hover:bg-white/10">Settings</Link>
           <Link href="/" className="shrink-0 rounded-md border border-[#d9ad45]/70 px-3 py-2 text-xs font-semibold text-[#f2d27b] hover:bg-white/10">স্টোর দেখুন ↗</Link>
         </div>
       </header>
