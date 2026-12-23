@@ -93,19 +93,19 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
 
       <section className="product-info">
         <h1>{product.name}</h1>
-        <p className="product-price">৳{unitPrice.toLocaleString("en-US")}</p>
+        <p className="product-price">৳{unitPrice.toLocaleString("bn-BD")}</p>
         <p className={availableStock > 0 ? "stock-available" : "stock-empty"}>{availableStock > 0 ? `স্টকে আছে: ${availableStock}` : "স্টক নেই"}</p>
         {product.shortDescription && <p>{product.shortDescription}</p>}
 
         {productType === "variable" && <>
-          <div className="color-swatches"><h2>Color / Design</h2><div className="swatch-row">
+          <div className="color-swatches"><h2>রঙ/ডিজাইন</h2><div className="swatch-row">
             {colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {color.swatchImageUrl ? <img src={color.swatchImageUrl} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}
               <span>{color.name}</span>{activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
             </button>)}
           </div></div>
-          <div className="size-options"><h2>Size</h2><div className="size-row">
+          <div className="size-options"><h2>সাইজ</h2><div className="size-row">
             {(activeColor?.sizes ?? []).map((size) => {
               const stock = activeColor ? getAvailableColorSizeStock(activeColor, size) : 0;
               const disabled = !size.isActive || stock === 0;
@@ -131,20 +131,20 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="sheet-product">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={gallery[0]} alt="" />
-            <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("en-US")} · স্টক {availableStock}</p></div>
+            <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("bn-BD")} · স্টক {availableStock}</p></div>
           </div>
           {productType === "variable" && <>
-            <h3>Color / Design</h3><div className="swatch-row compact">{colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
+            <h3>রঙ/ডিজাইন</h3><div className="swatch-row compact">{colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {color.swatchImageUrl ? <img src={color.swatchImageUrl} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}<span>{color.name}</span>{activeColor?.id === color.id && <b>✓</b>}
             </button>)}</div>
-            <h3>Size</h3><div className="size-row">{(activeColor?.sizes ?? []).map((size) => {
+            <h3>সাইজ</h3><div className="size-row">{(activeColor?.sizes ?? []).map((size) => {
               const stock = activeColor ? getAvailableColorSizeStock(activeColor, size) : 0, disabled = !size.isActive || stock === 0;
               return <button type="button" key={size.id} disabled={disabled} className={selectedSize?.id === size.id ? "size-button selected" : "size-button"} onClick={() => { setSizeId(size.id); setQuantity(1); }}>{size.size}{disabled ? " ×" : ""}</button>;
             })}</div>
           </>}
           <div className="quantity-control"><span>পরিমাণ</span><div><button type="button" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button><strong>{quantity}</strong><button type="button" disabled={quantity >= availableStock} onClick={() => setQuantity((q) => Math.min(availableStock, q + 1))}>+</button></div></div>
-          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("en-US")}</strong></div><div className="grid gap-2"><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</button><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই Checkout করুন</button></div></div>
+          <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("bn-BD")}</strong></div><div className="grid gap-2"><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</button><button type="button" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই চেকআউট করুন</button></div></div>
         </section>
       </div>}
     </main>
