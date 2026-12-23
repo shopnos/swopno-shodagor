@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
-import { getCatalogPrice, getCatalogStock } from "@/lib/storefront/catalog-summary";
+import { getCatalogPricing, getCatalogStock } from "@/lib/storefront/catalog-summary";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -26,16 +26,17 @@ export async function GET(request: Request) {
     const products = docs.map((doc) => {
       const data = doc.data();
       const images = Array.isArray(data.imageUrls) ? data.imageUrls : [];
-      const price = getCatalogPrice(data);
+      const pricing = getCatalogPricing(data);
       const stock = getCatalogStock(data);
-      const salePrice = data.productType === "simple" && typeof data.salePrice === "number"
-        ? data.salePrice : undefined;
       return {
         id: doc.id, slug: String(data.slug ?? ""), name: String(data.name ?? ""),
         shortDescription: String(data.shortDescription ?? ""), categoryName: String(data.categoryName ?? ""),
         productType: data.productType === "simple" ? "simple" : "variable",
         imageUrl: typeof images[0] === "string" ? images[0] : null,
-        price, ...(salePrice !== undefined ? { salePrice } : {}), stock,
+        price: pricing.regularPrice,
+        ...(pricing.salePrice !== undefined ? { salePrice: pricing.salePrice } : {}),
+        ...(pricing.discountPercent > 0 ? { discountPercent: pricing.discountPercent } : {}),
+        stock,
         videoUrl: typeof data.videoUrl === "string" ? data.videoUrl : undefined,
       };
     });
