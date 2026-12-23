@@ -78,7 +78,7 @@ status: "active",
     href: "/admin/settings/system",
     status: "active",
     superAdminOnly: true,
-  },
+  }, { number: "১০", title: "ক্যাটাগরি ও সাব-ক্যাটাগরি", description: "স্টোরের মূল ক্যাটাগরি ও সাব-ক্যাটাগরি যোগ, সম্পাদনা ও সাজানো।", href: "/admin/settings/categories", status: "active", },
 ];
 
 const statusLabel: Record<SettingItem["status"], { text: string; cls: string }> = {
