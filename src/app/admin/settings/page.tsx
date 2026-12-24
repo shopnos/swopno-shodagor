@@ -109,10 +109,10 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     status: "active",
   },
   {
-    number: "১৩",
-    title: "কুপন ও প্রমো কোড",
-    description: "চেকআউটের জন্য শতাংশ (%) বা নির্দিষ্ট টাকার (৳) ছাড় কোড, ন্যূনতম অর্ডার ও মেয়াদ সেটআপ।",
-    href: "/admin/coupons",
+    number: "১৪",
+    title: "কাস্টমার তালিকা",
+    description: "ফোন নম্বর অনুযায়ী কাস্টমারদের অর্ডার সামারি, সফলতার হার ও CSV এক্সপোর্ট।",
+    href: "/admin/customers",
     status: "active",
   },
 ];
