@@ -1,0 +1,138 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getAdminServices } from "@/lib/server/firebase-admin";
+import {
+  contactDefaults,
+  validateContactSettings,
+  type ContactSettings,
+} from "@/lib/server/contact-settings";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "যোগাযোগ",
+  description: "সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এর সাথে WhatsApp, Messenger, ফোন, IMO ও Facebook-এ যোগাযোগ করুন।",
+};
+
+async function getSafeContactSettings(): Promise<ContactSettings> {
+  try {
+    const { db } = getAdminServices();
+    const snap = await db.doc("settings/contact").get();
+    if (!snap.exists) return contactDefaults;
+    const raw = snap.data() ?? {};
+    const parsed = validateContactSettings({
+      ...contactDefaults,
+      ...raw,
+      floatingChannel: raw.floatingChannel ?? contactDefaults.floatingChannel,
+    });
+    return parsed.ok ? parsed.data : contactDefaults;
+  } catch {
+    return contactDefaults;
+  }
+}
+
+function toPhoneDigits(value: string): string {
+  return value.replace(/[^0-9+]/g, "");
+}
+
+function toWhatsAppUrl(value: string): string {
+  const raw = value.trim();
+  if (!raw) return "";
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  const digits = raw.replace(/\D/g, "");
+  return digits ? `https://wa.me/${digits}` : "";
+}
+
+function toImoUrl(value: string): string {
+  const raw = value.trim();
+  if (!raw) return "";
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  const digits = raw.replace(/\D/g, "");
+  return digits ? `tel:${digits}` : "";
+}
+
+const cardStyle = {
+  backgroundColor: "#ffffff",
+  border: "1px solid rgba(6, 69, 47, 0.14)",
+  borderRadius: "16px",
+};
+
+export default async function ContactPage() {
+  const contact = await getSafeContactSettings();
+  const whatsappUrl = toWhatsAppUrl(contact.whatsapp);
+  const phoneHref = contact.mobile ? `tel:${toPhoneDigits(contact.mobile)}` : "";
+  const imoHref = toImoUrl(contact.imo);
+
+  const items = [
+    whatsappUrl ? { label: "WhatsApp", value: contact.whatsapp, href: whatsappUrl, external: true } : null,
+    contact.messenger ? { label: "Messenger", value: "মেসেঞ্জারে চ্যাট করুন", href: contact.messenger, external: true } : null,
+    phoneHref ? { label: "ফোন", value: contact.mobile, href: phoneHref, external: false } : null,
+    imoHref ? { label: "IMO", value: contact.imo, href: imoHref, external: false } : null,
+    contact.facebookPage ? { label: "Facebook", value: "ফেসবুক পেজ দেখুন", href: contact.facebookPage, external: true } : null,
+  ].filter((item): item is { label: string; value: string; href: string; external: boolean } => Boolean(item));
+
+  return (
+    <main style={{ backgroundColor: "var(--cream, #fbf7ef)", color: "var(--ink, #17211b)" }} className="min-h-screen px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-3xl">
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <Link href="/" style={{ color: "var(--green, #06452f)" }} className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
+            ← হোমে ফিরে যান
+          </Link>
+          <span style={{ backgroundColor: "var(--green2, #0d5c40)", color: "var(--cream, #fbf7ef)" }} className="rounded-full px-3 py-1 text-xs font-medium">
+            সিয়াবাহ ইয়াসমিন
+          </span>
+        </div>
+
+        <article style={cardStyle} className="p-6 shadow-sm sm:p-10">
+          <h1 style={{ color: "var(--green, #06452f)" }} className="text-2xl font-bold tracking-tight sm:text-3xl">
+            যোগাযোগ
+          </h1>
+          <div style={{ backgroundColor: "var(--gold, #c9a227)" }} className="mt-3 mb-6 h-1 w-16 rounded-full" />
+
+          <p className="mb-6 text-sm leading-7 text-neutral-700 sm:text-base">
+            অর্ডার, পণ্য সম্পর্কে তথ্য বা যেকোনো সহায়তার জন্য নিচের যেকোনো মাধ্যমে সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এর সাথে যোগাযোগ করুন।
+          </p>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {items.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target={item.external ? "_blank" : undefined}
+                rel={item.external ? "noopener noreferrer" : undefined}
+                style={{
+                  border: "1px solid rgba(6, 69, 47, 0.16)",
+                  backgroundColor: "var(--cream, #fbf7ef)",
+                }}
+                className="flex flex-col rounded-xl p-4 transition hover:opacity-90"
+              >
+                <span style={{ color: "var(--green2, #0d5c40)" }} className="text-sm font-semibold">
+                  {item.label}
+                </span>
+                <span style={{ color: "var(--green, #06452f)" }} className="mt-1 break-all text-base font-bold">
+                  {item.value}
+                </span>
+              </a>
+            ))}
+          </div>
+
+          {(contact.email || contact.address) ? (
+            <div className="mt-6 space-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-700">
+              {contact.email ? (
+                <p>
+                  <strong style={{ color: "var(--green2, #0d5c40)" }}>ইমেইল:</strong>{" "}
+                  <a href={`mailto:${contact.email}`} className="underline">{contact.email}</a>
+                </p>
+              ) : null}
+              {contact.address ? (
+                <p>
+                  <strong style={{ color: "var(--green2, #0d5c40)" }}>ঠিকানা:</strong> {contact.address}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </article>
+      </div>
+    </main>
+  );
+}
