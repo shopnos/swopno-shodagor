@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { readCoupons, evaluateCoupon } from "@/lib/server/coupon-settings";
+import { calculateDeliveryFee, type DeliverySettings, type DeliveryZone } from "@/lib/server/delivery-settings";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { reserveInventory } from "@/lib/server/inventory";
 import { sendTelegramAlert } from "@/lib/server/notification-settings";
@@ -22,8 +24,26 @@ type Body = {
   address?: string;
   deliveryZone?: "dhaka" | "nearby" | "outside";
   note?: string;
+  couponCode?: string;
 };
-const deliveryFees = { dhaka: 70, nearby: 100, outside: 120 } as const;
+
+const DEFAULT_DELIVERY_SETTINGS: DeliverySettings = {
+  baseWeightKg: 1,
+  dhakaCityBase: 70,
+  dhakaSuburbBase: 100,
+  outsideDhakaBase: 120,
+  extraPerKgEnabled: false,
+  extraPerKgRate: 0,
+  freeDeliveryEnabled: false,
+  freeDeliveryMinSubtotal: 0,
+  codEnabled: true,
+};
+
+const DELIVERY_ZONE_MAP: Record<"dhaka" | "nearby" | "outside", DeliveryZone> = {
+  dhaka: "dhaka_city",
+  nearby: "dhaka_suburb",
+  outside: "outside_dhaka",
+};
 
 function normalizeItems(body: Body): CheckoutLine[] {
   if (body.items !== undefined && !Array.isArray(body.items)) throw new Error("INVALID_ITEMS");
@@ -109,12 +129,29 @@ export async function POST(request: Request) {
       !customerName?.trim() || customerName.trim().length > 100 ||
       !phone?.trim() || !/^[+0-9()\s-]{8,20}$/.test(phone.trim()) ||
       !address?.trim() || address.trim().length > 500 ||
-      !deliveryZone || !(deliveryZone in deliveryFees)) {
+      !deliveryZone || !(deliveryZone in DELIVERY_ZONE_MAP)) {
     return NextResponse.json({ error: "নাম, সঠিক ফোন, ঠিকানা ও ডেলিভারি এলাকা দিন।" }, { status: 422 });
   }
 
   try {
     const { db } = getAdminServices();
+    const deliverySnap = await db.collection("settings").doc("delivery").get();
+    const rawDelivery = deliverySnap.exists ? (deliverySnap.data() as Partial<DeliverySettings> | undefined) : undefined;
+    const deliverySettings: DeliverySettings = {
+      baseWeightKg: typeof rawDelivery?.baseWeightKg === "number" ? rawDelivery.baseWeightKg : DEFAULT_DELIVERY_SETTINGS.baseWeightKg,
+      dhakaCityBase: typeof rawDelivery?.dhakaCityBase === "number" ? rawDelivery.dhakaCityBase : DEFAULT_DELIVERY_SETTINGS.dhakaCityBase,
+      dhakaSuburbBase: typeof rawDelivery?.dhakaSuburbBase === "number" ? rawDelivery.dhakaSuburbBase : DEFAULT_DELIVERY_SETTINGS.dhakaSuburbBase,
+      outsideDhakaBase: typeof rawDelivery?.outsideDhakaBase === "number" ? rawDelivery.outsideDhakaBase : DEFAULT_DELIVERY_SETTINGS.outsideDhakaBase,
+      extraPerKgEnabled: typeof rawDelivery?.extraPerKgEnabled === "boolean" ? rawDelivery.extraPerKgEnabled : DEFAULT_DELIVERY_SETTINGS.extraPerKgEnabled,
+      extraPerKgRate: typeof rawDelivery?.extraPerKgRate === "number" ? rawDelivery.extraPerKgRate : DEFAULT_DELIVERY_SETTINGS.extraPerKgRate,
+      freeDeliveryEnabled: typeof rawDelivery?.freeDeliveryEnabled === "boolean" ? rawDelivery.freeDeliveryEnabled : DEFAULT_DELIVERY_SETTINGS.freeDeliveryEnabled,
+      freeDeliveryMinSubtotal: typeof rawDelivery?.freeDeliveryMinSubtotal === "number" ? rawDelivery.freeDeliveryMinSubtotal : DEFAULT_DELIVERY_SETTINGS.freeDeliveryMinSubtotal,
+      codEnabled: typeof rawDelivery?.codEnabled === "boolean" ? rawDelivery.codEnabled : DEFAULT_DELIVERY_SETTINGS.codEnabled,
+    };
+
+    const rawCouponCode = typeof body.couponCode === "string" ? body.couponCode.trim() : "";
+    const coupons = rawCouponCode ? await readCoupons(db) : [];
+
     const requestRef = db.collection("orderRequests").doc(requestId);
     const productRefs = new Map(items.map((item) => [item.productId, db.collection("products").doc(item.productId)]));
     const orderRef = db.collection("orders").doc();
@@ -161,9 +198,27 @@ export async function POST(request: Request) {
         });
       }
 
-      const deliveryFee = deliveryFees[deliveryZone];
+      const deliveryFee = calculateDeliveryFee(deliverySettings, DELIVERY_ZONE_MAP[deliveryZone], 1, subtotal);
+      let discountAmount = 0;
+      let appliedCouponCode = "";
+      if (rawCouponCode) {
+        const evaluation = evaluateCoupon(coupons, rawCouponCode, subtotal);
+        if (evaluation.valid) {
+          discountAmount = evaluation.discountAmount;
+          appliedCouponCode = evaluation.couponCode;
+        }
+      }
+      const total = Math.max(0, subtotal - discountAmount) + deliveryFee;
       const orderNumber = "SY-" + now.getTime().toString(36).toUpperCase() + "-" + randomUUID().slice(0, 5).toUpperCase();
-      const orderResult = { orderId: orderRef.id, orderNumber, subtotal, deliveryFee, total: subtotal + deliveryFee };
+      const orderResult = {
+        orderId: orderRef.id,
+        orderNumber,
+        subtotal,
+        discountAmount,
+        couponCode: appliedCouponCode,
+        deliveryFee,
+        total,
+      };
 
       for (const [id, patch] of productPatches) {
         tx.update(productRefs.get(id)!, { ...patch, updatedAt: now });
@@ -172,7 +227,7 @@ export async function POST(request: Request) {
         orderNumber, status: "pending", paymentMethod: "cod",
         customer: { name: customerName.trim(), phone: phone.trim(), address: address.trim() },
         deliveryZone, deliveryFee, note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
-        items: orderItems, subtotal, total: subtotal + deliveryFee, currency: "BDT",
+        items: orderItems, subtotal, discountAmount, couponCode: appliedCouponCode, total, currency: "BDT",
         createdAt: now, updatedAt: now,
       });
       tx.create(requestRef, { orderId: orderRef.id, result: orderResult, createdAt: now });
