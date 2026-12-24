@@ -1,9 +1,40 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Live Firebase project remains deny-all until the user explicitly
-    // approves a reviewed rules deployment.
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // 1. Products: public read for active items only; writes server-only (Admin SDK)
+    match /products/{productId} {
+      allow read: if resource.data.status == "active";
+      allow write: if false;
+    }
+
+    // 2. Reviews: public read for approved reviews only; writes server-only (Admin SDK)
+    match /reviews/{reviewId} {
+      allow read: if resource.data.status == "approved";
+      allow write: if false;
+    }
+
+    // 3. Users: read own profile only; role/profile writes server-only (Admin SDK)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false;
+    }
+
+    // 4. All sensitive & server-managed collections (Admin SDK only)
+    match /settings/{docId} { allow read, write: if false; }
+    match /orders/{orderId} { allow read, write: if false; }
+    match /incomplete_orders/{docId} { allow read, write: if false; }
+    match /idempotency_keys/{docId} { allow read, write: if false; }
+
+    // 5. Fallback: deny everything else
     match /{document=**} {
       allow read, write: if false;
     }
