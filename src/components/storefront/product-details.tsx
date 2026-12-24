@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import type { Product, ProductColor } from "@/types/catalog";
 import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
 import { Button } from "@/components/ui/button";
+import { WishlistButton } from "@/components/storefront/wishlist-button";
+import { ProductReviews } from "@/components/storefront/product-reviews";
 
 type Props = {
   product: Product;
@@ -99,7 +101,17 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
       </section>
 
       <section className="product-info">
-        <h1>{product.name}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1>{product.name}</h1>
+          <WishlistButton
+            item={{
+              slug: product.slug || product.id,
+              name: product.name,
+              price: unitPrice,
+              image: gallery[0],
+            }}
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <p className="product-price">৳{unitPrice.toLocaleString("bn-BD")}</p>
           {discountPercent > 0 && (
@@ -164,6 +176,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("bn-BD")}</strong></div><div className="grid gap-2"><Button variant="secondary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button><Button variant="primary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই চেকআউট করুন</Button></div></div>
         </section>
       </div>}
+      <ProductReviews productSlug={product.slug || product.id} productName={product.name} />
     </main>
   );
 }
