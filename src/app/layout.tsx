@@ -20,6 +20,7 @@ import { FloatingContactBubble } from "@/components/storefront/floating-contact-
 import { MarketingScripts } from "@/components/storefront/marketing-scripts";
 import { NetworkStatusBanner } from "@/components/storefront/network-status-banner";
 
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 export const dynamic = "force-dynamic";
 
 const SITE_URL = ["https:", "", "siyabah.shop"].join("/");
@@ -122,7 +123,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   } as CSSProperties;
 
   return (
-    <html lang="bn" style={htmlThemeStyle}>
+    <html lang="bn" style={htmlThemeStyle} suppressHydrationWarning>
       <body style={bodyThemeStyle}>
         <AuthProvider>
           {children}
@@ -134,6 +135,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </Suspense>
           <Suspense fallback={null}>
             <NetworkStatusBanner />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ThemeToggle />
           </Suspense>
         </AuthProvider>
       </body>
