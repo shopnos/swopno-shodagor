@@ -1,11 +1,37 @@
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { evaluateCoupon, readCoupons } from "@/lib/server/coupon-settings";
+import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rateLimit = checkRateLimit({
+    key: `coupon-validate:${ip}`,
+    limit: 20,
+    windowMs: 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        valid: false,
+        couponCode: "",
+        discountAmount: 0,
+        message: "অনেক বেশি চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
+      },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      }
+    );
+  }
+
   try {
     const body = (await request.json().catch(() => null)) as
       | { code?: unknown; subtotal?: unknown }
