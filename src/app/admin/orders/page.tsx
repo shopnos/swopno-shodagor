@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
+import { OrderFraudBadge } from "@/components/admin/order-fraud-badge";
 import { cancelAdminOrder, getAdminOrders, type AdminOrder } from "@/lib/catalog/admin-api";
 
 const statusText: Record<string, string> = { pending: "নতুন অর্ডার", cancelled: "বাতিল", processing: "প্রক্রিয়াধীন", shipped: "কুরিয়ারে দেওয়া হয়েছে", delivered: "ডেলিভারি সম্পন্ন" };
@@ -66,7 +67,7 @@ export default function AdminOrdersPage() {
     {busy ? <p className="mt-6">অর্ডার লোড হচ্ছে...</p> : orders.length === 0 ? <p className="mt-6 rounded-xl bg-white p-6">এখনো কোনো অর্ডার নেই।</p> :
       <div className="mt-5 space-y-3">{orders.map((order) => <article key={order.id} className="rounded-xl bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-bold">{order.orderNumber}</h2><p className="mt-1 text-xs text-[#617169]">{order.createdAt ? new Date(order.createdAt).toLocaleString("bn-BD") : ""} · {statusText[order.status] ?? order.status}</p></div><strong>৳{Number(order.total).toLocaleString("bn-BD")}</strong></div>
-        <div className="mt-3 text-sm"><p><strong>{order.customer.name ?? "নাম নেই"}</strong> · {order.customer.phone ?? ""}</p><p className="mt-1 text-[#617169]">{order.customer.address ?? ""}</p>
+        <div className="mt-3 text-sm"><p><strong>{order.customer.name ?? "নাম নেই"}</strong> · {order.customer.phone ?? ""}</p><OrderFraudBadge phone={order.customer.phone} excludeOrderId={order.id} /><p className="mt-1 text-[#617169]">{order.customer.address ?? ""}</p>
           {order.items.map((item, i) => <p key={i} className="mt-2">{item.productName} {item.variantName ? "· " + item.variantName : ""} × {item.quantity} · ৳{Number(item.lineTotal ?? 0).toLocaleString("bn-BD")}</p>)}
         </div>
         {order.status === "shipped" && <button type="button" onClick={() => void markDelivered(order)} disabled={acting === order.id} className="mt-4 mr-2 rounded-lg bg-[#06452f] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{acting === order.id ? "আপডেট হচ্ছে..." : "ডেলিভারি ও COD পেমেন্ট নিশ্চিত"}</button>}
