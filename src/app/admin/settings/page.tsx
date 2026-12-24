@@ -115,6 +115,13 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     href: "/admin/customers",
     status: "active",
   },
+  {
+number: "১৫",
+title: "রিভিউ ও রেটিং",
+description: "গ্রাহকদের পণ্যের রিভিউ ও স্টার রেটিং অনুমোদন, বাতিল বা মুছে ফেলার মডারেশন প্যানেল।",
+href: "/admin/reviews",
+status: "active",
+},
 ];
 
 const statusLabel: Record<SettingItem["status"], { text: string; cls: string }> = {
