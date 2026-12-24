@@ -11,6 +11,8 @@ export type CouponItem = {
   maxDiscount: number;
   expiresAt: string;
   enabled: boolean;
+  usageLimit?: number;
+  usedCount?: number;
 };
 
 export type CouponEvaluationResult = {
@@ -174,6 +176,16 @@ export function validateCoupons(
       }
     }
 
+    const rawUsageLimit = Number(r.usageLimit ?? 0);
+    const usageLimit = Number.isFinite(rawUsageLimit)
+      ? Math.max(0, Math.floor(rawUsageLimit))
+      : 0;
+
+    const rawUsedCount = Number(r.usedCount ?? 0);
+    const usedCount = Number.isFinite(rawUsedCount)
+      ? Math.max(0, Math.floor(rawUsedCount))
+      : 0;
+
     const rawId = normalizeString(r.id);
     const id = makeUniqueId(rawId || code, usedIds);
 
@@ -186,6 +198,8 @@ export function validateCoupons(
       maxDiscount,
       expiresAt,
       enabled: normalizeBoolean(r.enabled, true),
+      usageLimit,
+      usedCount,
     });
   }
 
@@ -252,6 +266,17 @@ export function evaluateCoupon(
       couponCode: coupon.code,
       discountAmount: 0,
       message: `এই কুপন ব্যবহার করতে ন্যূনতম ৳${coupon.minSubtotal.toLocaleString("bn-BD")} টাকার অর্ডার করতে হবে।`,
+    };
+  }
+
+  const usageLimit = Number(coupon.usageLimit ?? 0);
+  const usedCount = Number(coupon.usedCount ?? 0);
+  if (usageLimit > 0 && usedCount >= usageLimit) {
+    return {
+      valid: false,
+      couponCode: code,
+      discountAmount: 0,
+      message: "এই কুপনের ব্যবহারের সীমা শেষ হয়ে গেছে।",
     };
   }
 
