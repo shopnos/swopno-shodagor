@@ -172,7 +172,7 @@ export function CartCheckout() {
             productId: cartItem.productId, colorId: cartItem.colorId,
             sizeId: cartItem.sizeId, quantity: cartItem.quantity,
           })),
-          customerName: name, phone, address, deliveryZone: zone, note: combinedNote,
+          customerName: name, phone, address, deliveryZone: zone, note: combinedNote, ...((appliedCoupon?.code || couponInput).trim() ? { couponCode: (appliedCoupon?.code || couponInput).trim().toUpperCase() } : {}),
         }),
       });
       const result = await response.json();
