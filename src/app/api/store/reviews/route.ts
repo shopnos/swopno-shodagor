@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
+import { sendTelegramAlert } from "@/lib/server/notification-settings";
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 import {
   normalizeReviewStatus,
@@ -121,6 +122,12 @@ export async function POST(request: Request) {
       createdAt: now,
       updatedAt: now,
     });
+
+    void sendTelegramAlert(
+      db,
+      "new_review",
+      `নতুন রিভিউ (${parsed.data.rating}★)\nপণ্য: ${parsed.data.productName}\nগ্রাহক: ${parsed.data.customerName}\nমন্তব্য: ${parsed.data.comment}`
+    );
 
     return NextResponse.json(
       {
