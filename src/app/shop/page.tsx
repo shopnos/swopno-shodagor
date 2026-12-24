@@ -4,10 +4,28 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
+type SortOption = "default" | "price_asc" | "price_desc" | "newest";
+
 type StoreProduct = {
   id: string; slug: string; name: string; shortDescription: string; categoryName: string;
   productType: "simple" | "variable"; imageUrl: string | null; price: number; salePrice?: number; discountPercent?: number; stock: number;
+  createdAt?: string | number | { seconds?: number; _seconds?: number } | null;
 };
+
+function getCreatedAtMs(value: StoreProduct["createdAt"]): number {
+  if (!value) return 0;
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  if (typeof value === "object") {
+    const secs = typeof value.seconds === "number" ? value.seconds : typeof value._seconds === "number" ? value._seconds : 0;
+    return Number.isFinite(secs) ? secs * 1000 : 0;
+  }
+  return 0;
+}
+
 export default function ShopPage() {
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -16,6 +34,7 @@ export default function ShopPage() {
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("সব");
+  const [sortBy, setSortBy] = useState<SortOption>("default");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -56,11 +75,23 @@ export default function ShopPage() {
     }
   }
   const categories = useMemo(() => ["সব", ...new Set(products.map((item) => item.categoryName).filter(Boolean))], [products]);
-  const visible = products.filter((item) =>
-    (category === "সব" || item.categoryName === category) &&
-    (item.name.toLocaleLowerCase("bn").includes(search.toLocaleLowerCase("bn")) ||
-      item.shortDescription.toLocaleLowerCase("bn").includes(search.toLocaleLowerCase("bn")))
-  );
+  const visible = useMemo(() => {
+    const filtered = products.filter((item) =>
+      (category === "সব" || item.categoryName === category) &&
+      (item.name.toLocaleLowerCase("bn").includes(search.toLocaleLowerCase("bn")) ||
+        item.shortDescription.toLocaleLowerCase("bn").includes(search.toLocaleLowerCase("bn")))
+    );
+    if (sortBy === "default") return filtered;
+    const sorted = [...filtered];
+    if (sortBy === "price_asc") {
+      sorted.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price));
+    } else if (sortBy === "price_desc") {
+      sorted.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price));
+    } else if (sortBy === "newest") {
+      sorted.sort((a, b) => getCreatedAtMs(b.createdAt) - getCreatedAtMs(a.createdAt));
+    }
+    return sorted;
+  }, [products, category, search, sortBy]);
   return <main className="min-h-screen bg-[#f7f5ef] px-4 py-7 text-[#172c27]">
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -70,6 +101,12 @@ export default function ShopPage() {
       <section className="mt-5 flex flex-wrap gap-3 rounded-xl bg-white p-4">
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন" className="min-w-[220px] flex-1 rounded-lg border p-3 text-sm" />
         <select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-lg border p-3 text-sm"><option value="সব">সব ক্যাটাগরি</option>{categories.filter((item) => item !== "সব").map((item) => <option key={item} value={item}>{item}</option>)}</select>
+        <select aria-label="পণ্য সাজানোর ক্রম" value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="rounded-lg border p-3 text-sm">
+          <option value="default">সাজান: ডিফল্ট</option>
+          <option value="price_asc">দাম: কম থেকে বেশি</option>
+          <option value="price_desc">দাম: বেশি থেকে কম</option>
+          <option value="newest">নতুন পণ্য আগে</option>
+        </select>
       </section>
       {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {loading ? <p className="mt-6 text-sm">পণ্য লোড হচ্ছে...</p> : !visible.length ? <p className="mt-6 rounded-xl bg-white p-8 text-center text-sm text-[#617169]">এই অনুসন্ধানে কোনো পণ্য পাওয়া যায়নি।</p> :
