@@ -122,6 +122,13 @@ description: "গ্রাহকদের পণ্যের রিভিউ ও
 href: "/admin/reviews",
 status: "active",
 },
+  {
+    number: "১৬",
+    title: "অসম্পূর্ণ অর্ডার",
+    description: "চেকআউট থেকে অর্ডার সম্পন্ন না করা গ্রাহকদের তালিকা, WhatsApp ফলো-আপ ও রিকভারি স্ট্যাটাস।",
+    href: "/admin/incomplete-orders",
+    status: "active",
+  },
 ];
 
 const statusLabel: Record<SettingItem["status"], { text: string; cls: string }> = {
