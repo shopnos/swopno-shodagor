@@ -1,0 +1,16 @@
+{
+  "name": "Siyabah Yasmin",
+  "short_name": "Siyabah",
+  "description": "Siyabah Yasmin online storefront",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#06452f",
+  "background_color": "#fbf7ef",
+  "icons": [
+    {
+      "src": "/siyabah-logo.webp",
+      "type": "image/webp",
+      "sizes": "any"
+    }
+  ]
+}
