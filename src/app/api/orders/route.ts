@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { reserveInventory } from "@/lib/server/inventory";
+import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -74,6 +75,26 @@ function groupLegacyVariants(rows: Array<{ id: string; data: () => any }>): any[
 
 export async function POST(request: Request) {
   let body: Body;
+  const ip = getClientIp(request);
+  const rateLimit = checkRateLimit({
+    key: `orders-create:${ip}`,
+    limit: 8,
+    windowMs: 10 * 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "অনেক বেশি চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।" },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      }
+    );
+  }
+
   try { body = await request.json() as Body; }
   catch { return NextResponse.json({ error: "সঠিক অর্ডার তথ্য দিন।" }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "সঠিক অর্ডার তথ্য দিন।" }, { status: 400 });
