@@ -111,3 +111,23 @@ main:not(.home-main) button[type=submit],main:not(.home-main) .primary-button{ba
 .admin-product-form h1,.integration-settings h1{color:#06452f}
 .site-header .brand-mark,.footer-brand .brand-mark{display:block}
 @media(max-width:760px){main:not(.home-main){background:radial-gradient(ellipse at 0 0,#f9efe5 0,transparent 32%),#fffdf9}main:not(.home-main) h1{font-size:clamp(23px,6vw,32px)}}
+/* Dark mode support (light mode default stays unchanged) */
+html[data-theme="dark"]{color-scheme:dark;--green:#0b6844;--green2:#158055;--cream:#15231e;--ink:#f3f1ea;--muted:#b7c4be;--line:#233830;--gold:#d9ad45;--rose:#1f2d28;--blush:#192822}
+html[data-theme="dark"] body{background:#0e1714;color:#f3f1ea}
+html[data-theme="dark"] .site-header{background:#0e1714;border-bottom:1px solid #233830}
+html[data-theme="dark"] .brand strong,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-heading h2,html[data-theme="dark"] main:not(.home-main) h1,html[data-theme="dark"] main:not(.home-main) h2{color:#f3f1ea}
+html[data-theme="dark"] .desktop-nav,html[data-theme="dark"] .brand small,html[data-theme="dark"] .hero-copy>p,html[data-theme="dark"] .benefit p,html[data-theme="dark"] .section-side-note,html[data-theme="dark"] .category-info small,html[data-theme="dark"] .coming-note{color:#b7c4be}
+html[data-theme="dark"] .header-action{background:#15231e;color:#f3f1ea;border-color:#d9ad45}
+html[data-theme="dark"] .hero{background:linear-gradient(135deg,#0e1714 0%,#12201b 60%,#15231e 100%)}
+html[data-theme="dark"] .benefits{background:#15231e;border-color:#233830}
+html[data-theme="dark"] .benefit{border-color:#233830}
+html[data-theme="dark"] .hero-note .note-icon{background:#1c2e27;color:#d9ad45}
+html[data-theme="dark"] .category-card,html[data-theme="dark"] .category-2,html[data-theme="dark"] .category-3,html[data-theme="dark"] .category-4{background:#15231e;border-color:#233830;color:#f3f1ea}
+html[data-theme="dark"] .category-card:hover{border-color:#d9ad45}
+html[data-theme="dark"] main:not(.home-main){background:linear-gradient(180deg,#0e1714,#111d19);color:#f3f1ea}
+html[data-theme="dark"] main:not(.home-main) article,html[data-theme="dark"] main:not(.home-main) .card,html[data-theme="dark"] main:not(.home-main) [class*=card],html[data-theme="dark"] .admin-product-form,html[data-theme="dark"] .integration-settings,html[data-theme="dark"] .quick-checkout-sheet,html[data-theme="dark"] .sheet-total{background:#15231e;border-color:#233830;color:#f3f1ea}
+html[data-theme="dark"] .size-editor,html[data-theme="dark"] .main-product-image,html[data-theme="dark"] .image-swatch,html[data-theme="dark"] .size-button,html[data-theme="dark"] .quantity-control button{background:#111d19;border-color:#233830;color:#f3f1ea}
+html[data-theme="dark"] main:not(.home-main) input,html[data-theme="dark"] main:not(.home-main) select,html[data-theme="dark"] main:not(.home-main) textarea,html[data-theme="dark"] .admin-product-form input:not([type=radio]),html[data-theme="dark"] .admin-product-form textarea{background:#0e1714;border-color:#233830;color:#f3f1ea}
+html[data-theme="dark"] .admin-product-form button,html[data-theme="dark"] .integration-settings>button{background:#15231e;border-color:#d9ad45;color:#f3f1ea}
+html[data-theme="dark"] .primary-button,html[data-theme="dark"] .buy-now-button,html[data-theme="dark"] .sheet-total button,html[data-theme="dark"] main:not(.home-main) button[type=submit]{background:linear-gradient(135deg,#0b6844,#06452f);color:#f3f1ea;border:1px solid #d9ad45}
+html[data-theme="dark"] footer{background:#0a120f;border-top:2px solid #d9ad45}
