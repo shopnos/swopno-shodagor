@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { reserveInventory } from "@/lib/server/inventory";
+import { sendTelegramAlert } from "@/lib/server/notification-settings";
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -118,10 +119,11 @@ export async function POST(request: Request) {
     const productRefs = new Map(items.map((item) => [item.productId, db.collection("products").doc(item.productId)]));
     const orderRef = db.collection("orders").doc();
     const now = new Date();
+    let isDuplicate = false;
 
     const result = await db.runTransaction(async (tx) => {
       const previous = await tx.get(requestRef);
-      if (previous.exists) return previous.data()!.result;
+      if (previous.exists) { isDuplicate = true; return previous.data()!.result; }
 
       const productSnaps = new Map<string, any>();
       for (const [id, ref] of productRefs) productSnaps.set(id, await tx.get(ref));
@@ -176,6 +178,14 @@ export async function POST(request: Request) {
       tx.create(requestRef, { orderId: orderRef.id, result: orderResult, createdAt: now });
       return orderResult;
     });
+
+    if (!isDuplicate) {
+      void sendTelegramAlert(
+        db,
+        "new_order",
+        `নতুন অর্ডার: ${result.orderNumber}\nনাম: ${customerName.trim()}\nফোন: ${phone.trim()}\nমোট: ৳${result.total}`
+      );
+    }
 
     return NextResponse.json({ success: true, order: result }, { status: 201 });
   } catch (error) {
