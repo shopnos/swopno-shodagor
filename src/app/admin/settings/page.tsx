@@ -101,6 +101,20 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     status: "active",
     superAdminOnly: true,
   },
+  {
+    number: "১৩",
+    title: "কুপন ও প্রমো কোড",
+    description: "চেকআউটের জন্য শতাংশ (%) বা নির্দিষ্ট টাকার (৳) ছাড় কোড, ন্যূনতম অর্ডার ও মেয়াদ সেটআপ।",
+    href: "/admin/coupons",
+    status: "active",
+  },
+  {
+    number: "১৩",
+    title: "কুপন ও প্রমো কোড",
+    description: "চেকআউটের জন্য শতাংশ (%) বা নির্দিষ্ট টাকার (৳) ছাড় কোড, ন্যূনতম অর্ডার ও মেয়াদ সেটআপ।",
+    href: "/admin/coupons",
+    status: "active",
+  },
 ];
 
 const statusLabel: Record<SettingItem["status"], { text: string; cls: string }> = {
