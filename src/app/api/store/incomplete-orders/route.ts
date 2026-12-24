@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminServices } from "@/lib/server/firebase-admin";
+import { sendTelegramAlert } from "@/lib/server/notification-settings";
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 import { validateIncompleteOrderInput } from "@/lib/server/incomplete-order";
 
@@ -55,6 +56,13 @@ export async function POST(request: Request) {
       },
       { merge: true }
     );
+    if (!existing.exists) {
+      void sendTelegramAlert(
+        db,
+        "incomplete_order",
+        `অসম্পূর্ণ অর্ডার\nফোন: ${parsed.data.phone}\nনাম: ${parsed.data.customerName || "নাম নেই"}\nসম্ভাব্য মূল্য: ৳${parsed.data.subtotal}`
+      );
+    }
 
     return NextResponse.json({ ok: true, id: parsed.phoneKey }, { headers: NO_STORE_HEADERS });
   } catch (error) {
