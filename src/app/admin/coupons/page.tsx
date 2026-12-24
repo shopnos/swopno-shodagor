@@ -15,6 +15,8 @@ type CouponItem = {
   minSubtotal: number;
   maxDiscount: number;
   expiresAt: string;
+  usageLimit?: number;
+  usedCount?: number;
   enabled: boolean;
 };
 
@@ -27,6 +29,8 @@ function createEmptyCoupon(): CouponItem {
     minSubtotal: 0,
     maxDiscount: 0,
     expiresAt: "",
+    usageLimit: 0,
+    usedCount: 0,
     enabled: true,
   };
 }
@@ -181,124 +185,154 @@ export default function AdminCouponsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {coupons.map((coupon, index) => (
-            <section
-              key={coupon.id}
-              className="rounded-xl border border-[var(--line)] bg-white p-5 shadow-sm"
-            >
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[var(--ink)]">
-                  কুপন #{index + 1} {coupon.code ? `(${coupon.code})` : ""}
-                </h2>
-                <div className="flex items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
-                    <input
-                      type="checkbox"
-                      checked={coupon.enabled}
-                      onChange={(e) => updateCoupon(coupon.id, { enabled: e.target.checked })}
-                    />
-                    {coupon.enabled ? "চালু" : "বন্ধ"}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => deleteCoupon(coupon.id)}
-                    className="rounded-lg border border-[#f2c6c2] px-3 py-1.5 text-xs font-semibold text-[#b42318] hover:bg-red-50"
-                  >
-                    ডিলিট
-                  </button>
+          {coupons.map((coupon, index) => {
+            const used = Number(coupon.usedCount ?? 0);
+            const limit = Number(coupon.usageLimit ?? 0);
+            const limitReached = limit > 0 && used >= limit;
+
+            return (
+              <section
+                key={coupon.id}
+                className="rounded-xl border border-[var(--line)] bg-white p-5 shadow-sm"
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[var(--ink)]">
+                    কুপন #{index + 1} {coupon.code ? `(${coupon.code})` : ""}
+                  </h2>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        limitReached
+                          ? "border border-[#f2c6c2] bg-red-50 text-[#b42318]"
+                          : "bg-[#e3f5ec] text-[#065f46]"
+                      }`}
+                    >
+                      ব্যবহৃত: {used} / {limit > 0 ? limit : "আনলিমিটেড"}
+                    </span>
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={coupon.enabled}
+                        onChange={(e) => updateCoupon(coupon.id, { enabled: e.target.checked })}
+                      />
+                      {coupon.enabled ? "চালু" : "বন্ধ"}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => deleteCoupon(coupon.id)}
+                      className="rounded-lg border border-[#f2c6c2] px-3 py-1.5 text-xs font-semibold text-[#b42318] hover:bg-red-50"
+                    >
+                      ডিলিট
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <label className="block text-xs font-semibold text-[var(--ink)]">
-                  কুপন কোড
-                  <input
-                    type="text"
-                    value={coupon.code}
-                    onChange={(e) =>
-                      updateCoupon(coupon.id, { code: e.target.value.toUpperCase() })
-                    }
-                    placeholder="যেমন: EID10"
-                    className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm uppercase"
-                  />
-                </label>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    কুপন কোড
+                    <input
+                      type="text"
+                      value={coupon.code}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, { code: e.target.value.toUpperCase() })
+                      }
+                      placeholder="যেমন: EID10"
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm uppercase"
+                    />
+                  </label>
 
-                <label className="block text-xs font-semibold text-[var(--ink)]">
-                  ছাড়ের ধরন
-                  <select
-                    value={coupon.discountType}
-                    onChange={(e) =>
-                      updateCoupon(coupon.id, {
-                        discountType: e.target.value as DiscountType,
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
-                  >
-                    <option value="percent">শতাংশ (%)</option>
-                    <option value="fixed">নির্দিষ্ট টাকা (৳)</option>
-                  </select>
-                </label>
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    ছাড়ের ধরন
+                    <select
+                      value={coupon.discountType}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, {
+                          discountType: e.target.value as DiscountType,
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
+                    >
+                      <option value="percent">শতাংশ (%)</option>
+                      <option value="fixed">নির্দিষ্ট টাকা (৳)</option>
+                    </select>
+                  </label>
 
-                <label className="block text-xs font-semibold text-[var(--ink)]">
-                  ছাড়ের পরিমাণ {coupon.discountType === "percent" ? "(%)" : "(৳)"}
-                  <input
-                    type="number"
-                    min={coupon.discountType === "percent" ? 1 : 1}
-                    max={coupon.discountType === "percent" ? 90 : undefined}
-                    value={coupon.discountValue}
-                    onChange={(e) =>
-                      updateCoupon(coupon.id, {
-                        discountValue: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
-                  />
-                </label>
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    ছাড়ের পরিমাণ {coupon.discountType === "percent" ? "(%)" : "(৳)"}
+                    <input
+                      type="number"
+                      min={coupon.discountType === "percent" ? 1 : 1}
+                      max={coupon.discountType === "percent" ? 90 : undefined}
+                      value={coupon.discountValue}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, {
+                          discountValue: Number(e.target.value),
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
+                    />
+                  </label>
 
-                <label className="block text-xs font-semibold text-[var(--ink)]">
-                  ন্যূনতম অর্ডার (৳)
-                  <input
-                    type="number"
-                    min={0}
-                    value={coupon.minSubtotal}
-                    onChange={(e) =>
-                      updateCoupon(coupon.id, {
-                        minSubtotal: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
-                  />
-                </label>
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    ন্যূনতম অর্ডার (৳)
+                    <input
+                      type="number"
+                      min={0}
+                      value={coupon.minSubtotal}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, {
+                          minSubtotal: Number(e.target.value),
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
+                    />
+                  </label>
 
-                <label className="block text-xs font-semibold text-[var(--ink)]">
-                  সর্বোচ্চ ছাড় (৳, ০ = সীমাহীন)
-                  <input
-                    type="number"
-                    min={0}
-                    value={coupon.maxDiscount}
-                    onChange={(e) =>
-                      updateCoupon(coupon.id, {
-                        maxDiscount: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
-                  />
-                </label>
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    সর্বোচ্চ ছাড় (৳, ০ = সীমাহীন)
+                    <input
+                      type="number"
+                      min={0}
+                      value={coupon.maxDiscount}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, {
+                          maxDiscount: Number(e.target.value),
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
+                    />
+                  </label>
 
-                <label className="block text-xs font-semibold text-[var(--ink)]">
-                  মেয়াদ শেষের তারিখ (ঐচ্ছিক)
-                  <input
-                    type="date"
-                    value={coupon.expiresAt}
-                    onChange={(e) =>
-                      updateCoupon(coupon.id, { expiresAt: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
-                  />
-                </label>
-              </div>
-            </section>
-          ))}
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    মেয়াদ শেষের তারিখ (ঐচ্ছিক)
+                    <input
+                      type="date"
+                      value={coupon.expiresAt}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, { expiresAt: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
+                    />
+                  </label>
+
+                  <label className="block text-xs font-semibold text-[var(--ink)]">
+                    সর্বোচ্চ ব্যবহারের সীমা (০ = আনলিমিটেড)
+                    <input
+                      type="number"
+                      min={0}
+                      value={coupon.usageLimit ?? 0}
+                      onChange={(e) =>
+                        updateCoupon(coupon.id, {
+                          usageLimit: Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-[var(--line)] p-2.5 text-sm"
+                    />
+                  </label>
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
     </main>
