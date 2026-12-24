@@ -129,6 +129,14 @@ status: "active",
     href: "/admin/incomplete-orders",
     status: "active",
   },
+  {
+    number: "১৭",
+    title: "নোটিফিকেশন ও অ্যালার্ট",
+    description: "নতুন অর্ডার, রিভিউ ও সার্ভার এররের জন্য প্লাগ-অ্যান্ড-প্লে Telegram মোবাইল নোটিফিকেশন সেটআপ।",
+    href: "/admin/settings/notifications",
+    status: "active",
+    superAdminOnly: true,
+  },
 ];
 
 const statusLabel: Record<SettingItem["status"], { text: string; cls: string }> = {
