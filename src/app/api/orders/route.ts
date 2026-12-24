@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { readCoupons, evaluateCoupon } from "@/lib/server/coupon-settings";
+import { evaluateCoupon, validateCoupons, type CouponItem } from "@/lib/server/coupon-settings";
 import { calculateDeliveryFee, type DeliverySettings, type DeliveryZone } from "@/lib/server/delivery-settings";
 import { getAdminServices } from "@/lib/server/firebase-admin";
 import { reserveInventory } from "@/lib/server/inventory";
@@ -150,9 +150,9 @@ export async function POST(request: Request) {
     };
 
     const rawCouponCode = typeof body.couponCode === "string" ? body.couponCode.trim() : "";
-    const coupons = rawCouponCode ? await readCoupons(db) : [];
 
     const requestRef = db.collection("orderRequests").doc(requestId);
+    const couponsRef = db.collection("settings").doc("coupons");
     const productRefs = new Map(items.map((item) => [item.productId, db.collection("products").doc(item.productId)]));
     const orderRef = db.collection("orders").doc();
     const now = new Date();
@@ -161,6 +161,24 @@ export async function POST(request: Request) {
     const result = await db.runTransaction(async (tx) => {
       const previous = await tx.get(requestRef);
       if (previous.exists) { isDuplicate = true; return previous.data()!.result; }
+
+      let hasCouponsDoc = false;
+      let txRawCoupons: unknown[] = [];
+      let txCoupons: CouponItem[] = [];
+      if (rawCouponCode) {
+        const couponsSnap = await tx.get(couponsRef);
+        if (couponsSnap.exists) {
+          hasCouponsDoc = true;
+          const data = couponsSnap.data();
+          if (Array.isArray(data?.coupons)) {
+            txRawCoupons = data.coupons;
+          }
+          const validated = validateCoupons(data);
+          if (validated.ok) {
+            txCoupons = validated.data;
+          }
+        }
+      }
 
       const productSnaps = new Map<string, any>();
       for (const [id, ref] of productRefs) productSnaps.set(id, await tx.get(ref));
@@ -180,11 +198,15 @@ export async function POST(request: Request) {
       const productPatches = new Map<string, Record<string, unknown>>();
       const orderItems = [];
       let subtotal = 0;
+      let totalWeightKg = 0;
       for (const item of items) {
         const product = workingProducts.get(item.productId);
         const mutation = reserveInventory(product, {
           colorId: item.colorId, sizeId: item.sizeId, quantity: item.quantity,
         });
+        const rawWeight = Number((product as { weightKg?: unknown }).weightKg);
+        const unitWeightKg = Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 0;
+        totalWeightKg += unitWeightKg * item.quantity;
         const lineTotal = mutation.unitPrice * item.quantity;
         subtotal += lineTotal;
         workingProducts.set(item.productId, { ...product, ...mutation.productPatch });
@@ -198,14 +220,38 @@ export async function POST(request: Request) {
         });
       }
 
-      const deliveryFee = calculateDeliveryFee(deliverySettings, DELIVERY_ZONE_MAP[deliveryZone], 1, subtotal);
+      const effectiveWeightKg = totalWeightKg > 0 ? totalWeightKg : deliverySettings.baseWeightKg;
+      const deliveryFee = calculateDeliveryFee(deliverySettings, DELIVERY_ZONE_MAP[deliveryZone], effectiveWeightKg, subtotal);
       let discountAmount = 0;
       let appliedCouponCode = "";
+      let shouldUpdateCoupons = false;
+      let nextCoupons: unknown[] = [];
       if (rawCouponCode) {
-        const evaluation = evaluateCoupon(coupons, rawCouponCode, subtotal);
+        const evaluation = evaluateCoupon(txCoupons, rawCouponCode, subtotal);
         if (evaluation.valid) {
           discountAmount = evaluation.discountAmount;
           appliedCouponCode = evaluation.couponCode;
+          if (hasCouponsDoc && txRawCoupons.length > 0) {
+            const targetCode = appliedCouponCode.trim().toUpperCase();
+            nextCoupons = txRawCoupons.map((entry) => {
+              if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+                const record = entry as Record<string, unknown>;
+                const entryCode = typeof record.code === "string"
+                  ? record.code.trim().toUpperCase().replace(/\s+/g, "")
+                  : "";
+                if (entryCode === targetCode) {
+                  const prevUsed = Number(record.usedCount ?? 0);
+                  const safePrevUsed = Number.isFinite(prevUsed) ? Math.max(0, Math.floor(prevUsed)) : 0;
+                  return {
+                    ...record,
+                    usedCount: safePrevUsed + 1,
+                  };
+                }
+              }
+              return entry;
+            });
+            shouldUpdateCoupons = true;
+          }
         }
       }
       const total = Math.max(0, subtotal - discountAmount) + deliveryFee;
@@ -223,10 +269,14 @@ export async function POST(request: Request) {
       for (const [id, patch] of productPatches) {
         tx.update(productRefs.get(id)!, { ...patch, updatedAt: now });
       }
+      if (shouldUpdateCoupons) {
+        tx.update(couponsRef, { coupons: nextCoupons, updatedAt: now });
+      }
       tx.create(orderRef, {
         orderNumber, status: "pending", paymentMethod: "cod",
         customer: { name: customerName.trim(), phone: phone.trim(), address: address.trim() },
-        deliveryZone, deliveryFee, note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
+        deliveryZone, deliveryFee, weightKg: effectiveWeightKg,
+        note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
         items: orderItems, subtotal, discountAmount, couponCode: appliedCouponCode, total, currency: "BDT",
         createdAt: now, updatedAt: now,
       });
