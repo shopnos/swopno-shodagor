@@ -36,6 +36,11 @@ export function CartCheckout() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodKey>("cod");
   const [trxId, setTrxId] = useState("");
   const [note, setNote] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null);
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [couponBusy, setCouponBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState<{ orderNumber: string; total: number } | null>(null);
 
@@ -92,7 +97,54 @@ export function CartCheckout() {
   const nearbyFee = computeCheckoutDeliveryFee(deliverySettings, "nearby", 1, subtotal);
   const outsideFee = computeCheckoutDeliveryFee(deliverySettings, "outside", 1, subtotal);
   const extraCharge = computePaymentExtraCharge(paymentSettings, activePaymentMethod, subtotal + deliveryFee);
-  const total = subtotal + deliveryFee + extraCharge;
+  const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
+  const total = Math.max(0, subtotal + deliveryFee + extraCharge - discountAmount);
+
+  async function applyCoupon() {
+    const code = couponInput.trim();
+    setCouponMessage("");
+    setCouponError("");
+    if (!code) {
+      setCouponError("অনুগ্রহ করে কুপন কোড লিখুন।");
+      return;
+    }
+    setCouponBusy(true);
+    try {
+      const response = await fetch("/api/store/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal }),
+      });
+      const data = (await response.json()) as {
+        valid?: boolean;
+        couponCode?: string;
+        discountAmount?: number;
+        message?: string;
+      };
+      if (!response.ok || !data.valid) {
+        setAppliedCoupon(null);
+        setCouponError(data.message || "কুপন কোডটি প্রযোজ্য নয়।");
+        return;
+      }
+      const appliedCode = (data.couponCode || code).trim();
+      const discount = Number(data.discountAmount) || 0;
+      setAppliedCoupon({ code: appliedCode, discountAmount: discount });
+      setCouponInput(appliedCode);
+      setCouponMessage(data.message || `কুপন ${appliedCode} প্রয়োগ করা হয়েছে।`);
+    } catch {
+      setAppliedCoupon(null);
+      setCouponError("কুপন যাচাই করা যায়নি। আবার চেষ্টা করুন।");
+    } finally {
+      setCouponBusy(false);
+    }
+  }
+
+  function removeCoupon() {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponMessage("");
+    setCouponError("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +158,10 @@ export function CartCheckout() {
     const paymentNote = activePaymentMethod === "cod"
       ? ""
       : `[পেমেন্ট: ${MFS_METHOD_LABELS[activePaymentMethod]}${trxId.trim() ? ` | TrxID: ${trxId.trim()}` : ""}]`;
-    const combinedNote = [note.trim(), paymentNote].filter(Boolean).join(" ").slice(0, 500);
+    const couponNote = appliedCoupon
+      ? `[কুপন: ${appliedCoupon.code} | ছাড়: -৳${appliedCoupon.discountAmount}]`
+      : "";
+    const combinedNote = [note.trim(), paymentNote, couponNote].filter(Boolean).join(" ").slice(0, 500);
     setBusy(true);
     try {
       const response = await fetch("/api/orders", {
@@ -214,7 +269,42 @@ export function CartCheckout() {
         )}
       </fieldset>
       <label className="block text-sm font-medium">অতিরিক্ত নির্দেশনা (ঐচ্ছিক)<textarea className="mt-1 w-full rounded-lg border p-3" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <section className="rounded-xl bg-[#f7f8f5] p-4 text-sm"><div className="flex justify-between"><span>পণ্যের মূল্য</span><span>৳{subtotal.toLocaleString("bn-BD")}</span></div><div className="mt-2 flex justify-between"><span>ডেলিভারি চার্জ</span><span>{deliveryFee === 0 ? "ফ্রি" : `৳${deliveryFee.toLocaleString("bn-BD")}`}</span></div>{extraCharge > 0 && <div className="mt-2 flex justify-between"><span>পেমেন্ট চার্জ</span><span>৳{extraCharge.toLocaleString("bn-BD")}</span></div>}<div className="mt-3 flex justify-between border-t pt-3 text-base font-bold"><span>সর্বমোট</span><span>৳{total.toLocaleString("bn-BD")}</span></div><p className="mt-3 text-xs text-[#617169]">পেমেন্ট: {activePaymentMethod === "cod" ? paymentSettings.cod.label : MFS_METHOD_LABELS[activePaymentMethod]}{activePaymentMethod === "cod" && paymentSettings.cod.instructions ? `। ${paymentSettings.cod.instructions}` : ""}</p></section>
+      <section className="rounded-xl border border-[#e6e9e2] p-4">
+        <label htmlFor="cart-coupon-code" className="block text-sm font-medium">কুপন কোড (ঐচ্ছিক)</label>
+        <div className="mt-2 flex gap-2">
+          <input
+            id="cart-coupon-code"
+            type="text"
+            className="w-full rounded-lg border p-2.5 text-sm"
+            placeholder="যেমন EID10"
+            value={couponInput}
+            disabled={couponBusy || Boolean(appliedCoupon)}
+            onChange={(e) => setCouponInput(e.target.value)}
+            maxLength={50}
+          />
+          {appliedCoupon ? (
+            <button
+              type="button"
+              onClick={removeCoupon}
+              className="whitespace-nowrap rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700"
+            >
+              বাদ দিন
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={applyCoupon}
+              disabled={couponBusy}
+              className="whitespace-nowrap rounded-lg bg-[#06452f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {couponBusy ? "যাচাই..." : "প্রয়োগ করুন"}
+            </button>
+          )}
+        </div>
+        {couponMessage && <p className="mt-2 text-xs text-[#0b6844]">{couponMessage}</p>}
+        {couponError && <p role="alert" className="mt-2 text-xs text-red-700">{couponError}</p>}
+      </section>
+      <section className="rounded-xl bg-[#f7f8f5] p-4 text-sm"><div className="flex justify-between"><span>পণ্যের মূল্য</span><span>৳{subtotal.toLocaleString("bn-BD")}</span></div><div className="mt-2 flex justify-between"><span>ডেলিভারি চার্জ</span><span>{deliveryFee === 0 ? "ফ্রি" : `৳${deliveryFee.toLocaleString("bn-BD")}`}</span></div>{extraCharge > 0 && <div className="mt-2 flex justify-between"><span>পেমেন্ট চার্জ</span><span>৳{extraCharge.toLocaleString("bn-BD")}</span></div>}{discountAmount > 0 && <div className="mt-2 flex justify-between text-[#0b6844]"><span>কুপন ছাড়{appliedCoupon ? ` (${appliedCoupon.code})` : ""}</span><span>-৳{discountAmount.toLocaleString("bn-BD")}</span></div>}<div className="mt-3 flex justify-between border-t pt-3 text-base font-bold"><span>সর্বমোট</span><span>৳{total.toLocaleString("bn-BD")}</span></div><p className="mt-3 text-xs text-[#617169]">পেমেন্ট: {activePaymentMethod === "cod" ? paymentSettings.cod.label : MFS_METHOD_LABELS[activePaymentMethod]}{activePaymentMethod === "cod" && paymentSettings.cod.instructions ? `। ${paymentSettings.cod.instructions}` : ""}</p></section>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={busy || lines.some((line) => line.cartItem.quantity > line.stock || line.unitPrice <= 0)} className="w-full rounded-lg bg-[#06452f] px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "অর্ডার জমা হচ্ছে..." : "অর্ডার নিশ্চিত করুন"}</button>
     </form>
