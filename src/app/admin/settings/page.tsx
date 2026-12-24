@@ -93,6 +93,14 @@ const SETTINGS_SECTIONS: SettingItem[] = [
     href: "/admin/settings/pages",
     status: "active",
   },
+  {
+    number: "১২",
+    title: "কুরিয়ার ও ফ্রড চেকার",
+    description: "Steadfast, Pathao, RedX কুরিয়ার API ও ফ্রড/ডুপ্লিকেট অর্ডার চেকার সেটআপ (ডিফল্ট বন্ধ)।",
+    href: "/admin/settings/courier-fraud",
+    status: "active",
+    superAdminOnly: true,
+  },
 ];
 
 const statusLabel: Record<SettingItem["status"], { text: string; cls: string }> = {
