@@ -192,7 +192,7 @@ function parseUniversalCsv(rawText: string): {
     const products: NormalizedProduct[] = body
       .map((r) => ({
         name: get(r, col("name")),
-        productType: get(r, col("productType")).toLowerCase() === "variable" ? "variable" : "simple",
+        productType: (get(r, col("productType")).toLowerCase() === "variable" ? "variable" : "simple") as "simple" | "variable",
         sku: get(r, col("sku")),
         price: get(r, col("price")),
         costPrice: get(r, col("costPrice")),
@@ -413,7 +413,7 @@ function parseUniversalCsv(rawText: string): {
   }
 
   const products: NormalizedProduct[] = body
-    .map((r, idx) => {
+    .map((r, idx): NormalizedProduct | null => {
       const name = get(r, iName);
       if (!name) return null;
       const reg = toNumber(get(r, iPrice), 1);
