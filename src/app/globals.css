@@ -202,3 +202,305 @@ html[data-theme="dark"] button.bg-white:hover {
   background-color: #1d3029;
   border-color: #3a5c50;
 }
+
+/* ==========================================================================
+   Concept A Signature Polish: Tactile Shadows, Hover Effects & Button Feel
+   ========================================================================== */
+:root {
+  --sy-shadow-sm: 0 3px 10px rgba(6, 69, 47, 0.08), 0 1px 2px rgba(6, 69, 47, 0.05);
+  --sy-shadow-md: 0 10px 26px rgba(6, 69, 47, 0.11), 0 3px 8px rgba(6, 69, 47, 0.06);
+  --sy-shadow-lg: 0 18px 40px rgba(6, 69, 47, 0.16), 0 6px 14px rgba(6, 69, 47, 0.08);
+  --sy-gold-glow: 0 8px 24px rgba(217, 173, 69, 0.28);
+  --sy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="dark"] {
+  --sy-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --sy-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.28);
+  --sy-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.58), 0 8px 18px rgba(0, 0, 0, 0.35);
+  --sy-gold-glow: 0 8px 26px rgba(217, 173, 69, 0.24);
+}
+
+/* Smooth entrance animation for sections, product cards & related items */
+@keyframes syFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tactile button feel everywhere */
+button,
+[role="button"],
+.primary-button,
+.header-action,
+.buy-now-button,
+.size-button,
+.quantity-control button,
+.category-card {
+  transition:
+    transform 0.24s var(--sy-ease),
+    box-shadow 0.26s var(--sy-ease),
+    border-color 0.24s var(--sy-ease),
+    background-color 0.24s var(--sy-ease),
+    filter 0.24s var(--sy-ease);
+}
+
+.primary-button,
+.buy-now-button,
+.header-action {
+  box-shadow: var(--sy-shadow-md);
+}
+
+.primary-button:hover,
+.buy-now-button:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sy-shadow-lg), var(--sy-gold-glow);
+  filter: brightness(1.06);
+}
+
+.header-action:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sy-shadow-md), var(--sy-gold-glow);
+  border-color: #d9ad45;
+}
+
+button:active,
+[role="button"]:active,
+.primary-button:active,
+.buy-now-button:active,
+.header-action:active,
+.size-button:active,
+.category-card:active {
+  transform: translateY(0) scale(0.97) !important;
+  box-shadow: var(--sy-shadow-sm) !important;
+}
+
+/* Elevated hero & header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: var(--sy-shadow-sm);
+  backdrop-filter: blur(10px);
+}
+
+.hero {
+  border-radius: 28px;
+  box-shadow: var(--sy-shadow-lg);
+  border: 1px solid rgba(217, 173, 69, 0.35);
+  overflow: hidden;
+  animation: syFadeUp 0.6s var(--sy-ease) both;
+}
+
+.hero-art {
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: var(--sy-shadow-md);
+}
+
+.hero-art img {
+  transition: transform 0.65s var(--sy-ease);
+}
+
+.hero-art:hover img {
+  transform: scale(1.045);
+}
+
+.hero-note {
+  box-shadow: var(--sy-shadow-sm);
+  border-radius: 16px;
+  padding: 10px 14px;
+  border: 1px solid rgba(217, 173, 69, 0.35);
+  background: rgba(255, 253, 249, 0.92);
+}
+
+html[data-theme="dark"] .hero-note {
+  background: rgba(21, 35, 30, 0.94);
+  border-color: #2f4f43;
+}
+
+/* Elevated benefit cards & tactile category tiles */
+.benefit {
+  border-radius: 20px;
+  box-shadow: var(--sy-shadow-md);
+  border: 1px solid rgba(217, 173, 69, 0.28);
+  transition: transform 0.28s var(--sy-ease), box-shadow 0.28s var(--sy-ease), border-color 0.28s var(--sy-ease);
+  animation: syFadeUp 0.55s var(--sy-ease) both;
+}
+
+.benefit:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--sy-shadow-lg);
+  border-color: #d9ad45;
+}
+
+.category-card {
+  border-radius: 22px;
+  box-shadow: var(--sy-shadow-md);
+  border: 1px solid rgba(217, 173, 69, 0.38);
+  overflow: hidden;
+  animation: syFadeUp 0.55s var(--sy-ease) both;
+}
+
+.category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sy-shadow-lg), var(--sy-gold-glow);
+  border-color: #d9ad45;
+}
+
+.category-icon {
+  box-shadow: var(--sy-shadow-sm);
+  border: 2px solid rgba(217, 173, 69, 0.55);
+  transition: transform 0.35s var(--sy-ease);
+}
+
+.category-card:hover .category-icon {
+  transform: scale(1.09) rotate(-2deg);
+}
+
+/* Elevated product cards & subtle lift */
+main article,
+.product-card,
+[class*="product-card"] {
+  box-shadow: var(--sy-shadow-md);
+  border-radius: 20px;
+  border: 1px solid rgba(217, 173, 69, 0.24);
+  transition: transform 0.28s var(--sy-ease), box-shadow 0.28s var(--sy-ease), border-color 0.28s var(--sy-ease);
+  animation: syFadeUp 0.5s var(--sy-ease) both;
+}
+
+main article:hover,
+.product-card:hover,
+[class*="product-card"]:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sy-shadow-lg), var(--sy-gold-glow);
+  border-color: #d9ad45;
+}
+
+/* Tactile admin & account action buttons */
+main:not(.home-main) a.bg-white,
+main:not(.home-main) button.bg-white,
+main:not(.home-main) a.bg-\[\#06452f\],
+main:not(.home-main) button.bg-\[\#06452f\] {
+  box-shadow: var(--sy-shadow-sm);
+  transition: transform 0.22s var(--sy-ease), box-shadow 0.24s var(--sy-ease), border-color 0.22s var(--sy-ease);
+}
+
+main:not(.home-main) a.bg-white:hover,
+main:not(.home-main) button.bg-white:hover,
+main:not(.home-main) a.bg-\[\#06452f\]:hover,
+main:not(.home-main) button.bg-\[\#06452f\]:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sy-shadow-md);
+  border-color: #d9ad45;
+}
+
+/* ==========================================================================
+   Single Product Page — Gallery Hover/Touch Zoom & Tactile Variant Pickers
+   ========================================================================== */
+.product-gallery {
+  background: var(--cream);
+  border-radius: 24px;
+  padding: 16px;
+  border: 1px solid rgba(217, 173, 69, 0.35);
+  box-shadow: var(--sy-shadow-lg);
+  animation: syFadeUp 0.5s var(--sy-ease) both;
+}
+
+.product-gallery > img,
+.product-main-image,
+.product-gallery .main-image-wrap img {
+  border-radius: 18px;
+  transition: transform 0.45s var(--sy-ease), box-shadow 0.3s var(--sy-ease);
+  cursor: zoom-in;
+}
+
+.product-gallery > img:hover,
+.product-gallery > img:active,
+.product-main-image:hover,
+.product-main-image:active {
+  transform: scale(1.08);
+  box-shadow: var(--sy-shadow-lg);
+}
+
+.product-gallery button {
+  border-radius: 14px;
+  box-shadow: var(--sy-shadow-sm);
+  border: 2px solid transparent;
+  overflow: hidden;
+}
+
+.product-gallery button:hover,
+.product-gallery button[aria-pressed="true"] {
+  border-color: #d9ad45;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: var(--sy-shadow-md), var(--sy-gold-glow);
+}
+
+.product-info {
+  border-radius: 24px;
+  padding: 24px;
+  border: 1px solid rgba(217, 173, 69, 0.32);
+  box-shadow: var(--sy-shadow-lg);
+  animation: syFadeUp 0.55s var(--sy-ease) both;
+}
+
+.color-swatches button,
+.image-swatch {
+  border-radius: 14px;
+  box-shadow: var(--sy-shadow-sm);
+  border: 2px solid rgba(6, 69, 47, 0.16);
+  transition: transform 0.22s var(--sy-ease), box-shadow 0.24s var(--sy-ease), border-color 0.22s var(--sy-ease);
+}
+
+.color-swatches button:hover,
+.image-swatch:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: var(--sy-shadow-md);
+  border-color: #d9ad45;
+}
+
+.size-button {
+  box-shadow: var(--sy-shadow-sm);
+  font-weight: 600;
+}
+
+.size-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--sy-shadow-md);
+  border-color: #d9ad45;
+}
+
+.size-button.selected {
+  box-shadow: var(--sy-shadow-md), var(--sy-gold-glow);
+  border-color: #d9ad45;
+  transform: translateY(-1px);
+}
+
+.quantity-control button {
+  box-shadow: var(--sy-shadow-sm);
+}
+
+.quantity-control button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sy-shadow-md);
+  border-color: #d9ad45;
+}
+
+.quick-checkout-sheet {
+  box-shadow: 0 -16px 48px rgba(6, 69, 47, 0.22);
+  border-top: 2px solid #d9ad45;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
