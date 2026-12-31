@@ -38,6 +38,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const [imageIndex, setImageIndex] = useState(0);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [zoomState, setZoomState] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -92,6 +93,10 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const hostedVideo = Boolean(product.videoUrl && /\.(mp4|webm|mov)(?:$|[?#])/i.test(product.videoUrl));
   const hasVideo = Boolean(embedUrl || hostedVideo);
   const canBuy = product.status === "active" && availableStock > 0 && (productType === "simple" || Boolean(selectedSize?.isActive));
+  const categoryName = product.categoryName?.trim();
+  const categoryHref = categoryName ? `/shop?category=${encodeURIComponent(categoryName)}` : "/shop";
+  const whatsappMessage = `আসসালামু আলাইকুম, আমি "${product.name}" (৳${unitPrice.toLocaleString("bn-BD")}) অর্ডার করতে চাই।`;
+  const whatsappHref = ["https:/", "wa.me", "8801313112216"].join("/") + "?text=" + encodeURIComponent(whatsappMessage);
 
   function chooseColor(color: ProductColor) {
     setColorId(color.id);
@@ -114,9 +119,27 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
     onProceedToCheckout({ productId: product.id, colorId: activeColor?.id, sizeId: selectedSize?.id, quantity });
     setSheetOpen(false);
   }
+  function copyLink() {
+    if (typeof window === "undefined") return;
+    navigator.clipboard?.writeText(window.location.href);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
 
   return (
-    <main className="product-details">
+    <main className="product-details pb-24 md:pb-0">
+      <nav aria-label="ব্রেডক্রাম্ব" style={{ gridColumn: "1 / -1" }} className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
+        <Link href="/" className="hover:underline">হোম</Link>
+        <span aria-hidden="true">›</span>
+        {categoryName && (
+          <>
+            <Link href={categoryHref} className="hover:underline">{categoryName}</Link>
+            <span aria-hidden="true">›</span>
+          </>
+        )}
+        <span className="font-medium text-[var(--ink)]">{product.name}</span>
+      </nav>
+
       <section className="product-gallery">
         <div
           className="main-product-image"
@@ -189,16 +212,33 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
       </section>
 
       <section className="product-info">
+        {categoryName && (
+          <Link
+            href={categoryHref}
+            className="mb-2 inline-block rounded-full border border-[var(--border)] bg-[var(--cream)]/60 px-2.5 py-0.5 text-xs font-medium text-[var(--muted)] hover:underline"
+          >
+            {categoryName}
+          </Link>
+        )}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1>{product.name}</h1>
-          <WishlistButton
-            item={{
-              slug: product.slug || product.id,
-              name: product.name,
-              price: unitPrice,
-              image: gallery[0],
-            }}
-          />
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={copyLink}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2.5 py-1.5 text-xs font-medium transition hover:bg-[var(--surface-soft,#f8fafc)]"
+            >
+              {copied ? "কপি হয়েছে ✓" : "লিংক কপি"}
+            </button>
+            <WishlistButton
+              item={{
+                slug: product.slug || product.id,
+                name: product.name,
+                price: unitPrice,
+                image: gallery[0],
+              }}
+            />
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <p className="product-price">৳{unitPrice.toLocaleString("bn-BD")}</p>
@@ -211,7 +251,14 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             </>
           )}
         </div>
-        <p className={availableStock > 0 ? "stock-available" : "stock-empty"}>{availableStock > 0 ? `স্টকে আছে: ${availableStock}` : "স্টক নেই"}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={availableStock > 0 ? "stock-available" : "stock-empty"}>{availableStock > 0 ? `স্টকে আছে: ${availableStock}` : "স্টক নেই"}</p>
+          {availableStock > 0 && availableStock <= 5 && (
+            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+              আর মাত্র {availableStock.toLocaleString("bn-BD")}টি স্টকে আছে!
+            </span>
+          )}
+        </div>
         {product.shortDescription && <p>{product.shortDescription}</p>}
 
         {productType === "variable" && (
@@ -225,7 +272,30 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             })}
           </div></div>
         )}
-        <Button variant="primary" size="lg" fullWidth disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
+
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="primary" size="lg" fullWidth disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
+            <Button variant="secondary" size="lg" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button>
+          </div>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1ebe5d]"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.06 0 1.21.88 2.38 1.01 2.55.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29-.25-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.25-.64.79-.78.96-.14.16-.29.18-.53.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.34-.76-1.83-.2-.48-.41-.41-.55-.42-.14-.01-.31-.01-.47-.01" />
+            </svg>
+            WhatsApp-এ অর্ডার করুন
+          </a>
+        </div>
+
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--cream)]/50 p-3.5 text-xs space-y-1.5">
+          <p>✓ ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে মূল্য পরিশোধ</p>
+          <p>🚚 ঢাকা সিটিতে দ্রুত ডেলিভারি · সারাদেশে হোম ডেলিভারি</p>
+          <p>↺ পণ্য গ্রহণের ৩ দিনের মধ্যে সহজ এক্সচেঞ্জ ও রিটার্ন</p>
+        </div>
       </section>
 
       {videoOpen && hasVideo && <div className="media-modal" role="dialog" aria-modal="true" aria-label="পণ্যের ভিডিও" onClick={() => setVideoOpen(false)}>
@@ -260,6 +330,29 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("bn-BD")}</strong></div><div className="grid gap-2"><Button variant="secondary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button><Button variant="primary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই চেকআউট করুন</Button></div></div>
         </section>
       </div>}
+
+      <section style={{ gridColumn: "1 / -1" }} className="mt-8 space-y-2">
+        <details open className="rounded-xl border border-[var(--border)] bg-white p-4">
+          <summary className="cursor-pointer text-sm font-semibold">পণ্যের বিবরণ</summary>
+          <div className="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+            {product.description || product.shortDescription || "পণ্যের বিস্তারিত তথ্য শীঘ্রই আপডেট করা হবে।"}
+          </div>
+        </details>
+        <details className="rounded-xl border border-[var(--border)] bg-white p-4">
+          <summary className="cursor-pointer text-sm font-semibold">ডেলিভারি ও পেমেন্ট তথ্য</summary>
+          <div className="mt-2 space-y-1 text-sm text-[var(--muted)] leading-relaxed">
+            <p>ঢাকা সিটিতে দ্রুত ডেলিভারি এবং সারাদেশে হোম ডেলিভারি সুবিধা রয়েছে।</p>
+            <p>ক্যাশ অন ডেলিভারি সুবিধার মাধ্যমে পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন।</p>
+          </div>
+        </details>
+        <details className="rounded-xl border border-[var(--border)] bg-white p-4">
+          <summary className="cursor-pointer text-sm font-semibold">যত্ন নির্দেশিকা</summary>
+          <div className="mt-2 space-y-1 text-sm text-[var(--muted)] leading-relaxed">
+            <p>হালকা ডিটারজেন্ট দিয়ে ঠান্ডা পানিতে আলতোভাবে ধুয়ে নিন।</p>
+            <p>সরাসরি কড়া রোদে না শুকিয়ে ছায়াযুক্ত স্থানে শুকান।</p>
+          </div>
+        </details>
+      </section>
 
       {relatedProducts.length > 0 && (
         <section aria-label="সম্পর্কিত পণ্য" style={{ gridColumn: "1 / -1" }} className="mt-10 border-t border-[var(--border)] pt-8">
@@ -313,6 +406,16 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
       )}
 
       <ProductReviews productId={product.id} productSlug={product.slug || product.id} productName={product.name} />
+
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border)] bg-white/95 px-4 py-2.5 backdrop-blur">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <span className="block text-[11px] text-[var(--muted)]">মূল্য</span>
+            <strong className="text-base font-bold">৳{unitPrice.toLocaleString("bn-BD")}</strong>
+          </div>
+          <Button variant="primary" size="sm" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
+        </div>
+      </div>
     </main>
   );
 }
