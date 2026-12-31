@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getAdminProducts, type AdminProductListItem } from "@/lib/catalog/admin-api";
+import { auth } from "@/lib/firebase/client";
 
 function money(value: number | null) {
   return value === null ? "—" : `৳${value.toLocaleString("bn-BD")}`;
@@ -21,7 +22,10 @@ export default function AdminProductsPage() {
   const { user, loading } = useAuth();
   const [products, setProducts] = useState<AdminProductListItem[]>([]);
   const [busy, setBusy] = useState(true);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [publishingAll, setPublishingAll] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const loadProducts = useCallback(async () => {
     setBusy(true);
@@ -34,6 +38,62 @@ export default function AdminProductsPage() {
       setBusy(false);
     }
   }, []);
+
+  const updateStatus = useCallback(async (productId: string, status: "active" | "draft") => {
+    setUpdatingId(productId);
+    setError("");
+    setNotice("");
+    try {
+      const token = await auth!.currentUser!.getIdToken();
+      const response = await fetch(`/api/admin/products/${productId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "পণ্যের স্ট্যাটাস আপডেট করা যায়নি।");
+      setProducts((prev) => prev.map((item) => (item.id === productId ? { ...item, status } : item)));
+      setNotice(status === "active" ? "পণ্যটি প্রকাশিত হয়েছে।" : "পণ্যটি Draft করা হয়েছে।");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "পণ্যের স্ট্যাটাস আপডেট করা যায়নি।");
+    } finally {
+      setUpdatingId(null);
+    }
+  }, []);
+
+  const publishAllDrafts = useCallback(async () => {
+    const drafts = products.filter((item) => item.status === "draft");
+    if (drafts.length === 0) return;
+    setPublishingAll(true);
+    setError("");
+    setNotice("");
+    try {
+      const token = await auth!.currentUser!.getIdToken();
+      let publishedCount = 0;
+      for (const product of drafts) {
+        const response = await fetch(`/api/admin/products/${product.id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status: "active" }),
+        });
+        const result = await response.json().catch(() => ({})) as { error?: string };
+        if (!response.ok) throw new Error(result.error ?? "পণ্য প্রকাশ করা যায়নি।");
+        publishedCount += 1;
+        setProducts((prev) => prev.map((item) => (item.id === product.id ? { ...item, status: "active" } : item)));
+      }
+      setNotice(`${publishedCount}টি পণ্য প্রকাশিত হয়েছে।`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "সব Draft প্রকাশ করা যায়নি।");
+    } finally {
+      setPublishingAll(false);
+    }
+  }, [products]);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -59,6 +119,8 @@ export default function AdminProductsPage() {
     return <main className="min-h-screen bg-[#f7f5ef] p-6 text-[#172c27]"><section className="mx-auto max-w-xl rounded-2xl bg-white p-6"><h1 className="text-xl font-bold">প্রবেশাধিকার নেই</h1><p className="mt-2 text-sm">পণ্যের তালিকা দেখতে Super Admin অথবা Manager অনুমতি প্রয়োজন।</p><Link className="mt-5 inline-block text-sm font-semibold text-[#0b6844]" href="/account">অ্যাকাউন্টে ফিরে যান</Link></section></main>;
   }
 
+  const draftCount = products.filter((item) => item.status === "draft").length;
+
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-7 text-[#172c27]">
       <div className="mx-auto max-w-6xl">
@@ -68,12 +130,18 @@ export default function AdminProductsPage() {
             <h1 className="mt-3 text-2xl font-bold">পণ্য ব্যবস্থাপনা</h1>
             <p className="mt-1 text-sm text-[#617169]">সর্বশেষ ১০০টি পণ্য। নতুন পণ্য যোগ করলে সেটি Draft হিসেবে থাকবে।</p>
           </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => void loadProducts()} disabled={busy} className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-sm font-semibold disabled:opacity-50">রিফ্রেশ</button>
+          <div className="flex flex-wrap gap-2">
+            {draftCount > 0 && (
+              <button type="button" onClick={() => void publishAllDrafts()} disabled={busy || publishingAll || updatingId !== null} className="rounded-lg bg-green-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+                {publishingAll ? "প্রকাশ হচ্ছে..." : "সব Draft প্রকাশ করুন"}
+              </button>
+            )}
+            <button type="button" onClick={() => void loadProducts()} disabled={busy || publishingAll} className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-sm font-semibold disabled:opacity-50">রিফ্রেশ</button>
             <Link href="/admin/products/new" className="rounded-lg bg-[#06452f] px-4 py-3 text-sm font-semibold text-white">+ নতুন পণ্য</Link>
           </div>
         </div>
 
+        {notice && <div role="status" className="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">{notice}</div>}
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
         <section className="mt-6 overflow-hidden rounded-2xl bg-white shadow-sm">
           {busy ? <p className="p-6 text-sm text-[#617169]">পণ্যের তালিকা লোড হচ্ছে...</p> :
@@ -95,7 +163,17 @@ export default function AdminProductsPage() {
                       <span>উপলভ্য স্টক: {product.stockQuantity.toLocaleString("bn-BD")}</span>
                     </div>
                   </div>
-                  <Link href={`/admin/products/${product.id}/edit`} className="rounded-lg border border-[#cbd8cf] px-4 py-2 text-sm font-semibold text-[#0b6844]">সম্পাদনা</Link>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void updateStatus(product.id, product.status === "active" ? "draft" : "active")}
+                      disabled={publishingAll || updatingId === product.id}
+                      className={`rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 ${product.status === "active" ? "border border-amber-300 bg-amber-50 text-amber-900" : "bg-[#0b6844] text-white"}`}
+                    >
+                      {updatingId === product.id ? "অপেক্ষা..." : product.status === "active" ? "Draft করুন" : "প্রকাশ করুন"}
+                    </button>
+                    <Link href={`/admin/products/${product.id}/edit`} className="rounded-lg border border-[#cbd8cf] px-4 py-2 text-sm font-semibold text-[#0b6844]">সম্পাদনা</Link>
+                  </div>
                 </article>
               ))}
             </div>
