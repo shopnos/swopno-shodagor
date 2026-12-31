@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
-import { auth } from "@/lib/firebase/client";
 import { getFreshAdminToken } from "@/lib/firebase/admin-token";
 import { Button } from "@/components/ui/button";
 
@@ -47,9 +46,6 @@ export default function AdminNotificationSettingsPage() {
     let cancelled = false;
     (async () => {
       try {
-        if (!auth?.currentUser) {
-          throw new Error("আবার Admin account দিয়ে লগইন করুন।");
-        }
         const token = await getFreshAdminToken();
         const res = await fetch("/api/admin/settings/notifications", {
           cache: "no-store",
@@ -86,9 +82,6 @@ export default function AdminNotificationSettingsPage() {
     setError("");
     setNotice("");
     try {
-      if (!auth?.currentUser) {
-        throw new Error("আবার Admin account দিয়ে লগইন করুন।");
-      }
       const token = await getFreshAdminToken();
       const res = await fetch("/api/admin/settings/notifications", {
         method: "PUT",
@@ -130,9 +123,6 @@ export default function AdminNotificationSettingsPage() {
     setError("");
     setNotice("");
     try {
-      if (!auth?.currentUser) {
-        throw new Error("আবার Admin account দিয়ে লগইন করুন।");
-      }
       const token = await getFreshAdminToken();
       const res = await fetch("/api/admin/settings/notifications", {
         method: "POST",
