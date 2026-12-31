@@ -261,7 +261,7 @@ function buildContactLinks(contact: ContactSettings): FooterContactLink[] {
   if (whatsappDigits) {
     links.push({
       label: "WhatsApp",
-      href: `https://wa.me/${whatsappDigits}`,
+      href: `https://wa.me/${whatsappDigits.startsWith("88") ? whatsappDigits : "88" + whatsappDigits}`,
       external: true,
       icon: "whatsapp",
     });
@@ -390,13 +390,13 @@ export default async function HomePage() {
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
         </nav>
-        <Link className="header-action" href="/shop">শপিং শুরু করুন <span>↗</span></Link>
+        <div className="flex items-center gap-2"><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/cart">কার্ট</Link><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/order-tracking">অর্ডার ট্র্যাক</Link><Link className="header-action" href="/shop">শপিং শুরু করুন <span>↗</span></Link></div>
       </header>
 
-      <section className="hero">
+      <section className="hero py-6 sm:py-10">
         <div className="hero-copy">
           {settings.tagline && <span className="eyebrow"><i /> {settings.tagline}</span>}
-          <h1>{heroHeading}</h1>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl leading-tight">{heroHeading}</h1>
           {heroSubheading && <p>{heroSubheading}</p>}
           <div className="hero-actions">
             {isExternalHref(heroCtaHref) ? (
@@ -487,12 +487,7 @@ export default async function HomePage() {
                 key={cat.name}
               >
                 {cat.imageUrl ? (
-                  <img
-                    className="category-icon"
-                    src={cat.imageUrl}
-                    alt={cat.name}
-                    style={{ objectFit: "cover", borderRadius: "12px" }}
-                  />
+                  <div className="aspect-square w-full overflow-hidden rounded-xl"><img className="h-full w-full object-cover" src={cat.imageUrl} alt={cat.name} /></div>
                 ) : (
                   <span className="category-icon">◈</span>
                 )}
@@ -527,7 +522,7 @@ export default async function HomePage() {
               return (
                 <article
                   key={product.id}
-                  className="flex flex-col overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm"
+                  className="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white dark:bg-[#132920] shadow-sm"
                 >
                   <Link href={`/products/${product.slug}`} className="relative block aspect-square w-full overflow-hidden bg-neutral-100">
                     {product.imageUrl ? (
@@ -550,7 +545,7 @@ export default async function HomePage() {
                   <div className="flex flex-1 flex-col gap-1.5 p-2.5">
                     <Link
                       href={`/products/${product.slug}`}
-                      className="line-clamp-2 text-sm font-semibold leading-snug text-neutral-900"
+                      className="line-clamp-2 text-sm font-semibold leading-snug text-[#163026] dark:text-[#f3f7f4]"
                     >
                       {product.name}
                     </Link>
@@ -564,12 +559,12 @@ export default async function HomePage() {
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] font-medium text-neutral-600">
+                    <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                       {inStock ? `স্টকে আছে: ${product.stock}` : "স্টক শেষ"}
                     </div>
                     <Link
                       href={`/products/${product.slug}`}
-                      className="mt-auto inline-flex items-center justify-center rounded-lg bg-neutral-900 px-2.5 py-1.5 text-center text-xs font-medium text-white"
+                      className="mt-auto inline-flex items-center justify-center rounded-lg bg-[#06452f] px-2.5 py-1.5 text-center text-xs font-medium text-white hover:bg-[#0b6844] dark:bg-[#d9ad45] dark:text-[#062b1d]"
                     >
                       বিস্তারিত ও অর্ডার
                     </Link>
@@ -592,7 +587,7 @@ export default async function HomePage() {
           {footerTagline && <p>{footerTagline}</p>}
           {returnPolicySummary && <p>{returnPolicySummary}</p>}
         </div>
-        <div className="footer-right">
+        <div className="footer-right flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end">
           <span>{footerCopyright}</span>
           <span>{footerAddress}</span>
           {footerHours && <span>{footerHours}</span>}
