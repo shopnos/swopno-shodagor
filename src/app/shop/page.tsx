@@ -119,7 +119,7 @@ export default function ShopPage() {
     try {
       const paramCategory = new URLSearchParams(window.location.search).get("category");
       if (paramCategory && paramCategory.trim()) {
-       window.requestAnimationFrame(() =>  setCategory(decodeHtmlEntities(paramCategory.trim()));
+       window.requestAnimationFrame(() =>  setCategory(decodeHtmlEntities(paramCategory.trim())));
       }
     } catch {
       // ignore invalid URL search params
