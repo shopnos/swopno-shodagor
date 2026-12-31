@@ -8,9 +8,11 @@ import { auth } from "@/lib/firebase/client";
 type DetectedFormat = "native" | "woocommerce" | "generic" | "unknown";
 
 type NormalizedColor = {
+  id: string;
   name: string;
   imageUrls: string[];
   sizes: Array<{
+    id: string;
     name: string;
     price: number;
     salePrice?: number;
@@ -270,7 +272,7 @@ function parseUniversalCsv(rawText: string): {
 
       const imgs = splitList(get(r, iImg)).filter((u) => /^https?:\/\//i.test(u));
       const tags = splitList(get(r, iTags)).join("|");
-      const shortDescription = stripHtml(get(r, iShort)).slice(0, 400);
+      const shortDescription = stripHtml(get(r, iShort)).slice(0, 300);
       const description = stripHtml(get(r, iDesc)).slice(0, 4000);
       const baseSku = get(r, iSku) || `IMP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
@@ -333,6 +335,7 @@ function parseUniversalCsv(rawText: string): {
         const unitPrice = reg > 0 ? reg : sale > 0 ? sale : 1;
 
         const existing = colorMap.get(colorName) ?? {
+          id: "color-" + (colorMap.size + 1),
           name: colorName,
           imageUrls: vImgs.length > 0 ? vImgs : imgs.slice(0, 1),
           sizes: [],
@@ -343,6 +346,7 @@ function parseUniversalCsv(rawText: string): {
           }
         }
         const sizeObj: NormalizedColor["sizes"][number] = {
+          id: "size-" + (existing.sizes.length + 1),
           name: sizeName,
           price: unitPrice,
           stockQuantity: vStock,
@@ -358,9 +362,10 @@ function parseUniversalCsv(rawText: string): {
       if (colorMap.size === 0) {
         const reg = toNumber(get(r, iReg), 1);
         colorMap.set("Default", {
+          id: "color-1",
           name: "Default",
           imageUrls: imgs.slice(0, 3),
-          sizes: [{ name: "Standard", price: reg > 0 ? reg : 1, stockQuantity: 10, enabled: true }],
+          sizes: [{ id: "size-1", name: "Standard", price: reg > 0 ? reg : 1, stockQuantity: 10, enabled: true }],
         });
       }
 
@@ -428,7 +433,7 @@ function parseUniversalCsv(rawText: string): {
         costPrice: iCost !== -1 ? get(r, iCost) : "",
         stockQuantity: String(stock),
         categoryName: pickPrimaryCategory(get(r, iCat)) || "সাধারণ",
-        shortDescription: stripHtml(get(r, iShort)).slice(0, 400),
+        shortDescription: stripHtml(get(r, iShort)).slice(0, 300),
         description: stripHtml(get(r, iDesc)).slice(0, 4000),
         salePrice: sale > 0 && sale < reg ? String(sale) : "",
         imageUrls: imgs.join("|"),
