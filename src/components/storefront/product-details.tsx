@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Product, ProductColor } from "@/types/catalog";
 import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,21 @@ type Props = {
   onProceedToCheckout: (selection: { productId: string; colorId?: string; sizeId?: string; quantity: number }) => void;
   onAddToCart: (selection: { productId: string; colorId?: string; sizeId?: string; quantity: number }) => void;
 };
+
+function cleanProductText(value?: string): string {
+  if (!value) return "";
+  return value
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/─{4,}/g, "────────")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 function youtubeEmbed(url?: string): string | null {
   if (!url) return null;
@@ -90,9 +105,9 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const hostedVideo = Boolean(product.videoUrl && /\.(mp4|webm|mov)(?:$|[?#])/i.test(product.videoUrl));
   const hasVideo = Boolean(embedUrl || hostedVideo);
   const canBuy = product.status === "active" && availableStock > 0 && (productType === "simple" || Boolean(selectedSize?.isActive));
-  const categoryName = product.categoryName?.trim();
+  const categoryName = cleanProductText(product.categoryName);
   const categoryHref = categoryName ? `/shop?category=${encodeURIComponent(categoryName)}` : "/shop";
-  const whatsappMessage = `আসসালামু আলাইকুম, আমি "${product.name}" (৳${unitPrice.toLocaleString("bn-BD")}) অর্ডার করতে চাই।`;
+  const whatsappMessage = `আসসালামু আলাইকুম, আমি "${cleanProductText(product.name)}" (৳${unitPrice.toLocaleString("bn-BD")}) অর্ডার করতে চাই।`;
   const whatsappHref = ["https:/", "wa.me", "8801313112216"].join("/") + "?text=" + encodeURIComponent(whatsappMessage);
 
   function chooseColor(color: ProductColor) {
@@ -134,7 +149,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             <span aria-hidden="true">›</span>
           </>
         )}
-        <span className="font-medium text-[var(--ink)]">{product.name}</span>
+        <span className="font-medium text-[var(--ink)]">{cleanProductText(product.name)}</span>
       </nav>
 
       <section className="product-gallery">
@@ -153,7 +168,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={gallery[imageIndex]}
-            alt={product.name}
+            alt={cleanProductText(product.name)}
             style={{
               transformOrigin: `${zoomState.x}% ${zoomState.y}%`,
               transform: zoomState.active ? "scale(1.85)" : "scale(1)",
@@ -218,7 +233,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           </Link>
         )}
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1>{product.name}</h1>
+          <h1>{cleanProductText(product.name)}</h1>
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
@@ -230,7 +245,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             <WishlistButton
               item={{
                 slug: product.slug || product.id,
-                name: product.name,
+                name: cleanProductText(product.name),
                 price: unitPrice,
                 image: gallery[0],
               }}
@@ -256,7 +271,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             </span>
           )}
         </div>
-        {product.shortDescription && <p>{product.shortDescription}</p>}
+        {product.shortDescription && <p className="whitespace-pre-line break-words">{cleanProductText(product.shortDescription)}</p>}
 
         {productType === "variable" && (
           <div className="size-options"><h2>সাইজ</h2><div className="size-row">
@@ -298,7 +313,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
       {videoOpen && hasVideo && <div className="media-modal" role="dialog" aria-modal="true" aria-label="পণ্যের ভিডিও" onClick={() => setVideoOpen(false)}>
         <div className="media-modal-content" onClick={(event) => event.stopPropagation()}>
           <button type="button" onClick={() => setVideoOpen(false)} aria-label="বন্ধ করুন">×</button>
-{hostedVideo && product.videoUrl ? <video src={product.videoUrl} controls playsInline preload="metadata" /> : embedUrl ? <iframe src={embedUrl} title={product.name + " product video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : null}
+{hostedVideo && product.videoUrl ? <video src={product.videoUrl} controls playsInline preload="metadata" /> : embedUrl ? <iframe src={embedUrl} title={cleanProductText(product.name) + " product video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : null}
         </div>
       </div>}
 
@@ -308,7 +323,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="sheet-product">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={gallery[0]} alt="" />
-            <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("bn-BD")}{discountPercent > 0 && <del className="ml-1.5 text-xs opacity-70">৳{regularPrice.toLocaleString("bn-BD")}</del>} · স্টক {availableStock}</p></div>
+            <div><strong>{cleanProductText(product.name)}</strong><p>৳{unitPrice.toLocaleString("bn-BD")}{discountPercent > 0 && <del className="ml-1.5 text-xs opacity-70">৳{regularPrice.toLocaleString("bn-BD")}</del>} · স্টক {availableStock}</p></div>
           </div>
           {productType === "variable" && <>
             <h3>রঙ/ডিজাইন</h3><div className="swatch-row compact">{colors.map((color) => {
@@ -332,7 +347,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
         <details open className="rounded-xl border border-[var(--border)] bg-white p-4">
           <summary className="cursor-pointer text-sm font-semibold">পণ্যের বিবরণ</summary>
           <div className="mt-2 text-sm text-[var(--muted)] leading-relaxed">
-            {product.description || product.shortDescription || "পণ্যের বিস্তারিত তথ্য শীঘ্রই আপডেট করা হবে।"}
+            <p className="whitespace-pre-line break-words">{cleanProductText(product.description || product.shortDescription) || "পণ্যের বিস্তারিত তথ্য শীঘ্রই আপডেট করা হবে।"}</p>
           </div>
         </details>
         <details className="rounded-xl border border-[var(--border)] bg-white p-4">
@@ -402,7 +417,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
         </section>
       )}
 
-      <ProductReviews productId={product.id} productSlug={product.slug || product.id} productName={product.name} />
+      <ProductReviews productId={product.id} productSlug={product.slug || product.id} productName={cleanProductText(product.name)} />
 
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border)] bg-white/95 px-4 py-2.5 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
