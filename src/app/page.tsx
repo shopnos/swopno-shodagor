@@ -59,6 +59,15 @@ function formatPrice(value: number): string {
   return `৳${Number(value || 0).toLocaleString("en-US")}`;
 }
 
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
 function ContactIcon({ type }: { type: ContactIconKey }) {
   switch (type) {
     case "whatsapp":
@@ -158,7 +167,7 @@ async function getSafeActiveCatalog(): Promise<{
       products.push({
         id: doc.id,
         slug,
-        name,
+        name: decodeHtmlEntities(name),
         categoryName,
         imageUrl,
         price: pricing.regularPrice,
@@ -390,7 +399,7 @@ export default async function HomePage() {
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
         </nav>
-        <div className="flex items-center gap-2"><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/cart">কার্ট</Link><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/order-tracking">অর্ডার ট্র্যাক</Link><Link className="header-action" href="/shop">শপিং শুরু করুন <span>↗</span></Link></div>
+        <div className="flex items-center gap-2"><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/cart">কার্ট</Link><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/order-tracking">অর্ডার ট্র্যাক</Link><Link className="header-action hidden sm:inline-flex" href="/shop">শপিং শুরু করুন <span>↗</span></Link></div>
       </header>
 
       <section className="hero py-6 sm:py-10">
@@ -412,7 +421,7 @@ export default async function HomePage() {
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
-        <div className="hero-art" aria-label={storeName + " ব্র্যান্ড"}>
+        <div className={heroBannerImage ? "hero-art has-banner" : "hero-art no-banner"} aria-label={storeName + " ব্র্যান্ড"}>
           {heroBannerImage ? (
             <img
               src={heroBannerImage}
@@ -460,42 +469,43 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="benefits py-2 gap-2" id="about" style={{ padding: "0.75rem 0", gap: "0.65rem" }}>
+      <section className="benefits benefits-compact" id="about">
         {benefits.map((item, index) => (
           <article
             className="benefit"
             key={item.title}
-            style={{ padding: "0.65rem 0.85rem", minHeight: "auto", gap: "0.6rem" }}
           >
-            <span className="benefit-number" style={{ fontSize: "0.85rem" }}>0{index + 1}</span>
+            <span className="benefit-number">0{index + 1}</span>
             <div>
-              <h2 style={{ fontSize: "0.95rem", margin: 0 }}>{item.title}</h2>
-              <p style={{ fontSize: "0.8rem", margin: "0.15rem 0 0" }}>{item.text}</p>
+              <h2>{item.title}</h2>
+              <p className="benefit-desc">{item.text}</p>
             </div>
           </article>
         ))}
       </section>
 
-      <section className="categories-section" id="categories">
-        <div className="section-heading"><div><span className="eyebrow">আপনার পছন্দের বিভাগ</span><h2>{categoriesHeading}</h2></div><span className="section-side-note">পছন্দের পণ্য খুঁজে নিন</span></div>
+      <section className="categories-section home-catalog-section" id="categories">
+        <div className="section-heading home-compact-heading">
+          <div><h2>{categoriesHeading}</h2></div>
+          <Link className="text-link home-see-all" href="/shop">সব দেখুন →</Link>
+        </div>
         {autoCategories.length > 0 ? (
-          <div className="category-grid">
-            {autoCategories.map((cat, index) => (
+          <div className="category-swatch-strip" aria-label="ক্যাটাগরি">
+            {autoCategories.map((cat) => (
               <Link
-                className={`category-card category-${(index % 4) + 1}`}
+                className="category-swatch"
                 href={`/shop?category=${encodeURIComponent(cat.name)}`}
                 key={cat.name}
               >
-                {cat.imageUrl ? (
-                  <div className="aspect-square w-full overflow-hidden rounded-xl"><img className="h-full w-full object-cover" src={cat.imageUrl} alt={cat.name} /></div>
-                ) : (
-                  <span className="category-icon">◈</span>
-                )}
-                <span className="category-info">
-                  <strong>{cat.name}</strong>
-                  <small>{cat.count}টি পণ্য</small>
+                <span className="category-swatch-img-wrap">
+                  {cat.imageUrl ? (
+                    <img className="category-swatch-img" src={cat.imageUrl} alt={cat.name} />
+                  ) : (
+                    <span className="category-swatch-fallback">◈</span>
+                  )}
                 </span>
-                <span className="category-arrow">↗</span>
+                <span className="category-swatch-name">{cat.name}</span>
+                <small className="category-swatch-count">{cat.count}টি</small>
               </Link>
             ))}
           </div>
@@ -505,9 +515,9 @@ export default async function HomePage() {
           </p>
         )}
 
-        <div className="section-heading" style={{ marginTop: "2rem" }}>
+        <div className="section-heading home-compact-heading home-products-heading">
           <div><h2>{featuredHeading}</h2></div>
-          <Link className="text-link" href="/shop">সব পণ্য দেখুন →</Link>
+          <Link className="text-link home-see-all" href="/shop">সব পণ্য দেখুন →</Link>
         </div>
 
         {popularProducts.length > 0 && (
@@ -520,56 +530,40 @@ export default async function HomePage() {
               const currentPrice = hasSale ? (product.salePrice as number) : product.price;
               const inStock = product.stock > 0;
               return (
-                <article
-                  key={product.id}
-                  className="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white dark:bg-[#132920] shadow-sm"
-                >
-                  <Link href={`/products/${product.slug}`} className="relative block aspect-square w-full overflow-hidden bg-neutral-100">
+                <article key={product.id} className="home-product-card">
+                  <Link href={`/products/${product.slug}`} className="home-product-media">
                     {product.imageUrl ? (
                       <img
                         src={product.imageUrl}
                         alt={product.name}
-                        className="h-full w-full object-cover"
+                        className="home-product-img"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
-                        ছবি নেই
-                      </div>
+                      <div className="home-product-noimg">ছবি নেই</div>
                     )}
                     {product.discountPercent > 0 && (
-                      <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        -{product.discountPercent}%
-                      </span>
+                      <span className="home-product-badge">-{product.discountPercent}%</span>
                     )}
                   </Link>
-                  <div className="flex flex-1 flex-col gap-1.5 p-2.5">
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="line-clamp-2 text-sm font-semibold leading-snug text-[#163026] dark:text-[#f3f7f4]"
-                    >
+                  <div className="home-product-body">
+                    <Link href={`/products/${product.slug}`} className="home-product-title">
                       {product.name}
                     </Link>
-                    <div className="flex flex-wrap items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-[var(--price-color)]">
-                        {formatPrice(currentPrice)}
-                      </span>
+                    <div className="home-product-prices">
+                      <span className="home-product-price">{formatPrice(currentPrice)}</span>
                       {hasSale && (
-                        <span className="text-xs text-neutral-400 line-through">
-                          {formatPrice(product.price)}
-                        </span>
+                        <span className="home-product-regular">{formatPrice(product.price)}</span>
                       )}
                     </div>
-                    <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                    <div className="home-product-stock">
                       {inStock ? `স্টকে আছে: ${product.stock}` : "স্টক শেষ"}
                     </div>
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="mt-auto inline-flex items-center justify-center rounded-lg bg-[#06452f] px-2.5 py-1.5 text-center text-xs font-medium text-white hover:bg-[#0b6844] dark:bg-[#d9ad45] dark:text-[#062b1d]"
-                    >
+                    <Link href={`/products/${product.slug}`} className="home-product-btn">
                       বিস্তারিত ও অর্ডার
                     </Link>
                   </div>
                 </article>
+
               );
             })}
           </div>
