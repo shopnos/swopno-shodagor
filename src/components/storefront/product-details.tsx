@@ -25,7 +25,7 @@ function cleanProductText(value?: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/─{4,}/g, "────────")
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]*\n[ \t]*(\n[ \t]*)+/g, "\n")
     .trim();
 }
 
@@ -286,9 +286,9 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
         )}
 
         <div className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button variant="primary" size="lg" fullWidth disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
-            <Button variant="secondary" size="lg" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button>
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <Button variant="primary" size="lg" fullWidth className="whitespace-nowrap !px-2.5 !text-xs sm:!text-sm" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
+            <Button variant="secondary" size="lg" fullWidth className="whitespace-nowrap !px-2.5 !text-xs sm:!text-sm" disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button>
           </div>
           <a
             href={whatsappHref}
@@ -419,13 +419,13 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
 
       <ProductReviews productId={product.id} productSlug={product.slug || product.id} productName={cleanProductText(product.name)} />
 
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border)] bg-white/95 px-4 py-2.5 backdrop-blur">
+      <div className="mobile-sticky-order-bar md:hidden fixed bottom-0 left-0 right-0 z-40 px-4 py-2.5 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <span className="block text-[11px] text-[var(--muted)]">মূল্য</span>
-            <strong className="text-base font-bold">৳{unitPrice.toLocaleString("bn-BD")}</strong>
+            <span className="sticky-label block text-[11px]">মূল্য</span>
+            <strong className="sticky-price text-base font-bold">৳{unitPrice.toLocaleString("bn-BD")}</strong>
           </div>
-          <Button variant="primary" size="sm" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
+          <Button variant="primary" size="sm" className="whitespace-nowrap" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
         </div>
       </div>
     </main>
