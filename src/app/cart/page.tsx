@@ -8,12 +8,12 @@ export default function CartPage() {
   const [items, setItems] = useState<CartItem[]>([]); const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     const refresh = () => setItems(readCart());
-    refresh(); setHydrated(true);
+    const id = window.requestAnimationFrame(() => { refresh(); setHydrated(true); });
     window.addEventListener("swopno-cart-updated", refresh);
     window.addEventListener("storage", refresh);
     return () => {
       window.removeEventListener("swopno-cart-updated", refresh);
-      window.removeEventListener("storage", refresh);
+      window.removeEventListener("storage", refresh); window.cancelAnimationFrame(id);
     };
   }, []);
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
