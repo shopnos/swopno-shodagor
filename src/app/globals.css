@@ -504,3 +504,38 @@ main:not(.home-main) button.bg-\[\#06452f\]:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Live audit fixes: footer contrast, floating toggle clearance, alert boxes in dark mode */
+footer .brand strong,
+footer .footer-brand strong {
+  color: #f6df9a !important;
+}
+
+footer .brand small,
+footer .footer-brand small {
+  color: #d7e5dc !important;
+}
+
+footer {
+  padding-bottom: 5.5rem !important;
+}
+
+html[data-theme="dark"] .bg-green-50 {
+  background-color: #132c22 !important;
+  color: #d1fae5 !important;
+  border-color: #265944 !important;
+}
+
+html[data-theme="dark"] .bg-red-50 {
+  background-color: #35181a !important;
+  color: #fecaca !important;
+  border-color: #7f1d1d !important;
+}
+
+html[data-theme="dark"] .text-green-800 {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .text-red-700 {
+  color: #fca5a5 !important;
+}
