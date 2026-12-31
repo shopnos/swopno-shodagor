@@ -63,7 +63,7 @@ function readCartCount(): number {
   if (typeof window === "undefined") return 0;
   try {
     const candidateKeys = [
-      "swopno_cart",
+      "siyabah-shop-cart",
       "siyabah_cart",
       "storefront_cart",
       "cart_items",
@@ -131,11 +131,11 @@ export default function ShopPage() {
     syncCart();
     window.addEventListener("storage", syncCart);
     window.addEventListener("focus", syncCart);
-    window.addEventListener("cart-updated", syncCart);
+    window.addEventListener("swopno-cart-updated", syncCart);
     return () => {
       window.removeEventListener("storage", syncCart);
       window.removeEventListener("focus", syncCart);
-      window.removeEventListener("cart-updated", syncCart);
+      window.removeEventListener("swopno-cart-updated", syncCart);
     };
   }, []);
 
