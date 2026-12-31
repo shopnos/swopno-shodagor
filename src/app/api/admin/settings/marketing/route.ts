@@ -34,7 +34,7 @@ function errorResponse(error: unknown, fallback: string) {
 export async function GET(request: Request) {
   try {
     const user = await verifyAdminRequest(request);
-    if (user.role !== "super_admin" && user.role !== "manager") {
+    if (user.role !== "super_admin") {
       throw new Error("FORBIDDEN");
     }
     const { db } = getAdminServices();
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const user = await verifyAdminRequest(request);
-    if (user.role !== "super_admin" && user.role !== "manager") {
+    if (user.role !== "super_admin") {
       throw new Error("FORBIDDEN");
     }
     const body = await request.json();
