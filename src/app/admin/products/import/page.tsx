@@ -10,15 +10,17 @@ type DetectedFormat = "native" | "woocommerce" | "generic" | "unknown";
 type NormalizedColor = {
   id: string;
   name: string;
+  price: number;
+  salePrice?: number;
+  stockQuantity: number;
   imageUrls: string[];
   sizes: Array<{
     id: string;
-    name: string;
+    size: string;
     price: number;
     salePrice?: number;
     costPrice?: number;
     stockQuantity: number;
-    enabled: boolean;
   }>;
 };
 
@@ -328,15 +330,18 @@ function parseUniversalCsv(rawText: string): {
         }
 
         const vImgs = splitList(get(vr, iImg)).filter((u) => /^https?:\/\//i.test(u));
-        const reg = toNumber(get(vr, iReg), 0);
-        const sale = toNumber(get(vr, iSale), 0);
+        const reg = Math.max(0, Math.round(toNumber(get(vr, iReg), 0)));
+        const sale = Math.max(0, Math.round(toNumber(get(vr, iSale), 0)));
         const vStockRaw = get(vr, iStock);
-        const vStock = vStockRaw !== "" ? Math.max(0, Math.floor(toNumber(vStockRaw, 0))) : get(vr, iInStock) === "1" ? 10 : 0;
-        const unitPrice = reg > 0 ? reg : sale > 0 ? sale : 1;
+        const vStock = vStockRaw !== "" ? Math.max(0, Math.round(toNumber(vStockRaw, 0))) : get(vr, iInStock) === "1" ? 10 : 0;
+        const unitPrice = Math.max(0, Math.round(reg > 0 ? reg : sale > 0 ? sale : 1));
+        const cleanSizeName = (sizeName || "Standard").trim().slice(0, 40) || "Standard";
 
         const existing = colorMap.get(colorName) ?? {
           id: "color-" + (colorMap.size + 1),
-          name: colorName,
+          name: colorName.slice(0, 80),
+          price: unitPrice,
+          stockQuantity: 0,
           imageUrls: vImgs.length > 0 ? vImgs : imgs.slice(0, 1),
           sizes: [],
         };
@@ -347,30 +352,51 @@ function parseUniversalCsv(rawText: string): {
         }
         const sizeObj: NormalizedColor["sizes"][number] = {
           id: "size-" + (existing.sizes.length + 1),
-          name: sizeName,
+          size: cleanSizeName,
           price: unitPrice,
           stockQuantity: vStock,
-          enabled: true,
         };
         if (sale > 0 && sale < unitPrice) sizeObj.salePrice = sale;
 
-        const dup = existing.sizes.find((s) => s.name === sizeName);
+        const dup = existing.sizes.find((s) => s.size === cleanSizeName);
         if (!dup) existing.sizes.push(sizeObj);
         colorMap.set(colorName, existing);
       }
 
       if (colorMap.size === 0) {
-        const reg = toNumber(get(r, iReg), 1);
+        const regRaw = toNumber(get(r, iReg), 1);
+        const reg = Math.max(0, Math.round(regRaw > 0 ? regRaw : 1));
         colorMap.set("Default", {
           id: "color-1",
           name: "Default",
+          price: reg,
+          stockQuantity: 10,
           imageUrls: imgs.slice(0, 3),
-          sizes: [{ id: "size-1", name: "Standard", price: reg > 0 ? reg : 1, stockQuantity: 10, enabled: true }],
+          sizes: [{ id: "size-1", size: "Standard", price: reg, stockQuantity: 10 }],
         });
       }
 
       const rawTagWithCat = rawCat ? rawCat.split(",").map((c) => c.trim()).filter(Boolean) : [];
       const mergedTags = Array.from(new Set([...splitList(get(r, iTags)), ...rawTagWithCat])).slice(0, 12).join("|");
+      const normalizedColors: NormalizedColor[] = Array.from(colorMap.values()).map((color) => {
+        const sizes = color.sizes.slice(0, 100);
+        const firstPrice = sizes.find((s) => Number.isFinite(s.price) && s.price >= 0)?.price ?? 1;
+        const price = Math.max(0, Math.round(firstPrice));
+        const stockQuantity = Math.max(0, Math.round(sizes.reduce((sum, s) => sum + (s.stockQuantity ?? 0), 0)));
+        const firstSale = sizes[0]?.salePrice;
+        const normalized: NormalizedColor = {
+          id: color.id,
+          name: color.name.slice(0, 80),
+          price,
+          stockQuantity,
+          imageUrls: color.imageUrls.slice(0, 20),
+          sizes,
+        };
+        if (firstSale !== undefined && firstSale >= 0 && firstSale < price) {
+          normalized.salePrice = Math.max(0, Math.round(firstSale));
+        }
+        return normalized;
+      });
 
       products.push({
         name,
@@ -386,7 +412,7 @@ function parseUniversalCsv(rawText: string): {
         imageUrls: imgs.join("|"),
         videoUrl: "",
         tags: mergedTags || tags,
-        colors: JSON.stringify(Array.from(colorMap.values())),
+        colors: JSON.stringify(normalizedColors),
       });
     }
 
