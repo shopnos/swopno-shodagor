@@ -96,12 +96,12 @@ export default function ShopPage() {
     <div className="mx-auto max-w-6xl">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link><h1 className="mt-3 text-2xl font-bold">সব পণ্য</h1><p className="mt-1 text-sm text-[#617169]">পছন্দের পণ্য বেছে নিন, কার্টে যোগ করুন, তারপর COD-তে অর্ডার করুন।</p></div>
-        <div className="flex gap-2"><Link href="/cart" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">কার্ট</Link><Link href="/order-tracking" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">অর্ডার ট্র্যাক</Link></div>
+        <div className="flex gap-2"><Link href="/cart" className="shop-compact-btn rounded-lg border bg-white px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm">কার্ট</Link><Link href="/order-tracking" className="shop-compact-btn rounded-lg border bg-white px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm">অর্ডার ট্র্যাক</Link></div>
       </header>
-      <section className="mt-5 flex flex-wrap gap-3 rounded-xl bg-white p-4">
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন" className="min-w-[220px] flex-1 rounded-lg border p-3 text-sm" />
-        <select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-lg border p-3 text-sm"><option value="সব">সব ক্যাটাগরি</option>{categories.filter((item) => item !== "সব").map((item) => <option key={item} value={item}>{item}</option>)}</select>
-        <select aria-label="পণ্য সাজানোর ক্রম" value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="rounded-lg border p-3 text-sm">
+      <section className="mt-5 flex flex-wrap gap-2 rounded-xl bg-white p-3 sm:gap-3 sm:p-4">
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="পণ্যের নাম দিয়ে খুঁজুন" className="shop-compact-input min-w-[200px] flex-1 rounded-lg border px-3 py-2 text-xs sm:p-3 sm:text-sm" />
+        <select value={category} onChange={(event) => setCategory(event.target.value)} className="shop-compact-select rounded-lg border px-3 py-2 text-xs sm:p-3 sm:text-sm"><option value="সব">সব ক্যাটাগরি</option>{categories.filter((item) => item !== "সব").map((item) => <option key={item} value={item}>{item}</option>)}</select>
+        <select aria-label="পণ্য সাজানোর ক্রম" value={sortBy} onChange={(event) => setSortBy(event.target.value as SortOption)} className="shop-compact-select rounded-lg border px-3 py-2 text-xs sm:p-3 sm:text-sm">
           <option value="default">সাজান: ডিফল্ট</option>
           <option value="price_asc">দাম: কম থেকে বেশি</option>
           <option value="price_desc">দাম: বেশি থেকে কম</option>
@@ -113,7 +113,7 @@ export default function ShopPage() {
         <><section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{visible.map((product) => <article key={product.id} className="overflow-hidden rounded-xl bg-white shadow-sm">
           <Link href={"/products/"+encodeURIComponent(product.slug)} className="block">
             <div className="relative aspect-square bg-[#f2f3ef]">{product.discountPercent && product.discountPercent > 0 ? (<span className="absolute left-2 top-2 rounded-full bg-[#b42318] px-2 py-0.5 text-[11px] font-bold text-white">-{product.discountPercent.toLocaleString("bn-BD")}%</span>) : null}{product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-xs text-[#75827a]">ছবি নেই</div>}</div>
-            <div className="p-3"><h2 className="line-clamp-2 min-h-10 text-sm font-semibold">{product.name}</h2><div className="mt-2 flex flex-wrap items-center gap-1.5"><p className="text-sm font-bold text-[var(--green)]">৳{(product.salePrice ?? product.price).toLocaleString("bn-BD")}</p>{product.salePrice !== undefined && product.price > product.salePrice && (<del className="text-xs text-[var(--muted)]">৳{product.price.toLocaleString("bn-BD")}</del>)}</div><p className={product.stock > 0 ? "mt-1 text-xs text-green-700" : "mt-1 text-xs text-red-700"}>{product.stock > 0 ? "স্টকে আছে" : "স্টক নেই"}</p></div>
+            <div className="p-3"><h2 className="line-clamp-2 min-h-10 text-sm font-semibold">{product.name}</h2><div className="mt-2 flex flex-wrap items-center gap-1.5"><p className="text-sm font-bold text-[var(--price-color)]">৳{(product.salePrice ?? product.price).toLocaleString("bn-BD")}</p>{product.salePrice !== undefined && product.price > product.salePrice && (<del className="text-xs text-[var(--muted)]">৳{product.price.toLocaleString("bn-BD")}</del>)}</div><p className={product.stock > 0 ? "mt-1 text-xs text-green-700" : "mt-1 text-xs text-red-700"}>{product.stock > 0 ? "স্টকে আছে" : "স্টক নেই"}</p><div className="mt-2.5 w-full rounded-lg bg-[#06452f] py-2 text-center text-xs font-bold text-white sm:text-sm">বিস্তারিত ও অর্ডার</div></div>
           </Link>
         </article>)}</section>
         {hasMore && (
