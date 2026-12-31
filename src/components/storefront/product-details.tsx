@@ -37,6 +37,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const [videoOpen, setVideoOpen] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
+  const [zoomState, setZoomState] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
 
   useEffect(() => {
     let active = true;
@@ -117,10 +118,28 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   return (
     <main className="product-details">
       <section className="product-gallery">
-        <div className="main-product-image">
+        <div
+          className="main-product-image"
+          style={{ overflow: "hidden", cursor: "zoom-in" }}
+          onMouseMove={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
+            const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
+            setZoomState({ x, y, active: true });
+          }}
+          onMouseLeave={() => setZoomState((prev) => ({ ...prev, active: false }))}
+        >
           {/* Product images are expected to be trusted HTTPS URLs from the catalog. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={gallery[imageIndex]} alt={product.name} />
+          <img
+            src={gallery[imageIndex]}
+            alt={product.name}
+            style={{
+              transformOrigin: `${zoomState.x}% ${zoomState.y}%`,
+              transform: zoomState.active ? "scale(1.85)" : "scale(1)",
+              transition: zoomState.active ? "transform 0.1s ease-out" : "transform 0.25s ease-out",
+            }}
+          />
         </div>
         <div className="product-thumbnails">
           {gallery.map((url, index) => <button type="button" key={url + index} aria-label={`ছবি ${index + 1}`} aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}>
@@ -135,10 +154,10 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="color-swatches"><h2>রঙ/ডিজাইন</h2><div className="swatch-row">
             {colors.map((color) => {
               const swatchImg = color.swatchImageUrl || color.imageUrls?.[0];
-              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
+              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-label={color.name} title={color.name} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}
-                <span>{color.name}</span>{activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
+                {activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
               </button>;
             })}
           </div></div>
@@ -203,9 +222,9 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           {productType === "variable" && <>
             <h3>রঙ/ডিজাইন</h3><div className="swatch-row compact">{colors.map((color) => {
               const swatchImg = color.swatchImageUrl || color.imageUrls?.[0];
-              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
+              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-label={color.name} title={color.name} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}<span>{color.name}</span>{activeColor?.id === color.id && <b>✓</b>}
+                {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}{activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
               </button>;
             })}</div>
             <h3>সাইজ</h3><div className="size-row">{(activeColor?.sizes ?? []).map((size) => {
