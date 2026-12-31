@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { auth } from "@/lib/firebase/client";
+import { getFreshAdminToken } from "@/lib/firebase/admin-token";
 import { Button } from "@/components/ui/button";
 
 interface NotificationPublicSettings {
@@ -49,7 +50,7 @@ export default function AdminNotificationSettingsPage() {
         if (!auth?.currentUser) {
           throw new Error("আবার Admin account দিয়ে লগইন করুন।");
         }
-        const token = await auth.currentUser.getIdToken();
+        const token = await getFreshAdminToken();
         const res = await fetch("/api/admin/settings/notifications", {
           cache: "no-store",
           credentials: "include",
@@ -88,7 +89,7 @@ export default function AdminNotificationSettingsPage() {
       if (!auth?.currentUser) {
         throw new Error("আবার Admin account দিয়ে লগইন করুন।");
       }
-      const token = await auth.currentUser.getIdToken();
+      const token = await getFreshAdminToken();
       const res = await fetch("/api/admin/settings/notifications", {
         method: "PUT",
         headers: {
@@ -132,7 +133,7 @@ export default function AdminNotificationSettingsPage() {
       if (!auth?.currentUser) {
         throw new Error("আবার Admin account দিয়ে লগইন করুন।");
       }
-      const token = await auth.currentUser.getIdToken();
+      const token = await getFreshAdminToken();
       const res = await fetch("/api/admin/settings/notifications", {
         method: "POST",
         headers: {
