@@ -4,6 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readCart, removeCartItem, updateCartQuantity, type CartItem } from "@/lib/storefront/cart";
 
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
 export default function CartPage() {
   const [items, setItems] = useState<CartItem[]>([]); const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
@@ -27,9 +36,9 @@ export default function CartPage() {
         <Link href="/shop" className="mt-5 inline-block rounded-lg bg-[#06452f] px-5 py-3 text-sm font-semibold text-white">পণ্য দেখুন</Link>
       </section> : <>
         <div className="mt-5 space-y-3">{items.map((item) => <article key={[item.productId,item.colorId,item.sizeId].join(":")} className="flex gap-3 rounded-xl bg-white dark:bg-[#132920] border border-[var(--border)] p-4 shadow-sm">
-          {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-24 w-24 rounded-lg bg-[#f5f6f3] object-contain" /> : <div className="grid h-24 w-24 place-items-center rounded-lg bg-[#f5f6f3] text-xs text-[#617169] dark:text-[#b4c4bc]">ছবি নেই</div>}
+          {item.imageUrl ? <img src={item.imageUrl} alt={decodeHtmlEntities(item.name)} className="h-24 w-24 rounded-lg bg-[#f5f6f3] object-contain" /> : <div className="grid h-24 w-24 place-items-center rounded-lg bg-[#f5f6f3] text-xs text-[#617169] dark:text-[#b4c4bc]">ছবি নেই</div>}
           <div className="min-w-0 flex-1">
-            <Link href={"/products/"+encodeURIComponent(item.slug)} className="font-semibold text-[#172c27] dark:text-[#f3f7f4]">{item.name}</Link>
+            <Link href={"/products/"+encodeURIComponent(item.slug)} className="font-semibold text-[#172c27] dark:text-[#f3f7f4]">{decodeHtmlEntities(item.name)}</Link>
             {(item.colorName || item.sizeName) && <p className="mt-1 text-xs text-[#617169] dark:text-[#b4c4bc]">{[item.colorName,item.sizeName].filter(Boolean).join(" / ")}</p>}
             <p className="mt-1 text-sm font-semibold" style={{ color: "var(--price-color)" }}>৳{item.unitPrice.toLocaleString("bn-BD")}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
