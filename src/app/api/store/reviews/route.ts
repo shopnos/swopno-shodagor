@@ -27,6 +27,65 @@ function toIsoString(value: unknown): string {
   return new Date(0).toISOString();
 }
 
+function normalizePhone(raw: unknown): string {
+  const digits = String(raw ?? "").replace(/\D/g, "");
+  if (digits.length >= 11) {
+    return digits.slice(-11);
+  }
+  return digits;
+}
+
+async function hasDeliveredOrderForProduct(
+  db: ReturnType<typeof getAdminServices>["db"],
+  phone: string,
+  productSlug: string,
+  productId?: string
+): Promise<boolean> {
+  const normalizedPhone = normalizePhone(phone);
+  if (!normalizedPhone || normalizedPhone.length < 11) {
+    return false;
+  }
+
+  let resolvedProductId = typeof productId === "string" ? productId.trim() : "";
+  if (!resolvedProductId && productSlug) {
+    const productSnap = await db
+      .collection("products")
+      .where("slug", "==", productSlug)
+      .limit(1)
+      .get();
+    if (!productSnap.empty) {
+      resolvedProductId = productSnap.docs[0].id;
+    }
+  }
+
+  const ordersSnap = await db
+    .collection("orders")
+    .where("status", "==", "delivered")
+    .get();
+
+  for (const doc of ordersSnap.docs) {
+    const order = doc.data() as Record<string, unknown>;
+    const customer = order.customer as Record<string, unknown> | undefined;
+    const orderPhone = normalizePhone(customer?.phone);
+    if (orderPhone !== normalizedPhone) continue;
+
+    const items = Array.isArray(order.items) ? order.items : [];
+    const matched = items.some((item) => {
+      if (!item || typeof item !== "object") return false;
+      const itemObj = item as Record<string, unknown>;
+      const itemProductId = String(itemObj.productId || itemObj.id || "").trim();
+      const itemSlug = normalizeSlug(itemObj.productSlug ?? itemObj.slug);
+      if (resolvedProductId && itemProductId === resolvedProductId) return true;
+      if (productSlug && itemSlug === productSlug) return true;
+      return false;
+    });
+
+    if (matched) return true;
+  }
+
+  return false;
+}
+
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
@@ -40,6 +99,27 @@ export async function GET(request: Request) {
     }
 
     const { db } = getAdminServices();
+    const checkPhone = url.searchParams.get("checkPhone");
+    const productId = url.searchParams.get("productId") || undefined;
+
+    if (checkPhone !== null) {
+      const eligible = await hasDeliveredOrderForProduct(
+        db,
+        checkPhone,
+        productSlug,
+        productId
+      );
+      return NextResponse.json(
+        {
+          eligible,
+          message: eligible
+            ? "আপনি এই পণ্যের জন্য রিভিউ দিতে পারবেন।"
+            : "এই পণ্যটি ডেলিভারি সম্পন্ন হলে তবেই রিভিউ দিতে পারবেন।",
+        },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
+
     const snapshot = await db
       .collection("reviews")
       .where("productSlug", "==", productSlug)
@@ -114,10 +194,37 @@ export async function POST(request: Request) {
       );
     }
 
-    const now = new Date().toISOString();
+    const rawBody =
+      body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    const phone = typeof rawBody.phone === "string" ? rawBody.phone.trim() : "";
+    const productId =
+      typeof rawBody.productId === "string" ? rawBody.productId.trim() : undefined;
+
     const { db } = getAdminServices();
+    if (!phone) {
+      return NextResponse.json(
+        { error: "এই পণ্যটি ডেলিভারি সম্পন্ন হলে তবেই রিভিউ দিতে পারবেন।" },
+        { status: 403, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const eligible = await hasDeliveredOrderForProduct(
+      db,
+      phone,
+      parsed.data.productSlug,
+      productId
+    );
+    if (!eligible) {
+      return NextResponse.json(
+        { error: "এই পণ্যটি ডেলিভারি সম্পন্ন হলে তবেই রিভিউ দিতে পারবেন।" },
+        { status: 403, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const now = new Date().toISOString();
     const docRef = await db.collection("reviews").add({
       ...parsed.data,
+      verifiedPurchase: true,
       status: "pending",
       createdAt: now,
       updatedAt: now,
