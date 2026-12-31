@@ -1351,3 +1351,44 @@ html[data-theme="dark"] .hero-art .card-front small {
     font-size: 0.86rem;
   }
 }
+/* 7. Theme-locked mobile sticky order bar & high-contrast shop footer links */
+.mobile-sticky-order-bar {
+  background: rgba(255, 253, 249, 0.96) !important;
+  border-top: 1px solid rgba(217, 173, 69, 0.45) !important;
+  box-shadow: 0 -6px 20px rgba(6, 69, 47, 0.1) !important;
+}
+
+.mobile-sticky-order-bar .sticky-label {
+  color: #5b6d65 !important;
+}
+
+.mobile-sticky-order-bar .sticky-price {
+  color: #06452f !important;
+}
+
+html[data-theme="dark"] .mobile-sticky-order-bar {
+  background: rgba(15, 33, 26, 0.97) !important;
+  border-top: 1px solid rgba(217, 173, 69, 0.42) !important;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .mobile-sticky-order-bar .sticky-label {
+  color: #b4c4bc !important;
+}
+
+html[data-theme="dark"] .mobile-sticky-order-bar .sticky-price {
+  color: #f6df9a !important;
+}
+
+footer .shop-footer-link,
+.shop-footer-link {
+  color: #f6df9a !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+footer .shop-footer-link:hover,
+.shop-footer-link:hover {
+  color: #ffffff !important;
+  text-decoration: underline;
+}
