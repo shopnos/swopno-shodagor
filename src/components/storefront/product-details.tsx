@@ -141,27 +141,51 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             }}
           />
         </div>
-        <div className="product-thumbnails">
-          {gallery.map((url, index) => <button type="button" key={url + index} aria-label={`ছবি ${index + 1}`} aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt="" />
-          </button>)}
-          {hasVideo && <button type="button" className="video-thumb" onClick={() => setVideoOpen(true)} aria-label="পণ্যের ভিডিও দেখুন">
-            <span>▶</span><small>ভিডিও</small>
-          </button>}
+        <div className="flex flex-nowrap gap-2.5 overflow-x-auto pb-1">
+          {productType === "variable" && colors.length > 0
+            ? colors.map((color) => {
+                const swatchImg = color.swatchImageUrl || color.imageUrls?.[0];
+                const isSelected = activeColor?.id === color.id;
+                return (
+                  <button
+                    type="button"
+                    key={color.id}
+                    className={isSelected ? "image-swatch selected shrink-0" : "image-swatch shrink-0"}
+                    aria-label={color.name}
+                    title={color.name}
+                    aria-pressed={isSelected}
+                    onClick={() => chooseColor(color)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}
+                    {isSelected && <b aria-hidden="true">✓</b>}
+                  </button>
+                );
+              })
+            : (product.imageUrls?.length ? product.imageUrls : ["/placeholder-product.png"]).map((url, index) => {
+                const isSelected = imageIndex === index;
+                return (
+                  <button
+                    type="button"
+                    key={url + index}
+                    className={isSelected ? "image-swatch selected shrink-0" : "image-swatch shrink-0"}
+                    aria-label={`ছবি ${index + 1}`}
+                    title={`ছবি ${index + 1}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setImageIndex(index)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" />
+                    {isSelected && <b aria-hidden="true">✓</b>}
+                  </button>
+                );
+              })}
+          {hasVideo && (
+            <button type="button" className="video-thumb shrink-0" onClick={() => setVideoOpen(true)} aria-label="পণ্যের ভিডিও দেখুন" title="পণ্যের ভিডিও দেখুন">
+              <span>▶</span><small>ভিডিও</small>
+            </button>
+          )}
         </div>
-        {productType === "variable" && (
-          <div className="color-swatches"><h2>রঙ/ডিজাইন</h2><div className="swatch-row">
-            {colors.map((color) => {
-              const swatchImg = color.swatchImageUrl || color.imageUrls?.[0];
-              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-label={color.name} title={color.name} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}
-                {activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
-              </button>;
-            })}
-          </div></div>
-        )}
       </section>
 
       <section className="product-info">
@@ -253,7 +277,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
               const itemDiscount = itemRegularPrice > itemPrice && itemRegularPrice > 0
                 ? Math.round(((itemRegularPrice - itemPrice) / itemRegularPrice) * 100)
                 : 0;
-              const itemImage = item.imageUrls?.[0] || firstColor?.imageUrls?.[0] || "/placeholder-product.png";
+              const itemImage = (item as Product & { imageUrl?: string }).imageUrl || item.imageUrls?.[0] || firstColor?.imageUrls?.[0] || "/placeholder-product.png";
               const itemHref = `/products/${item.slug || item.id}`;
               return (
                 <article key={item.id} className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm transition hover:shadow-md">
