@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import type { Product, ProductColor } from "@/types/catalog";
 import { getAvailableColorSizeStock } from "@/lib/catalog/validation";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,38 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const [sheetOpen, setSheetOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/store/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const list: Product[] = Array.isArray(data)
+          ? data
+          : Array.isArray(data.products)
+            ? data.products
+            : Array.isArray(data.items)
+              ? data.items
+              : [];
+        const others = list.filter((item) => item && item.id !== product.id);
+        const currentCategory = product.categoryName?.trim().toLowerCase();
+        const sameCategory = currentCategory
+          ? others.filter((item) => item.categoryName?.trim().toLowerCase() === currentCategory)
+          : [];
+        const otherCategories = currentCategory
+          ? others.filter((item) => item.categoryName?.trim().toLowerCase() !== currentCategory)
+          : others;
+        setRelatedProducts([...sameCategory, ...otherCategories].slice(0, 4));
+      })
+      .catch(() => {
+        if (active) setRelatedProducts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [product.id, product.categoryName]);
 
   const selectedSize = activeColor?.sizes.find((size) => size.id === sizeId);
   const availableStock = productType === "simple"
@@ -98,6 +131,18 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             <span>▶</span><small>ভিডিও</small>
           </button>}
         </div>
+        {productType === "variable" && (
+          <div className="color-swatches"><h2>রঙ/ডিজাইন</h2><div className="swatch-row">
+            {colors.map((color) => {
+              const swatchImg = color.swatchImageUrl || color.imageUrls?.[0];
+              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}
+                <span>{color.name}</span>{activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
+              </button>;
+            })}
+          </div></div>
+        )}
       </section>
 
       <section className="product-info">
@@ -126,14 +171,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
         <p className={availableStock > 0 ? "stock-available" : "stock-empty"}>{availableStock > 0 ? `স্টকে আছে: ${availableStock}` : "স্টক নেই"}</p>
         {product.shortDescription && <p>{product.shortDescription}</p>}
 
-        {productType === "variable" && <>
-          <div className="color-swatches"><h2>রঙ/ডিজাইন</h2><div className="swatch-row">
-            {colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} aria-pressed={activeColor?.id === color.id} onClick={() => chooseColor(color)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {color.swatchImageUrl ? <img src={color.swatchImageUrl} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}
-              <span>{color.name}</span>{activeColor?.id === color.id && <b aria-hidden="true">✓</b>}
-            </button>)}
-          </div></div>
+        {productType === "variable" && (
           <div className="size-options"><h2>সাইজ</h2><div className="size-row">
             {(activeColor?.sizes ?? []).map((size) => {
               const stock = activeColor ? getAvailableColorSizeStock(activeColor, size) : 0;
@@ -143,7 +181,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
               </button>;
             })}
           </div></div>
-        </>}
+        )}
         <Button variant="primary" size="lg" fullWidth disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
       </section>
 
@@ -163,10 +201,13 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             <div><strong>{product.name}</strong><p>৳{unitPrice.toLocaleString("bn-BD")}{discountPercent > 0 && <del className="ml-1.5 text-xs opacity-70">৳{regularPrice.toLocaleString("bn-BD")}</del>} · স্টক {availableStock}</p></div>
           </div>
           {productType === "variable" && <>
-            <h3>রঙ/ডিজাইন</h3><div className="swatch-row compact">{colors.map((color) => <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {color.swatchImageUrl ? <img src={color.swatchImageUrl} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}<span>{color.name}</span>{activeColor?.id === color.id && <b>✓</b>}
-            </button>)}</div>
+            <h3>রঙ/ডিজাইন</h3><div className="swatch-row compact">{colors.map((color) => {
+              const swatchImg = color.swatchImageUrl || color.imageUrls?.[0];
+              return <button type="button" key={color.id} className={activeColor?.id === color.id ? "image-swatch selected" : "image-swatch"} onClick={() => chooseColor(color)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {swatchImg ? <img src={swatchImg} alt="" /> : <span className="swatch-placeholder">{color.name.slice(0, 1)}</span>}<span>{color.name}</span>{activeColor?.id === color.id && <b>✓</b>}
+              </button>;
+            })}</div>
             <h3>সাইজ</h3><div className="size-row">{(activeColor?.sizes ?? []).map((size) => {
               const stock = activeColor ? getAvailableColorSizeStock(activeColor, size) : 0, disabled = !size.isActive || stock === 0;
               return <button type="button" key={size.id} disabled={disabled} className={selectedSize?.id === size.id ? "size-button selected" : "size-button"} onClick={() => { setSizeId(size.id); setQuantity(1); }}>{size.size}{disabled ? " ×" : ""}</button>;
@@ -176,7 +217,59 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <div className="sheet-total"><div><small>মোট মূল্য</small><strong>৳{(unitPrice * quantity).toLocaleString("bn-BD")}</strong></div><div className="grid gap-2"><Button variant="secondary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={addToCart}>কার্টে যোগ করুন</Button><Button variant="primary" fullWidth disabled={!canBuy || quantity > availableStock || (productType === "variable" && !selectedSize)} onClick={proceed}>এখনই চেকআউট করুন</Button></div></div>
         </section>
       </div>}
-      <ProductReviews productSlug={product.slug || product.id} productName={product.name} />
+
+      {relatedProducts.length > 0 && (
+        <section aria-label="সম্পর্কিত পণ্য" style={{ gridColumn: "1 / -1" }} className="mt-10 border-t border-[var(--border)] pt-8">
+          <h2 className="mb-5 text-xl font-bold">সম্পর্কিত পণ্য</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {relatedProducts.map((item) => {
+              const itemType = item.productType ?? "variable";
+              const firstColor = item.colors?.[0];
+              const itemPrice = itemType === "simple"
+                ? (item.salePrice ?? item.price ?? 0)
+                : (firstColor?.sizes?.[0]?.salePrice ?? firstColor?.salePrice ?? firstColor?.sizes?.[0]?.price ?? firstColor?.price ?? item.salePrice ?? item.price ?? 0);
+              const itemRegularPrice = itemType === "simple"
+                ? (item.price ?? itemPrice)
+                : (firstColor?.sizes?.[0]?.price ?? firstColor?.price ?? item.price ?? itemPrice);
+              const itemDiscount = itemRegularPrice > itemPrice && itemRegularPrice > 0
+                ? Math.round(((itemRegularPrice - itemPrice) / itemRegularPrice) * 100)
+                : 0;
+              const itemImage = item.imageUrls?.[0] || firstColor?.imageUrls?.[0] || "/placeholder-product.png";
+              const itemHref = `/products/${item.slug || item.id}`;
+              return (
+                <article key={item.id} className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm transition hover:shadow-md">
+                  <Link href={itemHref} className="relative block aspect-square overflow-hidden bg-[var(--surface-soft,#f8fafc)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={itemImage} alt={item.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                    {itemDiscount > 0 && (
+                      <span className="absolute left-2 top-2 rounded-full bg-[#b42318] px-2 py-0.5 text-xs font-bold text-white">
+                        -{itemDiscount.toLocaleString("bn-BD")}%
+                      </span>
+                    )}
+                  </Link>
+                  <div className="flex flex-1 flex-col gap-2 p-3">
+                    <h3 className="line-clamp-2 text-sm font-semibold">{item.name}</h3>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-bold">৳{itemPrice.toLocaleString("bn-BD")}</span>
+                      {itemDiscount > 0 && (
+                        <del className="text-xs text-[var(--muted)]">৳{itemRegularPrice.toLocaleString("bn-BD")}</del>
+                      )}
+                    </div>
+                    <Link
+                      href={itemHref}
+                      className="mt-auto inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold transition hover:bg-[var(--surface-soft,#f1f5f9)]"
+                    >
+                      বিস্তারিত দেখুন
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <ProductReviews productId={product.id} productSlug={product.slug || product.id} productName={product.name} />
     </main>
   );
 }
