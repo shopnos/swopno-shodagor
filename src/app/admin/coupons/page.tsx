@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
+import { auth } from "@/lib/firebase/client";
 import { Button } from "@/components/ui/button";
 
 type DiscountType = "percent" | "fixed";
@@ -47,23 +48,33 @@ export default function AdminCouponsPage() {
     if (authLoading) return;
     if (!user || (user.role !== "super_admin" && user.role !== "manager")) return;
     let cancelled = false;
-    fetch("/api/admin/coupons", { cache: "no-store", credentials: "include" })
-      .then(async (res) => {
+    (async () => {
+      try {
+        if (!auth?.currentUser) {
+          throw new Error("আবার Admin account দিয়ে লগইন করুন।");
+        }
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch("/api/admin/coupons", {
+          cache: "no-store",
+          credentials: "include",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "কুপন তালিকা লোড করা যায়নি।");
         if (!cancelled) {
           setCoupons(Array.isArray(data.coupons) ? data.coupons : []);
           setError("");
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "কুপন তালিকা লোড করা যায়নি।");
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -92,9 +103,16 @@ export default function AdminCouponsPage() {
     setError("");
     setMessage("");
     try {
+      if (!auth?.currentUser) {
+        throw new Error("আবার Admin account দিয়ে লগইন করুন।");
+      }
+      const token = await auth.currentUser.getIdToken();
       const res = await fetch("/api/admin/coupons", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         credentials: "include",
         body: JSON.stringify({ coupons }),
       });
