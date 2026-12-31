@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
+import { auth } from "@/lib/firebase/client";
 import { Button } from "@/components/ui/button";
 
 interface NotificationPublicSettings {
@@ -43,11 +44,19 @@ export default function AdminNotificationSettingsPage() {
     if (!user || user.role !== "super_admin") return;
 
     let cancelled = false;
-    fetch("/api/admin/settings/notifications", {
-      cache: "no-store",
-      credentials: "include",
-    })
-      .then(async (res) => {
+    (async () => {
+      try {
+        if (!auth?.currentUser) {
+          throw new Error("আবার Admin account দিয়ে লগইন করুন।");
+        }
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch("/api/admin/settings/notifications", {
+          cache: "no-store",
+          credentials: "include",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const data = (await res.json().catch(() => ({}))) as {
           settings?: NotificationPublicSettings;
           error?: string;
@@ -56,15 +65,14 @@ export default function AdminNotificationSettingsPage() {
         if (!cancelled && data.settings) {
           setForm(data.settings);
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "সেটিংস লোড করা যায়নি।");
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     return () => {
       cancelled = true;
@@ -77,9 +85,16 @@ export default function AdminNotificationSettingsPage() {
     setError("");
     setNotice("");
     try {
+      if (!auth?.currentUser) {
+        throw new Error("আবার Admin account দিয়ে লগইন করুন।");
+      }
+      const token = await auth.currentUser.getIdToken();
       const res = await fetch("/api/admin/settings/notifications", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         credentials: "include",
         body: JSON.stringify({
           enabled: form.enabled,
@@ -114,8 +129,15 @@ export default function AdminNotificationSettingsPage() {
     setError("");
     setNotice("");
     try {
+      if (!auth?.currentUser) {
+        throw new Error("আবার Admin account দিয়ে লগইন করুন।");
+      }
+      const token = await auth.currentUser.getIdToken();
       const res = await fetch("/api/admin/settings/notifications", {
         method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
         credentials: "include",
       });
       const data = (await res.json().catch(() => ({}))) as {
