@@ -124,3 +124,29 @@ export async function PUT(request: Request, context: { params: Promise<{ product
     return NextResponse.json({ error: status === 404 ? "পণ্য পাওয়া যায়নি।" : status === 409 ? "SKU অন্য পণ্যে ব্যবহৃত হচ্ছে।" : status === 422 ? "অপেক্ষমাণ সংরক্ষিত স্টকের চেয়ে কম স্টক দেওয়া যাবে না।" : "পণ্য আপডেট করা যায়নি." }, { status });
   }
 }
+
+const ALLOWED_STATUSES = new Set(["draft", "active", "archived"]);
+
+export async function PATCH(request: Request, context: { params: Promise<{ productId: string }> }) {
+  try {
+    const admin = await verifyAdminRequest(request);
+    if (admin.role !== "super_admin" && admin.role !== "manager") return NextResponse.json({ error: "অনুমতি নেই।" }, { status: 403 });
+    const { productId } = await context.params;
+    let body: { status?: unknown };
+    try { body = (await request.json()) as { status?: unknown }; } catch { return NextResponse.json({ error: "অবৈধ product status।" }, { status: 422 }); }
+    const nextStatus = typeof body?.status === "string" ? body.status : "";
+    if (!ALLOWED_STATUSES.has(nextStatus)) return NextResponse.json({ error: "অবৈধ product status।" }, { status: 422 });
+    const { db } = getAdminServices();
+    const productRef = db.collection("products").doc(productId);
+    const snapshot = await productRef.get();
+    if (!snapshot.exists) return NextResponse.json({ error: "পণ্য পাওয়া যায়নি।" }, { status: 404 });
+    const previousStatus = snapshot.data()?.status ?? null;
+    await productRef.update({ status: nextStatus, updatedAt: FieldValue.serverTimestamp(), updatedBy: admin.uid });
+    await db.collection("auditLogs").add({ action: "catalog_product_status_updated", productId, status: nextStatus, previousStatus, actorUid: admin.uid, createdAt: FieldValue.serverTimestamp() });
+    return NextResponse.json({ id: productId, status: nextStatus });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const status = message === "UNAUTHENTICATED" ? 401 : message === "EMAIL_NOT_VERIFIED" ? 403 : 500;
+    return NextResponse.json({ error: status === 401 ? "সাইন ইন করুন।" : status === 403 ? "অনুমতি নেই।" : "পণ্যের স্ট্যাটাস আপডেট করা যায়নি।" }, { status });
+  }
+}
