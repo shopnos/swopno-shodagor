@@ -84,11 +84,8 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const discountPercent = regularPrice > unitPrice && regularPrice > 0
     ? Math.round(((regularPrice - unitPrice) / regularPrice) * 100)
     : 0;
-  const gallery = useMemo(() => {
-    const images = productType === "variable" && activeColor?.imageUrls.length
-      ? activeColor.imageUrls : product.imageUrls;
-    return images.length ? images : ["/placeholder-product.png"];
-  }, [product.imageUrls, productType, activeColor]);
+  const rawImages = productType === "variable" && activeColor?.imageUrls.length ? activeColor.imageUrls : product.imageUrls;
+  const gallery = rawImages.length ? rawImages : ["/placeholder-product.png"];
   const embedUrl = youtubeEmbed(product.videoUrl);
   const hostedVideo = Boolean(product.videoUrl && /\.(mp4|webm|mov)(?:$|[?#])/i.test(product.videoUrl));
   const hasVideo = Boolean(embedUrl || hostedVideo);
