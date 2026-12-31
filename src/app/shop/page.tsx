@@ -555,13 +555,13 @@ export default function ShopPage() {
             <nav className="flex items-center gap-4 text-[11px] font-semibold sm:text-xs">
               <Link
                 href="/order-tracking"
-                className="text-[#06452f] hover:underline dark:text-[#7ee0b4]"
+                className="shop-footer-link"
               >
                 অর্ডার ট্র্যাক
               </Link>
               <Link
                 href="/cart"
-                className="text-[#06452f] hover:underline dark:text-[#7ee0b4]"
+                className="shop-footer-link"
               >
                 কার্ট
               </Link>
