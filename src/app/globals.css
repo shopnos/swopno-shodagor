@@ -539,3 +539,176 @@ html[data-theme="dark"] .text-green-800 {
 html[data-theme="dark"] .text-red-700 {
   color: #fca5a5 !important;
 }
+/* ===== Concept A Visual Polish Pack (Build #635+) ===== */
+:root {
+  --price-color: #06452f;
+  --price-sale-color: #b42318;
+}
+
+html[data-theme="dark"] {
+--price-color: #f6df9a;
+--price-sale-color: #fbbf24;
+}
+
+/* Smart theme-aware product price color */
+.product-price {
+color: var(--price-color) !important;
+font-weight: 800;
+letter-spacing: -0.01em;
+}
+
+/* Color swatch readability & thumbnail preview */
+.color-swatches .image-swatch,
+.quick-checkout-sheet .image-swatch {
+display: inline-flex;
+align-items: center;
+gap: 0.45rem;
+padding: 0.35rem 0.65rem;
+border-radius: 9999px;
+border: 1.5px solid rgba(6, 69, 47, 0.22);
+background: #ffffff;
+color: #163026;
+font-size: 0.82rem;
+font-weight: 600;
+transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.color-swatches .image-swatch img,
+.quick-checkout-sheet .image-swatch img {
+width: 24px;
+height: 24px;
+border-radius: 9999px;
+object-fit: cover;
+border: 1px solid rgba(0, 0, 0, 0.12);
+flex-shrink: 0;
+}
+
+.color-swatches .image-swatch.selected,
+.quick-checkout-sheet .image-swatch.selected {
+border-color: #06452f;
+background: #edf7f1;
+color: #06452f;
+box-shadow: 0 0 0 2px rgba(217, 173, 69, 0.45);
+}
+
+.swatch-placeholder {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 24px;
+height: 24px;
+border-radius: 9999px;
+background: #06452f !important;
+color: #fbf7ef !important;
+font-size: 0.72rem;
+font-weight: 700;
+text-transform: uppercase;
+flex-shrink: 0;
+}
+
+html[data-theme="dark"] .color-swatches .image-swatch,
+html[data-theme="dark"] .quick-checkout-sheet .image-swatch {
+background: #142820;
+color: #f3f7f4;
+border-color: rgba(246, 223, 154, 0.28);
+}
+
+html[data-theme="dark"] .color-swatches .image-swatch.selected,
+html[data-theme="dark"] .quick-checkout-sheet .image-swatch.selected {
+background: #1b3a2e;
+border-color: #f6df9a;
+color: #f6df9a;
+}
+
+html[data-theme="dark"] .swatch-placeholder {
+background: #d9ad45 !important;
+color: #062b1d !important;
+}
+
+/* Move swatches cleanly below gallery image on product page */
+.product-gallery .color-swatches {
+margin-top: 1rem;
+padding: 0.85rem;
+border-radius: 14px;
+border: 1px solid rgba(6, 69, 47, 0.14);
+background: rgba(255, 255, 255, 0.75);
+}
+
+html[data-theme="dark"] .product-gallery .color-swatches {
+background: rgba(16, 36, 28, 0.75);
+border-color: rgba(246, 223, 154, 0.2);
+}
+
+/* Centered Quick Checkout Sheet on desktop so buttons never clip */
+@media (min-width: 768px) {
+.quick-checkout-backdrop {
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+padding: 1.5rem !important;
+}
+
+.quick-checkout-sheet {
+position: relative !important;
+inset: auto !important;
+width: min(560px, 100%) !important;
+max-height: 88vh !important;
+overflow-y: auto !important;
+border-radius: 20px !important;
+margin: auto !important;
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28) !important;
+}
+}
+
+/* Dark-mode review section contrast */
+html[data-theme="dark"] .product-reviews,
+html[data-theme="dark"] .product-reviews label,
+html[data-theme="dark"] .product-reviews p,
+html[data-theme="dark"] .product-reviews h2,
+html[data-theme="dark"] .product-reviews h3 {
+color: #f3f7f4 !important;
+}
+
+html[data-theme="dark"] .product-reviews form,
+html[data-theme="dark"] .product-reviews .review-card {
+background: #132920 !important;
+border-color: rgba(246, 223, 154, 0.2) !important;
+color: #f3f7f4 !important;
+}
+
+html[data-theme="dark"] .product-reviews input,
+html[data-theme="dark"] .product-reviews textarea,
+html[data-theme="dark"] .product-reviews select {
+background: #0d1f18 !important;
+color: #f3f7f4 !important;
+border-color: rgba(246, 223, 154, 0.25) !important;
+}
+
+/* Footer safe padding so floating theme/chat buttons never overlap policy text */
+footer {
+padding-bottom: 6.5rem !important;
+}
+
+/* Compact mobile buttons & shop filters */
+@media (max-width: 640px) {
+.shop-compact-btn {
+padding: 0.42rem 0.72rem !important;
+font-size: 0.78rem !important;
+min-height: 36px !important;
+border-radius: 10px !important;
+}
+
+.shop-compact-input,
+.shop-compact-select {
+padding: 0.48rem 0.65rem !important;
+font-size: 0.82rem !important;
+min-height: 38px !important;
+border-radius: 10px !important;
+}
+
+.hero-compact-btn {
+padding: 0.52rem 0.95rem !important;
+font-size: 0.84rem !important;
+border-radius: 11px !important;
+}
+}
