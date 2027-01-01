@@ -81,11 +81,11 @@ export function RoleOnboardingModal() {
       aria-labelledby="role-guide-title"
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-6 shadow-2xl"
+        className="max-h-[84vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-5 shadow-2xl"
         style={{
-          background: "var(--panel, #15231e)",
+          background: "var(--panel)",
           borderColor: "var(--gold, #d9ad45)",
-          color: "var(--ink, #f3f1ea)",
+          color: "var(--ink)",
         }}
       >
         <span
@@ -133,7 +133,7 @@ export function RoleOnboardingModal() {
         <button
           type="button"
           onClick={accept}
-          className="mt-6 w-full rounded-xl px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-95"
+          className="mt-4 w-full rounded-xl px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-95"
           style={{ background: "#06452f", border: "1px solid #d9ad45" }}
         >
           হ্যাঁ, বুঝেছি — কাজ শুরু করুন
