@@ -552,7 +552,7 @@ export default function ShopPage() {
                 ক্যাশ অন ডেলিভারি · ৩ দিনে রিটার্ন
               </p>
             </div>
-            <nav className="flex items-center gap-4 text-[11px] font-semibold sm:text-xs">
+           <nav className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2 text-[11px] font-semibold sm:text-xs"> 
               <Link
                 href="/order-tracking"
                 className="shop-footer-link"
@@ -564,7 +564,7 @@ export default function ShopPage() {
                 className="shop-footer-link"
               >
                 কার্ট
-              </Link>
+              </Link> <Link href="/account" className="shop-footer-link">অ্যাকাউন্ট</Link> <Link href="/about" className="shop-footer-link">আমাদের সম্পর্কে</Link> <Link href="/contact" className="shop-footer-link">যোগাযোগ</Link> <Link href="/return-policy" className="shop-footer-link">রিটার্ন নীতি</Link> <Link href="/privacy-policy" className="shop-footer-link">প্রাইভেসি পলিসি</Link> <Link href="/terms" className="shop-footer-link">শর্তাবলি</Link>
             </nav>
           </div>
         </footer>
