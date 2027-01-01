@@ -1479,3 +1479,15 @@ html[data-theme="dark"] .policy-link {
   color: #ffffff !important;
   text-decoration: underline;
 }
+/* 9. Theme-locked selected checkout payment method card */
+.checkout-payment-selected {
+  background: #eef8f2 !important;
+  border: 1.5px solid #06452f !important;
+  color: #163026 !important;
+}
+
+html[data-theme="dark"] .checkout-payment-selected {
+  background: #0f2a1f !important;
+  border: 1.5px solid #d9ad45 !important;
+  color: #f6df9a !important;
+}
