@@ -13,6 +13,7 @@ import type { Unsubscribe } from "firebase/auth";
 import { isFirebaseConfigured } from "@/lib/firebase/client";
 import { logout as firebaseLogout, subscribeToAuthenticatedUser } from "@/lib/firebase/auth";
 import type { AuthenticatedUser } from "@/types/auth";
+import { SiteAppearanceClient } from "@/components/storefront/site-appearance-client";
 
 type AuthContextValue = {
   user: AuthenticatedUser | null;
@@ -74,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, loading, error, handleLogout],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}<SiteAppearanceClient /></AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {
