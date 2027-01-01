@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect,  useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Product, ProductColor, ProductType, ProductSizeVariant } from "@/types/catalog";
 import { validateColorSizes } from "@/lib/catalog/validation";
 
@@ -27,13 +27,128 @@ const blankSize = (): ProductSizeVariant => ({
 const blankColor = (): ProductColor => ({
   id: crypto.randomUUID(), name: "", swatchImageUrl: "", imageUrls: [], price: 0, stockQuantity: 0, sizes: [blankSize()], sortOrder: 0,
 });
-const CUSTOM_CATEGORY_VALUE = "__custom__"; type StoreSubCategoryItem = { id?: string; name?: string }; type StoreCategoryItem = { id?: string; name?: string; parentId?: string | null; subCategories?: StoreSubCategoryItem[]; children?: StoreSubCategoryItem[] }; type CategoryOption = { id: string; name: string; subCategories: string[] };
+const CUSTOM_CATEGORY_VALUE = "__custom__";
+const DEFAULT_CATEGORIES = [
+  "Saree",
+  "Winter Wear",
+  "Women's Fashion",
+  "Men's Fashion",
+  "Kids",
+  "Home & Kitchen",
+  "Accessories",
+  "Lifestyle",
+];
+type StoreSubCategoryItem = { id?: string; name?: string };
+type StoreCategoryItem = { id?: string; name?: string; parentId?: string | null; subCategories?: StoreSubCategoryItem[]; children?: StoreSubCategoryItem[] };
+type StoreProductItem = { categoryName?: string; status?: string; isActive?: boolean };
+type CategoryOption = { id: string; name: string; subCategories: string[] };
+
 export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, initialProduct }: { onSave: (draft: ProductDraft) => Promise<void> | void; onUploadImage?: (file: File, folder?: string) => Promise<string>; onUploadVideo?: (file: File, folder?: string) => Promise<string>; initialProduct?: Product }) {
   const [name, setName] = useState(initialProduct?.name ?? "");
   const [categoryName, setCategoryName] = useState(initialProduct?.categoryName ?? "");
   const [shortDescription, setShortDescription] = useState(initialProduct?.shortDescription ?? "");
   const [description, setDescription] = useState(initialProduct?.description ?? "");
-  const [tagsText, setTagsText] = useState(initialProduct?.tags.join(", ") ?? ""); const [categories, setCategories] = useState<CategoryOption[]>([]); const [selectedMain, setSelectedMain] = useState(""); const [selectedSub, setSelectedSub] = useState(""); const [customCategory, setCustomCategory] = useState(""); useEffect(() => { let cancelled = false; fetch("/api/store/categories").then((res) => (res.ok ? res.json() : null)).then((data: unknown) => { if (cancelled || !data) return; const raw: StoreCategoryItem[] = Array.isArray(data) ? data : (typeof data === "object" && "categories" in data && Array.isArray((data as { categories: unknown }).categories) ? (data as { categories: StoreCategoryItem[] }).categories : (typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items) ? (data as { items: StoreCategoryItem[] }).items : [])); const mains = raw.filter((c) => !c.parentId && typeof c.name === "string" && c.name.trim()); const mapped: CategoryOption[] = mains.map((m, idx) => { const id = m.id ?? String(idx); const nested = [...(m.subCategories ?? []), ...(m.children ?? [])].map((s) => (s.name ?? "").trim()).filter(Boolean); const flat = raw.filter((c) => c.parentId && m.id && c.parentId === m.id && typeof c.name === "string" && c.name.trim()).map((c) => (c.name ?? "").trim()); const subCategories = Array.from(new Set([...nested, ...flat])); return { id, name: (m.name ?? "").trim(), subCategories }; }); setCategories(mapped); const initial = (initialProduct?.categoryName ?? "").trim(); if (initial) { const parts = initial.split(">").map((p) => p.trim()).filter(Boolean); const match = mapped.find((c) => c.name === parts[0]); if (match) { setSelectedMain(match.name); if (parts[1] && match.subCategories.includes(parts[1])) { setSelectedSub(parts[1]); } else if (parts[1]) { setSelectedMain(CUSTOM_CATEGORY_VALUE); setCustomCategory(initial); } } else { setSelectedMain(CUSTOM_CATEGORY_VALUE); setCustomCategory(initial); } } }).catch(() => {}); return () => { cancelled = true; }; }, [initialProduct?.categoryName]); const activeCategoryObj = useMemo(() => categories.find((c) => c.name === selectedMain), [categories, selectedMain]);
+  const [tagsText, setTagsText] = useState(initialProduct?.tags.join(", ") ?? "");
+  const [categories, setCategories] = useState<CategoryOption[]>(() =>
+    DEFAULT_CATEGORIES.map((c, idx) => ({ id: `default-${idx}`, name: c, subCategories: [] }))
+  );
+  const [selectedMain, setSelectedMain] = useState("");
+  const [selectedSub, setSelectedSub] = useState("");
+  const [customCategory, setCustomCategory] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadCategories() {
+      const mergedMap = new Map<string, CategoryOption>();
+      const ensureCategory = (rawName: string, idHint?: string) => {
+        const clean = rawName.trim();
+        if (!clean) return null;
+        const key = clean.toLowerCase();
+        const existing = mergedMap.get(key);
+        if (existing) return existing;
+        const created: CategoryOption = { id: idHint ?? `cat-${key}`, name: clean, subCategories: [] };
+        mergedMap.set(key, created);
+        return created;
+      };
+
+      DEFAULT_CATEGORIES.forEach((c, idx) => ensureCategory(c, `default-${idx}`));
+
+      const [catRes, prodRes] = await Promise.allSettled([
+        fetch("/api/store/categories").then((res) => (res.ok ? res.json() : null)),
+        fetch("/api/store/products").then((res) => (res.ok ? res.json() : null)),
+      ]);
+
+      if (cancelled) return;
+
+      if (catRes.status === "fulfilled" && catRes.value) {
+        const data: unknown = catRes.value;
+        const raw: StoreCategoryItem[] = Array.isArray(data)
+          ? data
+          : typeof data === "object" && "categories" in data && Array.isArray((data as { categories: unknown }).categories)
+            ? (data as { categories: StoreCategoryItem[] }).categories
+            : typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items)
+              ? (data as { items: StoreCategoryItem[] }).items
+              : [];
+        const mains = raw.filter((c) => !c.parentId && typeof c.name === "string" && c.name.trim());
+        mains.forEach((m, idx) => {
+          const entry = ensureCategory(m.name ?? "", m.id ?? String(idx));
+          if (!entry) return;
+          const nested = [...(m.subCategories ?? []), ...(m.children ?? [])].map((s) => (s.name ?? "").trim()).filter(Boolean);
+          const flat = raw
+            .filter((c) => c.parentId && m.id && c.parentId === m.id && typeof c.name === "string" && c.name.trim())
+            .map((c) => (c.name ?? "").trim());
+          entry.subCategories = Array.from(new Set([...entry.subCategories, ...nested, ...flat]));
+        });
+      }
+
+      if (prodRes.status === "fulfilled" && prodRes.value) {
+        const data: unknown = prodRes.value;
+        const rawProducts: StoreProductItem[] = Array.isArray(data)
+          ? data
+          : typeof data === "object" && "products" in data && Array.isArray((data as { products: unknown }).products)
+            ? (data as { products: StoreProductItem[] }).products
+            : typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items)
+              ? (data as { items: StoreProductItem[] }).items
+              : [];
+        rawProducts.forEach((p) => {
+          if (p.isActive === false || p.status === "draft" || p.status === "archived") return;
+          const rawCat = typeof p.categoryName === "string" ? p.categoryName.trim() : "";
+          if (!rawCat) return;
+          const parts = rawCat.split(">").map((part) => part.trim()).filter(Boolean);
+          if (!parts.length) return;
+          const entry = ensureCategory(parts[0]);
+          if (entry && parts[1] && !entry.subCategories.includes(parts[1])) {
+            entry.subCategories = [...entry.subCategories, parts[1]];
+          }
+        });
+      }
+
+      const merged = Array.from(mergedMap.values());
+      setCategories(merged);
+
+      const initial = (initialProduct?.categoryName ?? "").trim();
+      if (initial) {
+        const parts = initial.split(">").map((p) => p.trim()).filter(Boolean);
+        const match = merged.find((c) => c.name === parts[0]);
+        if (match) {
+          setSelectedMain(match.name);
+          if (parts[1] && match.subCategories.includes(parts[1])) {
+            setSelectedSub(parts[1]);
+          } else if (parts[1]) {
+            setSelectedMain(CUSTOM_CATEGORY_VALUE);
+            setCustomCategory(initial);
+          }
+        } else {
+          setSelectedMain(CUSTOM_CATEGORY_VALUE);
+          setCustomCategory(initial);
+        }
+      }
+    }
+    loadCategories().catch(() => {});
+    return () => { cancelled = true; };
+  }, [initialProduct?.categoryName]);
+
+  const activeCategoryObj = useMemo(() => categories.find((c) => c.name === selectedMain), [categories, selectedMain]);
   const [productType, setProductType] = useState<ProductType>(initialProduct?.productType ?? "simple");
   const [sku, setSku] = useState(initialProduct?.sku ?? "");
   const [price, setPrice] = useState(initialProduct?.price ?? 0);
@@ -92,7 +207,9 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
     <form className="admin-product-form" onSubmit={submit}>
       <h1>{initialProduct ? "পণ্য সম্পাদনা" : "নতুন পণ্য যোগ করুন"}</h1>
       <label>পণ্যের নাম<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
-            <label>ক্যাটাগরি<select value={selectedMain} onChange={(e) => { const v = e.target.value; setSelectedMain(v); setSelectedSub(""); setCategoryName(v === CUSTOM_CATEGORY_VALUE ? customCategory : v); }}><option value="">ক্যাটাগরি নির্বাচন করুন</option>{categories.map((c) => (<option key={c.id} value={c.name}>{c.name}</option>))}<option value={CUSTOM_CATEGORY_VALUE}>অন্যান্য (নিজে লিখুন)</option></select></label>{selectedMain === CUSTOM_CATEGORY_VALUE && (<label>কাস্টম ক্যাটাগরির নাম<input value={customCategory} onChange={(e) => { setCustomCategory(e.target.value); setCategoryName(e.target.value); }} placeholder="যেমন স্মার্টফোন" /></label>)}{activeCategoryObj && activeCategoryObj.subCategories.length > 0 && (<label>সাব-ক্যাটাগরি<select value={selectedSub} onChange={(e) => { const v = e.target.value; setSelectedSub(v); setCategoryName(v ? `${selectedMain} > ${v}` : selectedMain); }}><option value="">সাব-ক্যাটাগরি নির্বাচন করুন (ঐচ্ছিক)</option>{activeCategoryObj.subCategories.map((sub) => (<option key={sub} value={sub}>{sub}</option>))}</select></label>)}
+      <label>ক্যাটাগরি<select value={selectedMain} onChange={(e) => { const v = e.target.value; setSelectedMain(v); setSelectedSub(""); setCategoryName(v === CUSTOM_CATEGORY_VALUE ? customCategory : v); }}><option value="">ক্যাটাগরি নির্বাচন করুন</option>{categories.map((c) => (<option key={c.id} value={c.name}>{c.name}</option>))}<option value={CUSTOM_CATEGORY_VALUE}>অন্যান্য (নিজে লিখুন)</option></select></label>
+      {selectedMain === CUSTOM_CATEGORY_VALUE && (<label>কাস্টম ক্যাটাগরির নাম<input value={customCategory} onChange={(e) => { setCustomCategory(e.target.value); setCategoryName(e.target.value); }} placeholder="যেমন স্মার্টফোন" /></label>)}
+      {activeCategoryObj && activeCategoryObj.subCategories.length > 0 && (<label>সাব-ক্যাটাগরি<select value={selectedSub} onChange={(e) => { const v = e.target.value; setSelectedSub(v); setCategoryName(v ? `${selectedMain} > ${v}` : selectedMain); }}><option value="">সাব-ক্যাটাগরি নির্বাচন করুন (ঐচ্ছিক)</option>{activeCategoryObj.subCategories.map((sub) => (<option key={sub} value={sub}>{sub}</option>))}</select></label>)}
       <label>শর্ট ডেস্ক্রিপশন / সংক্ষিপ্ত বিবরণ<textarea value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} rows={3} maxLength={300} placeholder="পণ্যের সংক্ষিপ্ত পরিচিতি" /></label>
       <label>ফুল ডেস্ক্রিপশন / বিস্তারিত বিবরণ<textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={7} maxLength={10000} placeholder="পণ্যের বৈশিষ্ট্য, উপাদান, ব্যবহারবিধি ও অন্যান্য বিস্তারিত তথ্য" /></label>
       <label>ট্যাগ (কমা দিয়ে আলাদা করুন)<input value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="Samsung, Smartphone, Android" /></label>
