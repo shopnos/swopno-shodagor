@@ -2,60 +2,89 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "শর্তাবলী",
-  description: "সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এর ব্যবহারের শর্তাবলী — অর্ডার, মূল্য, ডেলিভারি ও বাতিল নিয়ম।",
-};
-
-const cardStyle = {
-  backgroundColor: "#ffffff",
-  border: "1px solid rgba(6, 69, 47, 0.14)",
-  borderRadius: "16px",
+  title: "শর্তাবলী (Terms & Conditions) | সিয়াবাহ ইয়াসমিন",
 };
 
 export default function TermsPage() {
   return (
-    <main style={{ backgroundColor: "var(--cream, #fbf7ef)", color: "var(--ink, #17211b)" }} className="min-h-screen px-4 py-10 sm:px-6">
+    <main className="policy-page px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <Link href="/" style={{ color: "var(--green, #06452f)" }} className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
-            ← হোমে ফিরে যান
-          </Link>
-          <span style={{ backgroundColor: "var(--green2, #0d5c40)", color: "var(--cream, #fbf7ef)" }} className="rounded-full px-3 py-1 text-xs font-medium">
-            সিয়াবাহ ইয়াসমিন
-          </span>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <Link href="/" className="policy-link">← সিয়াবাহ ইয়াসমিন</Link>
+          <Link href="/shop" className="policy-link">শপে যান →</Link>
         </div>
 
-        <article style={cardStyle} className="p-6 shadow-sm sm:p-10">
-          <h1 style={{ color: "var(--green, #06452f)" }} className="text-2xl font-bold tracking-tight sm:text-3xl">
-            শর্তাবলী
+        <article className="policy-card p-6 sm:p-8">
+          <h1 className="policy-heading text-2xl font-bold sm:text-3xl">
+            শর্তাবলী (Terms &amp; Conditions)
           </h1>
-          <div style={{ backgroundColor: "var(--gold, #c9a227)" }} className="mt-3 mb-6 h-1 w-16 rounded-full" />
-
-          <p className="mb-6 text-sm leading-7 text-neutral-700 sm:text-base">
-            সিয়াবাহ ইয়াসমিন (Siyabah Yasmin) ওয়েবসাইট ব্যবহার ও অর্ডার করার মাধ্যমে আপনি নিচের শর্তাবলীতে সম্মত হচ্ছেন।
+          <p className="policy-muted mt-3 text-sm leading-7">
+            সিয়াবাহ ইয়াসমিন (Siyabah Yasmin) ওয়েবসাইটে আপনাকে স্বাগতম। আমাদের ওয়েবসাইট ব্যবহার বা যেকোনো পণ্য অর্ডার করার আগে অনুগ্রহ করে নিচের শর্তাবলীগুলো সতর্কতার সাথে পড়ুন। ওয়েবসাইট ব্যবহার এবং অর্ডার সম্পন্ন করার মাধ্যমে আপনি আমাদের শর্তাবলীতে সম্মতি প্রদান করছেন।
           </p>
 
-          <section className="space-y-6 text-sm leading-7 text-neutral-800 sm:text-base">
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">১. অর্ডার ও নিশ্চিতকরণ</h2>
-              <p>ওয়েবসাইটে প্রদত্ত সকল অর্ডার স্টক প্রাপ্যতা ও তথ্য যাচাই সাপেক্ষে নিশ্চিত করা হয়। সঠিক নাম, মোবাইল নম্বর এবং পূর্ণ ঠিকানা প্রদান করা গ্রাহকের দায়িত্ব।</p>
-            </div>
-
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">২. মূল্য ও পেমেন্ট</h2>
-              <p>পণ্যের প্রদর্শিত মূল্য যেকোনো সময় পরিবর্তন হতে পারে, তবে নিশ্চিতকৃত অর্ডারের ক্ষেত্রে অর্ডারের সময়ের মূল্যই প্রযোজ্য হবে। নির্ধারিত ডেলিভারি চার্জ অর্ডার সারাংশে স্পষ্টভাবে উল্লেখ থাকে।</p>
-            </div>
-
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">৩. ডেলিভারি নিয়ম</h2>
-              <p>ঢাকার ভেতরে ও বাইরে কুরিয়ার সেবার মাধ্যমে পণ্য ডেলিভারি করা হয়। অবস্থান, কুরিয়ার সময়সূচি ও অনিবার্য পরিস্থিতির কারণে ডেলিভারির সময়ে কিছুটা পরিবর্তন হতে পারে।</p>
-            </div>
-
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">৪. অর্ডার বাতিল নিয়ম</h2>
-              <p>পণ্য ডিসপ্যাচ বা কুরিয়ারে হস্তান্তরের আগেই আপনি আমাদের সাথে যোগাযোগ করে অর্ডার বাতিল করতে পারবেন। অযৌক্তিক বা ভুয়া অর্ডার বাতিল করার অধিকার সিয়াবাহ ইয়াসমিন সংরক্ষণ করে।</p>
-            </div>
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">১. অ্যাকাউন্ট ও ব্যবহারকারীর দায়বদ্ধতা</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li>ওয়েবসাইটে অর্ডার করার জন্য সঠিক নাম, ঠিকানা ও সচল মোবাইল নম্বর প্রদান করা বাধ্যতামূলক।</li>
+              <li>ভুল তথ্য প্রদানের কারণে ডেলিভারি বিলম্বিত বা বাতিল হলে তার দায় সিয়াবাহ ইয়াসমিন বহন করবে না।</li>
+            </ul>
           </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">২. পণ্য ও মূল্য নির্ধারণ নীতি</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li>ওয়েবসাইটে প্রদর্শিত পণ্যের মূল্য এবং বিবরণ যেকোনো সময় পূর্বঘোষণা ছাড়াই পরিবর্তন হতে পারে।</li>
+              <li>পণ্য স্টকে না থাকলে বা অনাকাঙ্ক্ষিত কোনো কারিগরি ভুলের কারণে অর্ডার বাতিল করার অধিকার আমরা সংরক্ষণ করি।</li>
+            </ul>
+          </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">৩. অর্ডার ও পেমেন্ট</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li>আমরা ক্যাশ অন ডেলিভারি (Cash on Delivery) এবং অনলাইন পেমেন্ট (বিকাশ/নগদ) গ্রহণ করি।</li>
+              <li>অগ্রিম পেমেন্টের ক্ষেত্রে ট্রানজেকশন তথ্য যাচাই-বাছাইয়ের পর অর্ডার চূড়ান্ত করা হবে।</li>
+            </ul>
+          </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">৪. ডেলিভারি ও পণ্য চেক</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li>অর্ডার পাওয়ার পর সর্বোচ্চ ৪৮ ঘণ্টার মধ্যে কুরিয়ারে বুকিং করা হয় এবং সাধারণ অবস্থায় ৫–৬ কর্মদিবসের মধ্যে ডেলিভারি সম্পন্ন হয়।</li>
+              <li><strong>কুরিয়ার ম্যানের সামনে পণ্য চেক:</strong> কাস্টমারকে অবশ্যই কুরিয়ার প্রতিনিধির উপস্থিতিতে প্যাকেট খুলে পণ্য চেক করে নিতে হবে। কোনো ত্রুটি থাকলে তৎক্ষণাৎ ফেরত দিতে হবে।</li>
+            </ul>
+          </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">৫. রিটার্ন ও রিফান্ড</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li>পণ্য ব্যবহারের পর বা ধোয়ার পর কোনো রিটার্ন বা এক্সচেঞ্জ গ্রহণযোগ্য হবে না।</li>
+              <li>ইলেকট্রনিক্স ও গ্যাজেট আইটেমের ক্ষেত্রে রিটার্ন করার জন্য আসল মোড়ক/প্যাকেজিং অক্ষত রাখা বাধ্যতামূলক।</li>
+              <li>ইচ্ছাকৃতভাবে পণ্য রিসিভ না করলে কাস্টমারকে ডেলিভারি চার্জ বহন করতে হবে।</li>
+            </ul>
+          </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">৬. শর্তাবলী পরিবর্তন</h2>
+            <p className="policy-muted text-sm leading-7">
+              সিয়াবাহ ইয়াসমিন যেকোনো সময় কোনো পূর্বঘোষণা ছাড়াই এই শর্তাবলী পরিবর্তন বা পরিমার্জন করার পূর্ণ অধিকার রাখে।
+            </p>
+          </section>
+
+          <section className="policy-item-card mt-6 rounded-xl p-4 text-sm leading-7">
+            <h2 className="policy-heading font-bold">যোগাযোগের তথ্য</h2>
+            <ul className="policy-muted mt-2 space-y-1">
+              <li>মোবাইল / WhatsApp: <a className="policy-link" href="tel:01313112216">01313112216</a></li>
+              <li>ইমেইল: <a className="policy-link" href="mailto:shopnosodagor@gmail.com">shopnosodagor@gmail.com</a></li>
+              <li>ঠিকানা: H-717, Road-1, Chandrima Uddan, Mohammadpur, Dhaka-1207</li>
+            </ul>
+          </section>
+
+          <nav className="mt-7 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--border)] pt-4 text-xs">
+            <Link href="/about" className="policy-link">আমাদের সম্পর্কে</Link>
+            <Link href="/contact" className="policy-link">যোগাযোগ</Link>
+            <Link href="/return-policy" className="policy-link">রিটার্ন পলিসি</Link>
+            <Link href="/privacy-policy" className="policy-link">প্রাইভেসি পলিসি</Link>
+          </nav>
         </article>
       </div>
     </main>
