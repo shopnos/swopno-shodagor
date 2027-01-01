@@ -13,7 +13,6 @@ export async function GET(request: Request) {
     const { db } = getAdminServices();
     const snapshot = await db.collection("orders")
       .where("status", "in", ["pending", "processing", "shipped"])
-      .orderBy("createdAt", "desc")
       .limit(200)
       .get();
     const orders = snapshot.docs.map((doc) => {
@@ -30,6 +29,10 @@ export async function GET(request: Request) {
         createdAt: data.createdAt?.toDate?.()?.toISOString?.() ?? null,
         note: data.note ?? "",
       };
+    }).sort((a, b) => {
+      const ta = a.createdAt ? Date.parse(a.createdAt) : 0;
+      const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
+      return tb - ta;
     });
     return NextResponse.json({ orders });
   } catch (error) {
