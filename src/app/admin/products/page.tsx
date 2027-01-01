@@ -115,11 +115,11 @@ export default function AdminProductsPage() {
   }, [loading, user]);
 
   if (loading || !user) {
-    return <main className="grid min-h-screen place-items-center bg-[#f7f5ef] p-6 text-[#172c27]">অ্যাকাউন্ট যাচাই হচ্ছে...</main>;
+    return <main className="grid min-h-screen place-items-center p-6" style={{ background: "var(--bg)", color: "var(--ink)" }}>অ্যাকাউন্ট যাচাই হচ্ছে...</main>;
   }
 
   if (user.role !== "super_admin" && user.role !== "manager") {
-    return <main className="min-h-screen bg-[#f7f5ef] p-6 text-[#172c27]"><section className="mx-auto max-w-xl rounded-2xl bg-white p-6"><h1 className="text-xl font-bold">প্রবেশাধিকার নেই</h1><p className="mt-2 text-sm">পণ্যের তালিকা দেখতে Super Admin অথবা Manager অনুমতি প্রয়োজন।</p><Link className="mt-5 inline-block text-sm font-semibold text-[#0b6844]" href="/account">অ্যাকাউন্টে ফিরে যান</Link></section></main>;
+    return <main className="min-h-screen p-6" style={{ background: "var(--bg)", color: "var(--ink)" }}><section className="mx-auto max-w-xl rounded-2xl border p-6" style={{ background: "var(--panel)", borderColor: "var(--line)", color: "var(--ink)" }}><h1 className="text-xl font-bold">প্রবেশাধিকার নেই</h1><p className="mt-2 text-sm">পণ্যের তালিকা দেখতে Super Admin অথবা Manager অনুমতি প্রয়োজন।</p><Link className="mt-5 inline-block text-sm font-semibold text-[#0b6844]" href="/account">অ্যাকাউন্টে ফিরে যান</Link></section></main>;
   }
 
   const draftCount = products.filter((item) => item.status === "draft").length;
@@ -136,13 +136,13 @@ export default function AdminProductsPage() {
   });
 
   return (
-    <main className="min-h-screen bg-[#f7f5ef] px-4 py-7 text-[#172c27]">
+    <main className="min-h-screen px-4 py-7" style={{ background: "var(--bg)", color: "var(--ink)" }}>
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link href="/account" className="text-sm font-semibold text-[#0b6844]">← অ্যাকাউন্ট</Link>
             <h1 className="mt-3 text-2xl font-bold">পণ্য ব্যবস্থাপনা</h1>
-            <p className="mt-1 text-sm text-[#617169]">সর্বশেষ ১০০টি পণ্য। নতুন পণ্য যোগ করলে সেটি Draft হিসেবে থাকবে।</p>
+            <p className="mt-1 text-sm " style={{ color: "var(--muted)" }}>সর্বশেষ ১০০টি পণ্য। নতুন পণ্য যোগ করলে সেটি Draft হিসেবে থাকবে।</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {draftCount > 0 && (
@@ -150,7 +150,7 @@ export default function AdminProductsPage() {
                 {publishingAll ? "প্রকাশ হচ্ছে..." : "সব Draft প্রকাশ করুন"}
               </button>
             )}
-            <button type="button" onClick={() => void loadProducts()} disabled={busy || publishingAll} className="rounded-lg border border-[#cbd8cf] bg-white px-4 py-3 text-sm font-semibold disabled:opacity-50">রিফ্রেশ</button>
+            <button type="button" onClick={() => void loadProducts()} disabled={busy || publishingAll} className="rounded-lg border px-4 py-3 text-sm font-semibold disabled:opacity-50" style={{ background: "var(--panel)", borderColor: "var(--line)", color: "var(--ink)" }}>রিফ্রেশ</button>
             <Link href="/admin/products/new" className="rounded-lg bg-[#06452f] px-4 py-3 text-sm font-semibold text-white">+ নতুন পণ্য</Link>
           </div>
         </div>
@@ -171,19 +171,19 @@ export default function AdminProductsPage() {
           </select>
           <span className="text-xs font-semibold" style={{ color: "var(--ink)" }}>মোট: {filteredProducts.length.toLocaleString("bn-BD")}টি</span>
         </div>
-        <section className="mt-4 overflow-hidden rounded-2xl bg-white shadow-sm">
-          {busy ? <p className="p-6 text-sm text-[#617169]">পণ্যের তালিকা লোড হচ্ছে...</p> :
-            products.length === 0 ? <div className="p-8 text-center"><h2 className="font-semibold">এখনো কোনো পণ্য পাওয়া যায়নি</h2><p className="mt-2 text-sm text-[#617169]">প্রথম পণ্যটি যোগ করতে “নতুন পণ্য” বাটনে চাপ দিন।</p></div> :
+        <section className="mt-4 overflow-hidden rounded-2xl border shadow-sm" style={{ background: "var(--panel)", borderColor: "var(--line)", color: "var(--ink)" }}>
+          {busy ? <p className="p-6 text-sm " style={{ color: "var(--muted)" }}>পণ্যের তালিকা লোড হচ্ছে...</p> :
+            products.length === 0 ? <div className="p-8 text-center"><h2 className="font-semibold">এখনো কোনো পণ্য পাওয়া যায়নি</h2><p className="mt-2 text-sm " style={{ color: "var(--muted)" }}>প্রথম পণ্যটি যোগ করতে “নতুন পণ্য” বাটনে চাপ দিন।</p></div> :
             <div className="divide-y divide-[#edf1ed]">
-              {filteredProducts.length === 0 ? <div className="p-8 text-center text-sm text-[#617169]">ফিল্টারের সাথে মিলছে এমন কোনো পণ্য পাওয়া যায়নি।</div> : filteredProducts.map((product) => (
+              {filteredProducts.length === 0 ? <div className="p-8 text-center text-sm " style={{ color: "var(--muted)" }}>ফিল্টারের সাথে মিলছে এমন কোনো পণ্য পাওয়া যায়নি।</div> : filteredProducts.map((product) => (
                 <article key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-semibold">{product.name}</h2>
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${product.status === "active" ? "bg-green-50 text-green-800" : product.status === "archived" ? "bg-slate-100 text-slate-700" : "bg-amber-50 text-amber-800"}`}>{statusLabel(product.status)}</span>
                     </div>
-                    <p className="mt-1 break-all text-xs text-[#75827a]">ID: {product.id}</p>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#53645b]">
+                    <p className="mt-1 break-all text-xs " style={{ color: "var(--muted)" }}>ID: {product.id}</p>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm " style={{ color: "var(--muted)" }}>
                       <span>{product.productType === "simple" ? "Simple" : "Variable"}</span>
                       {product.productType === "simple" && <span>SKU: {product.sku || "—"}</span>}
                       {product.productType === "simple" && <span>মূল্য: {money(product.salePrice ?? product.price)}</span>}
@@ -207,7 +207,7 @@ export default function AdminProductsPage() {
             </div>
           }
         </section>
-        <p className="mt-3 text-xs text-[#75827a]">নিরাপত্তার জন্য এই তালিকা সার্ভার-সাইড Admin SDK দিয়ে লোড হয়। Firestore-এর সাধারণ client read permission পরিবর্তন করা হয়নি।</p>
+        <p className="mt-3 text-xs " style={{ color: "var(--muted)" }}>নিরাপত্তার জন্য এই তালিকা সার্ভার-সাইড Admin SDK দিয়ে লোড হয়। Firestore-এর সাধারণ client read permission পরিবর্তন করা হয়নি।</p>
       </div>
     </main>
   );
