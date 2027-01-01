@@ -19,7 +19,7 @@ import {
   validateContactSettings,
   type ContactSettings,
 } from "@/lib/server/contact-settings";
-
+import { HeaderAuthLink } from "@/components/storefront/header-auth-link";
 export const dynamic = "force-dynamic";
 
 type PopularProductItem = {
@@ -403,7 +403,7 @@ export default async function HomePage() {
           <div className="header-actions-group">
             <Link className="header-pill" href="/cart">কার্ট</Link>
             <Link className="header-pill" href="/order-tracking"><span className="sm:hidden">ট্র্যাক</span><span className="hidden sm:inline">অর্ডার ট্র্যাক</span></Link>
-            <Link className="header-pill header-pill-primary" href="/account">লগইন</Link>
+            <HeaderAuthLink />
             <Link className="header-action hidden sm:inline-flex" href="/shop">শপিং <span>↗</span></Link>
           </div>
         </div>
