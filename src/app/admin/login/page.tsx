@@ -309,15 +309,15 @@ export default function AdminLoginPage() {
 
         {mode === "login" ? (
           <form onSubmit={(e) => void handleLogin(e)} className="mt-5 space-y-4">
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium">ইমেইল</span>
+            <label className="block text-sm" style={{ color: "var(--ink)" }}>
+              <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>ইমেইল</span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="staff@example.com"
-                className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none"
+                className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none placeholder:opacity-60"
                 style={{
                   background: "var(--bg)",
                   borderColor: "var(--line)",
@@ -325,15 +325,15 @@ export default function AdminLoginPage() {
                 }}
               />
             </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium">পাসওয়ার্ড</span>
+            <label className="block text-sm" style={{ color: "var(--ink)" }}>
+              <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>পাসওয়ার্ড</span>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="কমপক্ষে ৬ অক্ষর"
-                className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none"
+                className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none placeholder:opacity-60"
                 style={{
                   background: "var(--bg)",
                   borderColor: "var(--line)",
@@ -354,15 +354,15 @@ export default function AdminLoginPage() {
           <form onSubmit={(e) => void handleApply(e)} className="mt-5 space-y-3.5">
             {!user && (
               <>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium">পূর্ণ নাম</span>
+                <label className="block text-sm" style={{ color: "var(--ink)" }}>
+                  <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>পূর্ণ নাম</span>
                   <input
                     type="text"
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="আপনার নাম"
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none placeholder:opacity-60"
                     style={{
                       background: "var(--bg)",
                       borderColor: "var(--line)",
@@ -370,15 +370,15 @@ export default function AdminLoginPage() {
                     }}
                   />
                 </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium">ইমেইল</span>
+                <label className="block text-sm" style={{ color: "var(--ink)" }}>
+                  <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>ইমেইল</span>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="your@email.com"
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none placeholder:opacity-60"
                     style={{
                       background: "var(--bg)",
                       borderColor: "var(--line)",
@@ -386,8 +386,8 @@ export default function AdminLoginPage() {
                     }}
                   />
                 </label>
-                <label className="block text-sm">
-                  <span className="mb-1 block font-medium">পাসওয়ার্ড</span>
+                <label className="block text-sm" style={{ color: "var(--ink)" }}>
+                  <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>পাসওয়ার্ড</span>
                   <input
                     type="password"
                     required
@@ -395,7 +395,7 @@ export default function AdminLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="কমপক্ষে ৬ অক্ষর"
-                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                    className="w-full rounded-lg border px-3 py-2 text-sm outline-none placeholder:opacity-60"
                     style={{
                       background: "var(--bg)",
                       borderColor: "var(--line)",
@@ -405,12 +405,12 @@ export default function AdminLoginPage() {
                 </label>
               </>
             )}
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium">আবেদিত ভূমিকা</span>
+            <label className="block text-sm" style={{ color: "var(--ink)" }}>
+              <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>আবেদিত ভূমিকা</span>
               <select
                 value={requestedRole}
                 onChange={(e) => setRequestedRole(e.target.value as "packer" | "manager")}
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                className="w-full rounded-lg border px-3 py-2 text-sm outline-none placeholder:opacity-60"
                 style={{
                   background: "var(--bg)",
                   borderColor: "var(--line)",
@@ -421,14 +421,14 @@ export default function AdminLoginPage() {
                 <option value="manager">Manager (অর্ডার, পণ্য ও POS)</option>
               </select>
             </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium">সংক্ষিপ্ত নোট (ঐচ্ছিক)</span>
+            <label className="block text-sm" style={{ color: "var(--ink)" }}>
+              <span className="mb-1 block font-medium" style={{ color: "var(--ink)" }}>সংক্ষিপ্ত নোট (ঐচ্ছিক)</span>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="যেমন: মোবাইল নম্বর বা পরিচয়"
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none"
+                className="w-full rounded-lg border px-3 py-2 text-sm outline-none placeholder:opacity-60"
                 style={{
                   background: "var(--bg)",
                   borderColor: "var(--line)",
