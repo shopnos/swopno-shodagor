@@ -394,7 +394,7 @@ export default async function HomePage() {
       <header className="site-header site-header-luxury">
         <div className="site-header-top">
           <Link className="brand" href="/" aria-label={storeName + " হোম"}>
-            {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
+            {settings.compactLogoUrl && <img className="brand-mark sy-flex-logo" src={settings.compactLogoUrl} alt="" />}
             <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
           </Link>
           <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
@@ -595,7 +595,7 @@ export default async function HomePage() {
         <div className="luxury-footer-grid">
           <div className="luxury-footer-brand">
             <Link className="brand footer-brand" href="/">
-              {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
+              {settings.compactLogoUrl && <img className="brand-mark sy-flex-logo" src={settings.compactLogoUrl} alt="" />}
               <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
             </Link>
             {footerTagline && <p className="luxury-footer-desc">{footerTagline}</p>}
