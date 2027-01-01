@@ -2,60 +2,71 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "গোপনীয়তা নীতি",
-  description: "সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এর গোপনীয়তা নীতি — অর্ডার তথ্য, কুকিজ/পিক্সেল ও ডেটা সুরক্ষা।",
-};
-
-const cardStyle = {
-  backgroundColor: "#ffffff",
-  border: "1px solid rgba(6, 69, 47, 0.14)",
-  borderRadius: "16px",
+  title: "গোপনীয়তা নীতি (Privacy Policy) | সিয়াবাহ ইয়াসমিন",
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <main style={{ backgroundColor: "var(--cream, #fbf7ef)", color: "var(--ink, #17211b)" }} className="min-h-screen px-4 py-10 sm:px-6">
+    <main className="policy-page px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <Link href="/" style={{ color: "var(--green, #06452f)" }} className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
-            ← হোমে ফিরে যান
-          </Link>
-          <span style={{ backgroundColor: "var(--green2, #0d5c40)", color: "var(--cream, #fbf7ef)" }} className="rounded-full px-3 py-1 text-xs font-medium">
-            সিয়াবাহ ইয়াসমিন
-          </span>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <Link href="/" className="policy-link">← সিয়াবাহ ইয়াসমিন</Link>
+          <Link href="/shop" className="policy-link">শপে যান →</Link>
         </div>
 
-        <article style={cardStyle} className="p-6 shadow-sm sm:p-10">
-          <h1 style={{ color: "var(--green, #06452f)" }} className="text-2xl font-bold tracking-tight sm:text-3xl">
-            গোপনীয়তা নীতি
+        <article className="policy-card p-6 sm:p-8">
+          <h1 className="policy-heading text-2xl font-bold sm:text-3xl">
+            গোপনীয়তা নীতি (Privacy Policy)
           </h1>
-          <div style={{ backgroundColor: "var(--gold, #c9a227)" }} className="mt-3 mb-6 h-1 w-16 rounded-full" />
-
-          <p className="mb-6 text-sm leading-7 text-neutral-700 sm:text-base">
-            সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এ আপনার ব্যক্তিগত তথ্যের গোপনীয়তা ও নিরাপত্তা আমাদের কাছে অত্যন্ত গুরুত্বপূর্ণ। এই নীতিমালায় আমরা কীভাবে আপনার তথ্য সংগ্রহ, ব্যবহার ও সুরক্ষিত রাখি তা ব্যাখ্যা করা হয়েছে।
+          <p className="policy-muted mt-3 text-sm leading-7">
+            সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এ আপনার ব্যক্তিগত তথ্যের সুরক্ষাকে আমরা সর্বোচ্চ গুরুত্ব প্রদান করি।
+            আমাদের ওয়েবসাইট ব্যবহার করার মাধ্যমে আপনি আমাদের এই গোপনীয়তা নীতি মেনে নিচ্ছেন।
           </p>
 
-          <section className="space-y-6 text-sm leading-7 text-neutral-800 sm:text-base">
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">১. অর্ডার ও গ্রাহক তথ্য</h2>
-              <p>অর্ডার প্রক্রিয়াকরণ, ডেলিভারি নিশ্চিতকরণ এবং গ্রাহকসেবা প্রদানের জন্য আমরা আপনার নাম, মোবাইল নম্বর, ডেলিভারি ঠিকানা এবং অর্ডার সংক্রান্ত প্রয়োজনীয় তথ্য সংগ্রহ করি। এই তথ্য কেবল অর্ডার সম্পন্ন ও আপনার সাথে যোগাযোগের উদ্দেশ্যে ব্যবহৃত হয়।</p>
-            </div>
-
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">২. কুকিজ ও পিক্সেল ব্যবহার</h2>
-              <p>ওয়েবসাইটের কার্যকারিতা উন্নত করতে, আপনার শপিং অভিজ্ঞতা সহজ করতে এবং প্রাসঙ্গিক অফার ও বিজ্ঞাপন বিশ্লেষণের জন্য আমরা কুকিজ এবং অনুমোদিত অ্যানালিটিক্স/মার্কেটিং পিক্সেল ব্যবহার করতে পারি। আপনি চাইলে আপনার ব্রাউজার সেটিংস থেকে কুকিজ নিয়ন্ত্রণ বা বন্ধ করতে পারবেন।</p>
-            </div>
-
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">৩. ডেটা সুরক্ষা ও শেয়ারিং</h2>
-              <p>আপনার ব্যক্তিগত তথ্য সুরক্ষিত রাখতে আমরা আধুনিক নিরাপত্তা ব্যবস্থা অনুসরণ করি। আমরা আপনার কোনো তথ্য তৃতীয় পক্ষের কাছে বিক্রি করি না। শুধুমাত্র ডেলিভারি ও আইনি বাধ্যবাধকতার প্রয়োজনে বিশ্বস্ত কুরিয়ার বা সংশ্লিষ্ট সেবা প্রদানকারীর সাথে সীমিত প্রয়োজনীয় তথ্য শেয়ার করা হতে পারে।</p>
-            </div>
-
-            <div>
-              <h2 style={{ color: "var(--green2, #0d5c40)" }} className="mb-2 text-lg font-semibold">৪. নীতিমালা পরিবর্তন ও যোগাযোগ</h2>
-              <p>প্রয়োজনে এই গোপনীয়তা নীতি সময়ে সময়ে হালনাগাদ করা হতে পারে। গোপনীয়তা সংক্রান্ত কোনো প্রশ্ন থাকলে আমাদের <Link href="/contact" style={{ color: "var(--green, #06452f)" }} className="font-semibold underline">যোগাযোগ পেজ</Link>-এর মাধ্যমে আমাদের সাথে যোগাযোগ করুন।</p>
-            </div>
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">১. আমরা যেসব তথ্য সংগ্রহ করি</h2>
+            <p className="policy-muted text-sm leading-7">
+              অর্ডার প্রক্রিয়া ও উন্নত সেবা প্রদানের উদ্দেশ্যে আমরা নিম্নোক্ত তথ্যগুলো সংগ্রহ করে থাকি:
+            </p>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li><strong>ব্যক্তিগত তথ্য:</strong> আপনার নাম, ডেলিভারি ঠিকানা, মোবাইল নম্বর এবং ইমেইল ঠিকানা।</li>
+              <li><strong>অর্ডার ও পেমেন্ট তথ্য:</strong> আপনার অর্ডারকৃত পণ্যের বিবরণ এবং পেমেন্ট সংক্রান্ত তথ্য (যেমন: বিকাশ/নগদ ট্রানজেকশন আইডি)। আমরা আপনার কোনো পিন (PIN) বা গোপন পাসওয়ার্ড সংরক্ষণ করি না।</li>
+              <li><strong>ডিভাইস ও ব্রাউজিং তথ্য:</strong> সাইটের পারফরম্যান্স উন্নতির জন্য আইপি (IP) ঠিকানা ও কুকিজ সম্পর্কিত সাময়িক তথ্য।</li>
+            </ul>
           </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">২. তথ্যের ব্যবহার</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li>আপনার অর্ডারকৃত পণ্য সঠিক ঠিকানায় দ্রুত ডেলিভারি করার জন্য।</li>
+              <li>অর্ডারের অবস্থা, রিটার্ন বা রিফান্ড সংক্রান্ত প্রয়োজনে যোগাযোগ করতে।</li>
+              <li>গ্রাহক সেবার মান উন্নত করতে এবং যেকোনো প্রশ্ন বা সমস্যার সমাধান দিতে।</li>
+            </ul>
+          </section>
+
+          <section className="mt-6 space-y-2">
+            <h2 className="policy-heading text-lg font-bold">৩. তথ্যের সুরক্ষা ও শেয়ারিং</h2>
+            <ul className="policy-muted list-disc space-y-1.5 pl-5 text-sm leading-7">
+              <li><strong>কুরিয়ার সার্ভিস:</strong> ডেলিভারি সম্পন্ন করার জন্য আমরা কেবল অনুমোদিত কুরিয়ার সার্ভিসের সাথে নাম, ঠিকানা ও ফোন নম্বর শেয়ার করি।</li>
+              <li><strong>তথ্য সুরক্ষা:</strong> আমরা কোনো অবস্থাতেই আপনার তথ্য কোনো তৃতীয় পক্ষের কাছে বিক্রি বা অপ্রয়োজনীয়ভাবে শেয়ার করি না।</li>
+            </ul>
+          </section>
+
+          <section className="policy-item-card mt-6 rounded-xl p-4 text-sm leading-7">
+            <h2 className="policy-heading font-bold">যোগাযোগের তথ্য</h2>
+            <ul className="policy-muted mt-2 space-y-1">
+              <li>মোবাইল / WhatsApp: <a className="policy-link" href="tel:01313112216">01313112216</a></li>
+              <li>ইমেইল: <a className="policy-link" href="mailto:shopnosodagor@gmail.com">shopnosodagor@gmail.com</a></li>
+              <li>ঠিকানা: H-717, Road-1, Chandrima Uddan, Mohammadpur, Dhaka-1207</li>
+            </ul>
+          </section>
+
+          <nav className="mt-7 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--border)] pt-4 text-xs">
+            <Link href="/about" className="policy-link">আমাদের সম্পর্কে</Link>
+            <Link href="/contact" className="policy-link">যোগাযোগ</Link>
+            <Link href="/return-policy" className="policy-link">রিটার্ন পলিসি</Link>
+            <Link href="/terms" className="policy-link">শর্তাবলী</Link>
+          </nav>
         </article>
       </div>
     </main>
