@@ -80,7 +80,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     if (loading || !user) return;
     if (routeForRole(user.role)) return;
-    void loadRequestStatus();
+    void Promise.resolve().then(loadRequestStatus);
   }, [loading, user, routeForRole, loadRequestStatus]);
 
   async function handleLogin(e: FormEvent) {
