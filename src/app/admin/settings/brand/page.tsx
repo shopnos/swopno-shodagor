@@ -129,18 +129,18 @@ export default function BrandSettingsPage() {
 
   const textField = (label: string, key: keyof Settings, placeholder = "", multiline = false) => (
     <label className="grid gap-2 text-sm font-semibold" key={key}>{label}
-      {multiline ? <textarea rows={4} value={String(settings[key])} onChange={(e) => update(key, e.target.value as Settings[typeof key])} placeholder={placeholder} className="w-full rounded-lg border border-[#d8dfd8] p-3 font-normal" />
-        : <input value={String(settings[key])} onChange={(e) => update(key, e.target.value as Settings[typeof key])} placeholder={placeholder} className="w-full rounded-lg border border-[#d8dfd8] p-3 font-normal" />}
+      {multiline ? <textarea rows={4} value={String(settings[key])} onChange={(e) => update(key, e.target.value as Settings[typeof key])} placeholder={placeholder} className="w-full min-w-0 rounded-lg border border-[#d8dfd8] p-3 font-normal" />
+        : <input value={String(settings[key])} onChange={(e) => update(key, e.target.value as Settings[typeof key])} placeholder={placeholder} className="w-full min-w-0 rounded-lg border border-[#d8dfd8] p-3 font-normal" />}
     </label>
   );
 
   const assetField = (label: string, key: "mainLogoUrl" | "compactLogoUrl" | "faviconUrl" | "socialImageUrl", accept = "image/*") => (
-    <div className="grid gap-2 rounded-xl border border-[#e3e8e2] p-3" key={key}>
+    <div className="grid min-w-0 gap-2 rounded-xl border border-[#e3e8e2] p-3" key={key}>
       <label className="text-sm font-semibold">{label}</label>
       {settings[key] && <img src={settings[key]} alt={label + " preview"} className="max-h-28 max-w-48 rounded-lg object-contain" />}
-      <input type="file" accept={accept} disabled={!!uploading || busy} onChange={(e) => { void upload(key, e.target.files?.[0]); e.currentTarget.value = ""; }} />
+      <input type="file" accept={accept} disabled={!!uploading || busy} className="w-full max-w-full min-w-0" onChange={(e) => { void upload(key, e.target.files?.[0]); e.currentTarget.value = ""; }} />
       {uploading === key && <span className="text-xs text-[#0b6844]">আপলোড হচ্ছে...</span>}
-      <input value={settings[key]} onChange={(e) => update(key, e.target.value)} placeholder="ImageKit HTTPS URL" className="w-full rounded-lg border border-[#d8dfd8] p-2 text-xs font-normal" />
+      <input value={settings[key]} onChange={(e) => update(key, e.target.value)} placeholder="ImageKit HTTPS URL" className="w-full min-w-0 rounded-lg border border-[#d8dfd8] p-2 text-xs font-normal" />
     </div>
   );
 
@@ -154,7 +154,7 @@ export default function BrandSettingsPage() {
       <div className="mx-auto max-w-5xl">
         <Link href="/admin/dashboard" className="text-sm font-semibold text-[#0b6844]">← ড্যাশবোর্ড</Link>
         <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-          <div><h1 className="text-2xl font-bold">ব্র্যান্ড আইডেন্টিটি ও স্টোর ইনফরমেশন</h1><p className="mt-1 text-sm text-[#68766d]">লোগো, স্টোরের পরিচিতি, রং এবং SEO তথ্য নিয়ন্ত্রণ করুন।</p></div>
+          <div><h1 className="text-2xl font-bold">ব্র্যান্ড আইডেন্টিটি ও স্টোর ইনফরমেশন</h1><p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>লোগো, স্টোরের পরিচিতি, রং এবং SEO তথ্য নিয়ন্ত্রণ করুন।</p></div>
           <span className="rounded-full bg-white px-3 py-2 text-xs">{published ? "প্রকাশিত সংস্করণ: " + String((published as Settings & { publishedVersion?: number }).publishedVersion ?? "আছে") : "এখনো প্রকাশিত নয়"}</span>
         </div>
 
@@ -162,7 +162,7 @@ export default function BrandSettingsPage() {
         {message && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{message}</p>}
 
         <section className="mt-5 grid gap-5 lg:grid-cols-[1fr_320px]">
-          <div className="grid gap-5">
+          <div className="grid min-w-0 gap-5">
             <section className="rounded-xl bg-white p-4 shadow-sm sm:p-5">
               <h2 className="mb-4 text-lg font-bold">স্টোরের নাম ও পরিচিতি</h2>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -175,7 +175,7 @@ export default function BrandSettingsPage() {
             </section>
 
             <section className="rounded-xl bg-white p-4 shadow-sm sm:p-5">
-              <h2 className="mb-1 text-lg font-bold">Brand Assets</h2><p className="mb-4 text-xs text-[#68766d]">নিজস্ব লোগো ও ছবি আপলোড করুন। কোনো ডিফল্ট বা কৃত্রিম লোগো বসানো হবে না।</p>
+              <h2 className="mb-1 text-lg font-bold">Brand Assets</h2><p className="mb-4 text-xs" style={{ color: "var(--muted)" }}>নিজস্ব লোগো ও ছবি আপলোড করুন। কোনো ডিফল্ট বা কৃত্রিম লোগো বসানো হবে না।</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {assetField("Main Logo", "mainLogoUrl")}
                 {assetField("Compact Logo", "compactLogoUrl")}
@@ -213,15 +213,15 @@ export default function BrandSettingsPage() {
                 <div className="p-4"><p className="text-sm">{settings.description || "স্টোরের বিবরণ এখানে দেখা যাবে।"}</p><span className="mt-4 inline-block rounded-lg px-3 py-2 text-xs font-bold text-white" style={{ background: settings.colors.accent }}>Shop Now</span></div>
                 <div className="h-2" style={{ background: settings.colors.secondary }} />
               </div>
-              <p className="mt-3 text-xs text-[#68766d]">এটি শুধু Preview। Draft সংরক্ষণ না করলে পরিবর্তনগুলো থাকবে না।</p>
+              <p className="mt-3 text-xs" style={{ color: "var(--muted)" }}>এটি শুধু Preview। Draft সংরক্ষণ না করলে পরিবর্তনগুলো থাকবে না।</p>
             </section>
             <section className="rounded-xl bg-white p-4 shadow-sm">
               <h2 className="font-bold">প্রকাশের অবস্থা</h2>
-              <p className="mt-2 text-xs text-[#68766d]">{hasDraft ? "Draft আছে। প্রকাশিত তথ্য আলাদা থাকবে।" : "এখনো Draft সংরক্ষণ করা হয়নি।"}</p>
+              <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>{hasDraft ? "Draft আছে। প্রকাশিত তথ্য আলাদা থাকবে।" : "এখনো Draft সংরক্ষণ করা হয়নি।"}</p>
               <button onClick={() => void saveDraft()} disabled={busy || !!uploading} className="mt-4 w-full rounded-lg border border-[#0b6844] px-4 py-3 text-sm font-bold text-[#0b6844] disabled:opacity-50">{busy ? "অপেক্ষা করুন..." : "Save Draft"}</button>
               <button onClick={() => void publish()} disabled={busy || !!uploading} className="mt-2 w-full rounded-lg px-4 py-3 text-sm font-bold text-white disabled:opacity-50" style={{ background: settings.colors.primary }}>Publish Changes</button>
-              <button onClick={() => void load()} disabled={busy || !!uploading} className="mt-2 w-full rounded-lg bg-[#f2f4ef] px-4 py-3 text-sm font-semibold">Reload Saved Data</button>
-              {versions.length > 0 && <div className="mt-4 border-t pt-4"><h3 className="text-sm font-bold">Version History</h3><p className="mt-1 text-xs text-[#68766d]">পুরোনো সংস্করণ Draft-এ ফিরিয়ে আনতে পারবেন। Publish না করা পর্যন্ত লাইভ সাইট বদলাবে না।</p><div className="mt-2 grid gap-2">{versions.map((item) => <div key={item.version} className="flex items-center justify-between gap-2 rounded-lg bg-[#f7f8f5] p-2"><span className="text-xs">Version {item.version}</span><button type="button" onClick={() => void restoreVersion(item.version)} disabled={busy || !!uploading} className="rounded border bg-white px-2 py-1 text-xs">Restore to Draft</button></div>)}</div></div>}
+              <button onClick={() => void load()} disabled={busy || !!uploading} className="mt-2 w-full rounded-lg border px-4 py-3 text-sm font-semibold" style={{ background: "var(--panel)", borderColor: "var(--line)", color: "var(--ink)" }}>Reload Saved Data</button>
+              {versions.length > 0 && <div className="mt-4 border-t pt-4"><h3 className="text-sm font-bold">Version History</h3><p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>পুরোনো সংস্করণ Draft-এ ফিরিয়ে আনতে পারবেন। Publish না করা পর্যন্ত লাইভ সাইট বদলাবে না।</p><div className="mt-2 grid gap-2">{versions.map((item) => <div key={item.version} className="flex items-center justify-between gap-2 rounded-lg bg-[#f7f8f5] p-2"><span className="text-xs">Version {item.version}</span><button type="button" onClick={() => void restoreVersion(item.version)} disabled={busy || !!uploading} className="rounded border bg-white px-2 py-1 text-xs">Restore to Draft</button></div>)}</div></div>}
             </section>
           </aside>
         </section>
