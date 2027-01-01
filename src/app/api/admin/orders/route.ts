@@ -55,6 +55,8 @@ export async function GET(request: Request) {
         paymentMethod: data.paymentMethod ?? "cod", customer: data.customer ?? {},
         items: Array.isArray(data.items) ? data.items : [], subtotal: data.subtotal ?? 0,
         deliveryFee: data.deliveryFee ?? 0, total: data.total ?? 0, createdAt: data.createdAt?.toDate?.()?.toISOString?.() ?? null,
+        courierLink: typeof data.courierLink === "string" ? data.courierLink : "",
+        returnReason: typeof data.returnReason === "string" ? data.returnReason : "",
       };
     });
 
