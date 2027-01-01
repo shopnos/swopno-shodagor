@@ -580,6 +580,13 @@ export default async function HomePage() {
           </Link>
           {footerTagline && <p>{footerTagline}</p>}
           {returnPolicySummary && <p>{returnPolicySummary}</p>}
+          <nav className="footer-policy-links" aria-label="তথ্য ও নীতিমালা">
+            <Link href="/about">আমাদের সম্পর্কে</Link>
+            <Link href="/contact">যোগাযোগ</Link>
+            <Link href="/return-policy">রিটার্ন পলিসি</Link>
+            <Link href="/privacy-policy">প্রাইভেসি পলিসি</Link>
+            <Link href="/terms">শর্তাবলী</Link>
+          </nav>
         </div>
         <div className="footer-right flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end">
           <span>{footerCopyright}</span>
