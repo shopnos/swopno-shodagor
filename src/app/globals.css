@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:root{--green:#06452f;--green2:#0b6844;--cream:#f6f4eb;--ink:#172c27;--muted:#6d7a73;--line:#e6e9e2;--gold:#d9ad45}
+:root{--green:#06452f;--green2:#0b6844;--cream:#f6f4eb;--bg:#f6f4eb;--panel:#ffffff;--ink:#172c27;--muted:#6d7a73;--line:#e6e9e2;--gold:#d9ad45}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--ink);font-family:Arial,"Noto Sans Bengali","Hind Siliguri",sans-serif}
@@ -112,7 +112,7 @@ main:not(.home-main) button[type=submit],main:not(.home-main) .primary-button{ba
 .site-header .brand-mark,.footer-brand .brand-mark{display:block}
 @media(max-width:760px){main:not(.home-main){background:radial-gradient(ellipse at 0 0,#f9efe5 0,transparent 32%),#fffdf9}main:not(.home-main) h1{font-size:clamp(23px,6vw,32px)}}
 /* Dark mode support (light mode default stays unchanged) */
-html[data-theme="dark"]{color-scheme:dark;--green:#0b6844;--green2:#158055;--cream:#15231e;--ink:#f3f1ea;--muted:#b7c4be;--line:#233830;--gold:#d9ad45;--rose:#1f2d28;--blush:#192822}
+html[data-theme="dark"]{color-scheme:dark;--green:#0b6844;--green2:#158055;--cream:#15231e;--bg:#0e1714;--panel:#15231e;--ink:#f3f1ea;--muted:#b7c4be;--line:#233830;--gold:#d9ad45;--rose:#1f2d28;--blush:#192822}
 html[data-theme="dark"] body{background:#0e1714;color:#f3f1ea}
 html[data-theme="dark"] .site-header{background:#0e1714;border-bottom:1px solid #233830}
 html[data-theme="dark"] .brand strong,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-heading h2,html[data-theme="dark"] main:not(.home-main) h1,html[data-theme="dark"] main:not(.home-main) h2{color:#f3f1ea}
