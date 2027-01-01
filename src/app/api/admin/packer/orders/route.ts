@@ -4,6 +4,43 @@ import { canPackerTransition } from "@/lib/server/order-workflow";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type ProductColor = {
+  id?: string;
+  name?: string;
+  imageUrl?: string;
+  images?: string[];
+};
+
+type ProductData = {
+  imageUrl?: string;
+  images?: string[];
+  thumbnailUrl?: string;
+  colors?: ProductColor[];
+};
+
+function resolveItemImageUrl(item: Record<string, unknown>, product?: ProductData): string {
+  const existing = typeof item.imageUrl === "string" ? item.imageUrl.trim() : "";
+  if (existing) return existing;
+  if (!product) return "";
+
+  const colorId = typeof item.colorId === "string" ? item.colorId.trim().toLowerCase() : "";
+  const variantName = typeof item.variantName === "string" ? item.variantName.trim().toLowerCase() : "";
+
+  if (Array.isArray(product.colors) && product.colors.length > 0) {
+    const matchedColor = product.colors.find((c) => {
+      const cId = typeof c.id === "string" ? c.id.trim().toLowerCase() : "";
+      const cName = typeof c.name === "string" ? c.name.trim().toLowerCase() : "";
+      if (colorId && cId && cId === colorId) return true;
+      if (variantName && cName && (variantName.includes(cName) || cName.includes(variantName))) return true;
+      return false;
+    });
+    const colorImg = matchedColor?.imageUrl || matchedColor?.images?.[0] || "";
+    if (colorImg) return colorImg;
+  }
+
+  return product.imageUrl || product.images?.[0] || product.thumbnailUrl || "";
+}
+
 export async function GET(request: Request) {
   try {
     const user = await verifyAdminRequest(request);
@@ -15,7 +52,7 @@ export async function GET(request: Request) {
       .where("status", "in", ["pending", "processing", "shipped"])
       .limit(200)
       .get();
-    const orders = snapshot.docs.map((doc) => {
+    const rawOrders = snapshot.docs.map((doc) => {
       const data = doc.data();
       return {
         id: doc.id,
@@ -34,6 +71,43 @@ export async function GET(request: Request) {
       const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
       return tb - ta;
     });
+
+    const productIds = Array.from(
+      new Set(
+        rawOrders.flatMap((order) =>
+          order.items
+            .map((item) => (item && typeof item === "object" && typeof (item as Record<string, unknown>).productId === "string" ? ((item as Record<string, unknown>).productId as string).trim() : ""))
+            .filter(Boolean)
+        )
+      )
+    );
+
+    const productMap = new Map<string, ProductData>();
+    if (productIds.length > 0) {
+      try {
+        const refs = productIds.map((id) => db.collection("products").doc(id));
+        const docs = await db.getAll(...refs);
+        for (const pDoc of docs) {
+          if (pDoc.exists) {
+            productMap.set(pDoc.id, pDoc.data() as ProductData);
+          }
+        }
+      } catch {
+        // Ignore product lookup errors so orders still return
+      }
+    }
+
+    const orders = rawOrders.map((order) => ({
+      ...order,
+      items: order.items.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const record = item as Record<string, unknown>;
+        const productId = typeof record.productId === "string" ? record.productId.trim() : "";
+        const imageUrl = resolveItemImageUrl(record, productId ? productMap.get(productId) : undefined);
+        return { ...record, imageUrl };
+      }),
+    }));
+
     return NextResponse.json({ orders });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
