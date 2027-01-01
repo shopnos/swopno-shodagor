@@ -120,7 +120,7 @@ export default function ShopPage() {
       const paramCategory = new URLSearchParams(window.location.search).get("category");
       if (paramCategory && paramCategory.trim()) {
        window.requestAnimationFrame(() =>  setCategory(decodeHtmlEntities(paramCategory.trim())));
-      }
+      } const paramQ = new URLSearchParams(window.location.search).get("q"); if (paramQ && paramQ.trim()) { window.requestAnimationFrame(() => setSearch(decodeHtmlEntities(paramQ.trim()))); }
     } catch {
       // ignore invalid URL search params
     }
@@ -542,30 +542,32 @@ export default function ShopPage() {
           </>
         )}
 
-        <footer className="mt-8 border-t border-[#dfe4df] pt-4 text-xs text-[#55665e] dark:border-[#24342d] dark:text-[#9cb0a7]">
-          <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-            <div>
-              <p className="font-bold text-[#172c27] dark:text-[#edf3ef]">
-                Siyabah Yasmin
-              </p>
-              <p className="mt-0.5 text-[11px]">
-                ক্যাশ অন ডেলিভারি · ৩ দিনে রিটার্ন
+        <footer className="luxury-footer mt-10">
+          <div className="luxury-footer-grid">
+            <div className="luxury-footer-brand">
+              <p className="text-lg font-bold text-[#f6df9a]">Siyabah Yasmin</p>
+              <p className="luxury-footer-desc">
+                ক্যাশ অন ডেলিভারি · দ্রুত হোম ডেলিভারি · ৩ দিনে সহজ রিটার্ন।
               </p>
             </div>
-           <nav className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2 text-[11px] font-semibold sm:text-xs"> 
-              <Link
-                href="/order-tracking"
-                className="shop-footer-link"
-              >
-                অর্ডার ট্র্যাক
-              </Link>
-              <Link
-                href="/cart"
-                className="shop-footer-link"
-              >
-                কার্ট
-              </Link> <Link href="/account" className="shop-footer-link">অ্যাকাউন্ট</Link> <Link href="/about" className="shop-footer-link">আমাদের সম্পর্কে</Link> <Link href="/contact" className="shop-footer-link">যোগাযোগ</Link> <Link href="/return-policy" className="shop-footer-link">রিটার্ন নীতি</Link> <Link href="/privacy-policy" className="shop-footer-link">প্রাইভেসি পলিসি</Link> <Link href="/terms" className="shop-footer-link">শর্তাবলি</Link>
-            </nav>
+            <div className="luxury-footer-col">
+              <h3 className="luxury-footer-title">প্রয়োজনীয় লিংক</h3>
+              <nav className="luxury-footer-links" aria-label="তথ্য ও নীতিমালা">
+                <Link href="/">হোম</Link>
+                <Link href="/cart">শপিং কার্ট</Link>
+                <Link href="/order-tracking">অর্ডার ট্র্যাক</Link>
+                <Link href="/account">অ্যাকাউন্ট</Link>
+                <Link href="/about">আমাদের সম্পর্কে</Link>
+                <Link href="/contact">যোগাযোগ</Link>
+                <Link href="/return-policy">রিটার্ন নীতি</Link>
+                <Link href="/privacy-policy">প্রাইভেসি পলিসি</Link>
+                <Link href="/terms">শর্তাবলি</Link>
+              </nav>
+            </div>
+          </div>
+          <div className="luxury-footer-bottom">
+            <span>© {new Date().getFullYear()} সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)</span>
+            <span>ঢাকা, বাংলাদেশ</span>
           </div>
         </footer>
       </div>
