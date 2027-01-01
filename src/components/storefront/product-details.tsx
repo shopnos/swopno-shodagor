@@ -457,13 +457,18 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
 
       <ProductReviews productId={product.id} productSlug={product.slug || product.id} productName={cleanProductText(product.name)} />
 
-      <div className="mobile-sticky-order-bar md:hidden fixed bottom-0 left-0 right-0 z-40 px-4 py-2.5 backdrop-blur">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <span className="sticky-label block text-[11px]">মূল্য</span>
-            <strong className="sticky-price text-base font-bold">৳{unitPrice.toLocaleString("bn-BD")}</strong>
-          </div>
-          <Button variant="primary" size="sm" className="whitespace-nowrap" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
+      <div className="mobile-sticky-order-bar fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--panel)]/95 px-3 py-2.5 backdrop-blur sm:px-6">
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            className="cta-order-now w-full !rounded-xl !bg-[#06452f] !py-3 !text-base !font-bold !text-[#f6df9a] shadow-lg transition hover:!bg-[#0b6844] disabled:opacity-50"
+            disabled={!canBuy}
+            onClick={buyNow}
+          >
+            অর্ডার নাও — ৳{unitPrice.toLocaleString("bn-BD")}
+          </Button>
         </div>
       </div>
     </main>
