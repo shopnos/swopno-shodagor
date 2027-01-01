@@ -14,6 +14,7 @@ import {
   type DeliveryZoneKey,
   type PaymentMethodKey,
 } from "@/components/storefront/use-checkout-settings";
+import { OrderMemo, type MemoItem } from "@/components/storefront/order-memo";
 
 function decodeHtmlEntities(value: string): string {
   return value
@@ -63,7 +64,8 @@ export function CartCheckout() {
   const [couponBusy, setCouponBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState<{ orderNumber: string; total: number } | null>(null);
-
+  const [memoSnapshot, setMemoSnapshot] = useState<{ customerName: string; customerPhone: string; customerAddress: string; items: MemoItem[]; paymentMethod: string } | null>(null);
+  
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -197,6 +199,7 @@ export function CartCheckout() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "অর্ডার গ্রহণ করা যায়নি।");
+      setMemoSnapshot({ customerName: name.trim(), customerPhone: phone.trim(), customerAddress: address.trim(), paymentMethod: activePaymentMethod, items: lines.map((line) => ({ productName: decodeHtmlEntities(line.product.name), variantName: line.variantName || undefined, quantity: line.cartItem.quantity, lineTotal: line.unitPrice * line.cartItem.quantity })) });
       clearCart();
       setConfirmed(result.order);
     } catch (cause) {
@@ -207,7 +210,7 @@ export function CartCheckout() {
   }
 
   if (loading) return <main className="policy-page mx-auto min-h-screen max-w-xl p-8 text-center">কার্টের পণ্য যাচাই হচ্ছে...</main>;
-  if (confirmed) return <main className="policy-page mx-auto min-h-screen max-w-xl px-5 py-12"><section className="policy-card rounded-2xl p-6"><h1 className="text-2xl font-bold">অর্ডার গ্রহণ করা হয়েছে</h1><p className="mt-3">অর্ডার নম্বর: <strong>{confirmed.orderNumber}</strong></p><p className="mt-2">সর্বমোট: <strong style={{ color: "var(--price-color)" }}>৳{confirmed.total.toLocaleString("bn-BD")}</strong></p><p className="mt-4 text-sm leading-7">{activePaymentMethod === "cod" ? "পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করবেন।" : "আপনার পেমেন্ট তথ্য যাচাই করে শীঘ্রই অর্ডারটি কনফার্ম করা হবে।"} অর্ডার নিশ্চিত করতে আমাদের প্রতিনিধি প্রয়োজনে যোগাযোগ করবেন।</p><Link href="/order-tracking" className="mt-4 inline-block text-sm font-semibold text-[#0b6844] dark:text-[#34d399]">অর্ডার ট্র্যাক করুন</Link></section></main>;
+  if (confirmed) { return (<OrderMemo orderNumber={confirmed.orderNumber} total={confirmed.total} paymentMethod={memoSnapshot?.paymentMethod ?? activePaymentMethod} customerName={memoSnapshot?.customerName} customerPhone={memoSnapshot?.customerPhone} customerAddress={memoSnapshot?.customerAddress} items={memoSnapshot?.items} />); }
   if (!lines.length) return <main className="policy-page mx-auto min-h-screen max-w-xl p-8 text-center"><p>{error || "কার্ট এখনো খালি।"}</p><Link href="/shop" className="mt-4 inline-block text-sm font-semibold text-[#0b6844] dark:text-[#34d399]">পণ্য দেখুন</Link></main>;
 
   return <main className="policy-page mx-auto min-h-screen max-w-xl px-5 py-10">
