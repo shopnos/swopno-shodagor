@@ -51,12 +51,6 @@ function toImoUrl(value: string): string {
   return digits ? `tel:${digits}` : "";
 }
 
-const cardStyle = {
-  backgroundColor: "#ffffff",
-  border: "1px solid rgba(6, 69, 47, 0.14)",
-  borderRadius: "16px",
-};
-
 export default async function ContactPage() {
   const contact = await getSafeContactSettings();
   const whatsappUrl = toWhatsAppUrl(contact.whatsapp);
@@ -72,10 +66,10 @@ export default async function ContactPage() {
   ].filter((item): item is { label: string; value: string; href: string; external: boolean } => Boolean(item));
 
   return (
-    <main style={{ backgroundColor: "var(--cream, #fbf7ef)", color: "var(--ink, #17211b)" }} className="min-h-screen px-4 py-10 sm:px-6">
+    <main className="policy-page min-h-screen px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 flex items-center justify-between gap-3">
-          <Link href="/" style={{ color: "var(--green, #06452f)" }} className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
+          <Link href="/" className="policy-link inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
             ← হোমে ফিরে যান
           </Link>
           <span style={{ backgroundColor: "var(--green2, #0d5c40)", color: "var(--cream, #fbf7ef)" }} className="rounded-full px-3 py-1 text-xs font-medium">
@@ -83,13 +77,13 @@ export default async function ContactPage() {
           </span>
         </div>
 
-        <article style={cardStyle} className="p-6 shadow-sm sm:p-10">
-          <h1 style={{ color: "var(--green, #06452f)" }} className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <article className="policy-card p-6 shadow-sm sm:p-10">
+          <h1 className="policy-heading text-2xl font-bold tracking-tight sm:text-3xl">
             যোগাযোগ
           </h1>
           <div style={{ backgroundColor: "var(--gold, #c9a227)" }} className="mt-3 mb-6 h-1 w-16 rounded-full" />
 
-          <p className="mb-6 text-sm leading-7 text-neutral-700 sm:text-base">
+          <p className="policy-muted mb-6 text-sm leading-7 sm:text-base">
             অর্ডার, পণ্য সম্পর্কে তথ্য বা যেকোনো সহায়তার জন্য নিচের যেকোনো মাধ্যমে সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)-এর সাথে যোগাযোগ করুন।
           </p>
 
@@ -100,16 +94,12 @@ export default async function ContactPage() {
                 href={item.href}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
-                style={{
-                  border: "1px solid rgba(6, 69, 47, 0.16)",
-                  backgroundColor: "var(--cream, #fbf7ef)",
-                }}
-                className="flex flex-col rounded-xl p-4 transition hover:opacity-90"
+                className="policy-item-card flex flex-col rounded-xl p-4 transition hover:opacity-90"
               >
-                <span style={{ color: "var(--green2, #0d5c40)" }} className="text-sm font-semibold">
+                <span className="policy-link text-sm font-semibold">
                   {item.label}
                 </span>
-                <span style={{ color: "var(--green, #06452f)" }} className="mt-1 break-all text-base font-bold">
+                <span className="policy-heading mt-1 break-all text-base font-bold">
                   {item.value}
                 </span>
               </a>
@@ -117,21 +107,28 @@ export default async function ContactPage() {
           </div>
 
           {(contact.email || contact.address) ? (
-            <div className="mt-6 space-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-700">
+            <div style={{ borderColor: "rgba(128, 128, 128, 0.25)" }} className="policy-muted mt-6 space-y-2 border-t pt-5 text-sm">
               {contact.email ? (
                 <p>
-                  <strong style={{ color: "var(--green2, #0d5c40)" }}>ইমেইল:</strong>{" "}
-                  <a href={`mailto:${contact.email}`} className="underline">{contact.email}</a>
+                  <strong className="policy-link">ইমেইল:</strong>{" "}
+                  <a href={`mailto:${contact.email}`} className="policy-link underline">{contact.email}</a>
                 </p>
               ) : null}
               {contact.address ? (
                 <p>
-                  <strong style={{ color: "var(--green2, #0d5c40)" }}>ঠিকানা:</strong> {contact.address}
+                  <strong className="policy-link">ঠিকানা:</strong> {contact.address}
                 </p>
               ) : null}
             </div>
           ) : null}
         </article>
+
+        <nav className="policy-muted mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm" aria-label="Policy links">
+          <Link href="/about" className="policy-link underline-offset-4 hover:underline">আমাদের সম্পর্কে</Link>
+          <Link href="/return-policy" className="policy-link underline-offset-4 hover:underline">রিটার্ন পলিসি</Link>
+          <Link href="/privacy-policy" className="policy-link underline-offset-4 hover:underline">প্রাইভেসি পলিসি</Link>
+          <Link href="/terms" className="policy-link underline-offset-4 hover:underline">শর্তাবলী</Link>
+        </nav>
       </div>
     </main>
   );
