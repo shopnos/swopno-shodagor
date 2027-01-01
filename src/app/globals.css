@@ -1820,3 +1820,15 @@ html[data-theme="dark"] .cta-add-cart {
     margin-bottom: 0.65rem !important;
   }
 }
+
+/* Flexible responsive logo sizing for header, footer, and memo */
+.sy-flex-logo {
+  width: clamp(32px, 6vw, 48px) !important;
+  height: clamp(32px, 6vw, 48px) !important;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.luxury-footer .sy-flex-logo {
+  width: clamp(38px, 7vw, 56px) !important;
+  height: clamp(38px, 7vw, 56px) !important;
+}
