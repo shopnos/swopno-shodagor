@@ -202,7 +202,7 @@ export default function AdminSettingsHubPage() {
                 <h2 className="mt-3 text-base font-bold text-[var(--ink)]">{item.title}</h2>
                 <p className="mt-1.5 text-xs leading-5 text-[var(--muted)]">{item.description}</p>
               </div>
-              <div className="mt-4 text-xs font-bold text-[var(--green2)]">
+              <div className="mt-4 text-xs font-bold" style={{ color: "var(--gold, #d9ad45)" }}>
                 {item.href && !locked ? "সেটিংস খুলুন →" : locked ? "শুধু Super Admin" : "শীঘ্রই যুক্ত হচ্ছে"}
               </div>
             </div>
