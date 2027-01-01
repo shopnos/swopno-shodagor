@@ -185,11 +185,11 @@ export default function InventoryPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr style={{ borderBottom: "1px solid var(--line)" }}>
-                <th className="p-3">পণ্য</th>
-                <th className="p-3">SKU</th>
-                <th className="p-3">ধরন</th>
-                <th className="p-3">স্টক</th>
-                <th className="p-3">অবস্থা</th>
+                <th className="p-3" style={{ color: "var(--ink)" }}>পণ্য</th>
+                <th className="p-3" style={{ color: "var(--ink)" }}>SKU</th>
+                <th className="p-3" style={{ color: "var(--ink)" }}>ধরন</th>
+                <th className="p-3" style={{ color: "var(--ink)" }}>স্টক</th>
+                <th className="p-3" style={{ color: "var(--ink)" }}>অবস্থা</th>
               </tr>
             </thead>
             <tbody>
@@ -206,16 +206,16 @@ export default function InventoryPage() {
                       className="cursor-pointer transition-colors hover:opacity-85"
                       style={{ borderBottom: "1px solid var(--line)" }}
                     >
-                      <td className="p-3 font-medium">
+                      <td className="p-3 font-medium" style={{ color: "var(--ink)" }}>
                         <span className="mr-2 text-xs" style={{ color: "var(--muted)" }}>
                           {isExpanded ? "▼" : "▶"}
                         </span>
                         {p.name}
                       </td>
-                      <td className="p-3">{p.sku || "ভ্যারিয়েশন"}</td>
-                      <td className="p-3">{p.type}</td>
-                      <td className="p-3 font-semibold">{p.stock.toLocaleString("bn-BD")}</td>
-                      <td className="p-3">
+                      <td className="p-3" style={{ color: "var(--ink)" }}>{p.sku || "ভ্যারিয়েশন"}</td>
+                      <td className="p-3" style={{ color: "var(--ink)" }}>{p.type}</td>
+                      <td className="p-3 font-semibold" style={{ color: "var(--ink)" }}>{p.stock.toLocaleString("bn-BD")}</td>
+                      <td className="p-3" style={{ color: "var(--ink)" }}>
                         {p.stock === 0 ? "স্টক শেষ" : p.stock <= 5 ? "কম স্টক" : p.status}
                       </td>
                     </tr>
@@ -232,24 +232,14 @@ export default function InventoryPage() {
                                   chips.map((c, idx) => (
                                     <span
                                       key={idx}
-                                      className="rounded-full px-3 py-1 text-xs font-semibold"
-                                      style={{
-                                        background: "var(--panel)",
-                                        border: "1px solid var(--line)",
-                                        color: c.stock === 0 ? "#b91c1c" : c.stock <= 5 ? "#b45309" : "var(--ink)",
-                                      }}
+                                      className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }}
                                     >
                                       {c.label}: {c.stock.toLocaleString("bn-BD")} টি
                                     </span>
                                   ))
                                 ) : (
                                   <span
-                                    className="rounded-full px-3 py-1 text-xs font-semibold"
-                                    style={{
-                                      background: "var(--panel)",
-                                      border: "1px solid var(--line)",
-                                      color: "var(--ink)",
-                                    }}
+                                    className="rounded-full border px-3 py-1 text-xs font-semibold" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }}
                                   >
                                     মোট স্টক: {p.stock.toLocaleString("bn-BD")} টি
                                   </span>
