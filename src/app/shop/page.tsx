@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button"; import { StoreFooter } from "@/components/storefront/site-chrome";
+import { Button } from "@/components/ui/button"; import { StoreHeader, StoreFooter } from "@/components/storefront/site-chrome";
 
 type SortOption = "default" | "price_asc" | "price_desc" | "newest";
 
@@ -261,41 +261,7 @@ export default function ShopPage() {
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-2.5 py-4 text-[#172c27] dark:bg-[#0f1714] dark:text-[#edf3ef] sm:px-4 sm:py-6">
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-start justify-between gap-2 sm:items-center sm:gap-3">
-          <div className="min-w-0">
-            <Link
-              href="/"
-              className="text-xs font-semibold text-[#0b6844] hover:underline dark:text-[#7ee0b4] sm:text-sm"
-            >
-              ← Siyabah Yasmin
-            </Link>
-            <h1 className="mt-1 text-lg font-bold leading-tight sm:mt-2 sm:text-2xl">
-              সব পণ্য
-            </h1>
-            <p className="mt-0.5 text-[11px] text-[#617169] dark:text-[#9cb0a7] sm:text-sm">
-              পছন্দের পণ্য বেছে নিন, কার্টে যোগ করুন, তারপর COD-তে অর্ডার করুন।
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <Link
-              href="/cart"
-              className="shop-compact-btn inline-flex items-center gap-1 rounded-lg border border-[#d6ddd8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#172c27] shadow-xs transition hover:border-[#06452f] dark:border-[#2a3b34] dark:bg-[#16211d] dark:text-[#edf3ef] sm:px-3.5 sm:py-2 sm:text-sm"
-            >
-              <span>কার্ট</span>
-              {cartCount > 0 ? (
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#06452f] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-[#f6df9a] dark:text-[#10241d]">
-                  {cartCount.toLocaleString("bn-BD")}
-                </span>
-              ) : null}
-            </Link>
-            <Link
-              href="/order-tracking"
-              className="shop-compact-btn rounded-lg border border-[#d6ddd8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#172c27] shadow-xs transition hover:border-[#06452f] dark:border-[#2a3b34] dark:bg-[#16211d] dark:text-[#edf3ef] sm:px-3.5 sm:py-2 sm:text-sm"
-            >
-              অর্ডার ট্র্যাক
-            </Link>
-          </div>
-        </header>
+        <StoreHeader />
 
         <section className="mt-3 space-y-2 rounded-xl border border-[#e3e7e2] bg-white p-2.5 shadow-xs dark:border-[#24342d] dark:bg-[#16211d] sm:mt-4 sm:space-y-2.5 sm:p-3.5">
           {/* Search box with clear button */}
