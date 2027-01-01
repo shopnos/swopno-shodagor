@@ -223,7 +223,7 @@ export default function AdminOrdersPage() {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">অর্ডার ব্যবস্থাপনা</h1>
-            <p className="mt-1 text-sm text-[#617169]">সর্বশেষ ১০০টি COD অর্ডার ({filteredOrders.length}টি দেখানো হচ্ছে)</p>
+            <p className="mt-1 text-sm text-[#617169]">সর্বশেষ ১০০টি COD অর্ডার ({filteredOrders.length.toLocaleString("bn-BD")}টি দেখানো হচ্ছে)</p>
           </div>
           <button type="button" onClick={() => void refresh()} disabled={busy} className="rounded-lg border bg-white px-4 py-2 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50">
             রিফ্রেশ
@@ -375,7 +375,7 @@ export default function AdminOrdersPage() {
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold" style={{ color: "var(--ink)" }}>{item.productName}</p>
                             <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
-                              {item.variantName ? item.variantName + " · " : ""}× {item.quantity}
+                              {item.variantName ? item.variantName + " · " : ""}× {Number(item.quantity).toLocaleString("bn-BD")}
                             </p>
                           </div>
                           <div className="shrink-0 font-semibold" style={{ color: "var(--ink)" }}>
