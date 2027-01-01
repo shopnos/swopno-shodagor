@@ -176,7 +176,7 @@ export default function AdminProductsPage() {
             products.length === 0 ? <div className="p-8 text-center"><h2 className="font-semibold">এখনো কোনো পণ্য পাওয়া যায়নি</h2><p className="mt-2 text-sm " style={{ color: "var(--muted)" }}>প্রথম পণ্যটি যোগ করতে “নতুন পণ্য” বাটনে চাপ দিন।</p></div> :
             <div className="divide-y divide-[#edf1ed]">
               {filteredProducts.length === 0 ? <div className="p-8 text-center text-sm " style={{ color: "var(--muted)" }}>ফিল্টারের সাথে মিলছে এমন কোনো পণ্য পাওয়া যায়নি।</div> : filteredProducts.map((product) => (
-                <article key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+                <article key={product.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-semibold">{product.name}</h2>
@@ -191,7 +191,7 @@ export default function AdminProductsPage() {
                       <span>উপলভ্য স্টক: {product.stockQuantity.toLocaleString("bn-BD")}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
                     <button
                       type="button"
                       onClick={() => void updateStatus(product.id, product.status === "active" ? "draft" : "active")}
