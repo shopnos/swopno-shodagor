@@ -391,15 +391,34 @@ export default async function HomePage() {
         </div>
       )}
 
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label={storeName + " হোম"}>
-          {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
-          <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
-        </Link>
-        <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
-          <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
-        </nav>
-        <div className="flex items-center gap-1.5 sm:gap-2"><Link className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px] font-semibold transition hover:bg-black/5 sm:px-2.5 sm:text-xs" href="/cart">কার্ট</Link><Link className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px] font-semibold transition hover:bg-black/5 sm:px-2.5 sm:text-xs" href="/order-tracking"><span className="sm:hidden">ট্র্যাক</span><span className="hidden sm:inline">অর্ডার ট্র্যাক</span></Link><Link className="rounded-lg bg-[#06452f] px-2 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0b6844] sm:px-2.5 sm:text-xs" href="/account">লগইন</Link><Link className="header-action hidden sm:inline-flex" href="/shop">শপিং শুরু করুন <span>↗</span></Link></div>
+      <header className="site-header site-header-luxury">
+        <div className="site-header-top">
+          <Link className="brand" href="/" aria-label={storeName + " হোম"}>
+            {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
+            <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
+          </Link>
+          <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
+            <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><Link href="/about">আমাদের সম্পর্কে</Link><Link href="/contact">যোগাযোগ</Link>
+          </nav>
+          <div className="header-actions-group">
+            <Link className="header-pill" href="/cart">কার্ট</Link>
+            <Link className="header-pill" href="/order-tracking"><span className="sm:hidden">ট্র্যাক</span><span className="hidden sm:inline">অর্ডার ট্র্যাক</span></Link>
+            <Link className="header-pill header-pill-primary" href="/account">লগইন</Link>
+            <Link className="header-action hidden sm:inline-flex" href="/shop">শপিং <span>↗</span></Link>
+          </div>
+        </div>
+        <form action="/shop" method="get" className="home-search-form" role="search" aria-label="পণ্য খুঁজুন">
+          <input
+            type="search"
+            name="q"
+            className="home-search-input"
+            placeholder="পণ্য খুঁজুন... (যেমন: শাড়ি, জ্যাকেট, হুডি)"
+            maxLength={100}
+          />
+          <button type="submit" className="home-search-btn" aria-label="খুঁজুন">
+            খুঁজুন
+          </button>
+        </form>
       </header>
 
       <section className="hero py-6 sm:py-10">
@@ -409,15 +428,15 @@ export default async function HomePage() {
           {heroSubheading && <p>{heroSubheading}</p>}
           <div className="hero-actions">
             {isExternalHref(heroCtaHref) ? (
-              <a className="primary-button hero-compact-btn" href={heroCtaHref} target="_blank" rel="noreferrer">
+              <a className="primary-button hero-compact-btn whitespace-nowrap" href={heroCtaHref} target="_blank" rel="noreferrer">
                 {heroCtaLabel} <span>→</span>
               </a>
             ) : (
-              <Link className="primary-button hero-compact-btn" href={heroCtaHref}>
+              <Link className="primary-button hero-compact-btn whitespace-nowrap" href={heroCtaHref}>
                 {heroCtaLabel} <span>→</span>
               </Link>
             )}
-            <a className="text-link hero-compact-btn" href="#about">আরও জানুন</a>
+            <a className="text-link hero-compact-btn whitespace-nowrap" href="#about">আরও জানুন</a>
           </div>
           <div className="hero-note"><span className="note-icon">✓</span><span><b>ক্যাশ অন ডেলিভারি</b><small>অগ্রিম পেমেন্ট ছাড়াই অর্ডার</small></span></div>
         </div>
@@ -572,51 +591,66 @@ export default async function HomePage() {
         <p className="coming-note"><Link href="/shop">সব পণ্য দেখুন</Link> · <Link href="/cart">শপিং কার্ট</Link> · <Link href="/order-tracking">অর্ডার ট্র্যাক করুন</Link></p>
       </section>
 
-      <footer id="contact">
-        <div>
-          <Link className="brand footer-brand" href="/">
-            {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
-            <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
-          </Link>
-          {footerTagline && <p>{footerTagline}</p>}
-          {returnPolicySummary && <p>{returnPolicySummary}</p>}
-          <nav className="footer-policy-links" aria-label="তথ্য ও নীতিমালা">
-            <Link href="/about">আমাদের সম্পর্কে</Link>
-            <Link href="/contact">যোগাযোগ</Link>
-            <Link href="/return-policy">রিটার্ন পলিসি</Link>
-            <Link href="/privacy-policy">প্রাইভেসি পলিসি</Link>
-            <Link href="/terms">শর্তাবলী</Link>
-          </nav>
+      <footer id="contact" className="luxury-footer">
+        <div className="luxury-footer-grid">
+          <div className="luxury-footer-brand">
+            <Link className="brand footer-brand" href="/">
+              {settings.compactLogoUrl && <img className="brand-mark" src={settings.compactLogoUrl} alt="" />}
+              <span><strong>{storeName}</strong>{settings.tagline && <small>{settings.tagline}</small>}</span>
+            </Link>
+            {footerTagline && <p className="luxury-footer-desc">{footerTagline}</p>}
+            {returnPolicySummary && <p className="luxury-footer-desc">{returnPolicySummary}</p>}
+          </div>
+
+          <div className="luxury-footer-col">
+            <h3 className="luxury-footer-title">প্রয়োজনীয় লিংক</h3>
+            <nav className="luxury-footer-links" aria-label="তথ্য ও নীতিমালা">
+              <Link href="/shop">সব পণ্য</Link>
+              <Link href="/cart">শপিং কার্ট</Link>
+              <Link href="/order-tracking">অর্ডার ট্র্যাক</Link>
+              <Link href="/account">আমার অ্যাকাউন্ট</Link>
+              <Link href="/about">আমাদের সম্পর্কে</Link>
+              <Link href="/contact">যোগাযোগ</Link>
+              <Link href="/return-policy">রিটার্ন পলিসি</Link>
+              <Link href="/privacy-policy">প্রাইভেসি পলিসি</Link>
+              <Link href="/terms">শর্তাবলী</Link>
+            </nav>
+          </div>
+
+          <div className="luxury-footer-col">
+            <h3 className="luxury-footer-title">যোগাযোগ করুন</h3>
+            <div className="luxury-contact-pills">
+              {contactLinks.map((item) =>
+                item.external ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="luxury-contact-pill"
+                  >
+                    <ContactIcon type={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                ) : (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    className="luxury-contact-pill"
+                  >
+                    <ContactIcon type={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                )
+              )}
+            </div>
+          </div>
         </div>
-        <div className="footer-right flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end">
+
+        <div className="luxury-footer-bottom">
           <span>{footerCopyright}</span>
           <span>{footerAddress}</span>
           {footerHours && <span>{footerHours}</span>}
-          <Link href="/order-tracking">অর্ডার ট্র্যাক</Link>
-          <Link href="/account">আমার অ্যাকাউন্ট</Link>
-          {contactLinks.map((item) =>
-            item.external ? (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5"
-              >
-                <ContactIcon type={item.icon} />
-                <span>{item.label}</span>
-              </a>
-            ) : (
-              <a
-                key={item.label}
-                href={item.href}
-                className="inline-flex items-center gap-1.5"
-              >
-                <ContactIcon type={item.icon} />
-                <span>{item.label}</span>
-              </a>
-            )
-          )}
         </div>
       </footer>
     </main>
