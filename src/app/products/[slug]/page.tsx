@@ -37,7 +37,7 @@ export default function ProductRoute() {
   if (error) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><h1>পণ্য দেখানো যাচ্ছে না</h1><p role="alert">{error}</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
   if (!product) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><h1>পণ্য পাওয়া যায়নি</h1><p>পণ্যটি সরানো হয়েছে অথবা বর্তমানে বিক্রির জন্য নেই।</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
 
-  return <div className="min-h-screen bg-white pb-20">
+  return <div className="min-h-screen bg-[var(--bg)] pb-20">
     <StoreHeader />
     <ProductDetailsPage
       product={product}
