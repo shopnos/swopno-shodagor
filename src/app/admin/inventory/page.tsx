@@ -34,7 +34,7 @@ function extractStockBreakdown(detail: unknown): VariantChip[] {
       const size = String(vr.size ?? vr.sizeName ?? "").trim();
       const name = String(vr.name ?? vr.label ?? "").trim();
       const label = [color, size].filter(Boolean).join(" / ") || name || String(vr.sku ?? "ভ্যারিয়েন্ট");
-      const stock = Number(vr.stock ?? vr.quantity ?? 0);
+      const stock = Math.max(0, Number(vr.stockQuantity ?? vr.stock ?? vr.quantity ?? 0) - Number(vr.reservedQuantity ?? 0));
       chips.push({ label, stock: Number.isFinite(stock) ? stock : 0 });
     }
     return chips;
@@ -51,17 +51,18 @@ function extractStockBreakdown(detail: unknown): VariantChip[] {
           const sr = s as Record<string, unknown>;
           const sizeName = String(sr.size ?? sr.name ?? sr.label ?? "").trim();
           const label = [colorName, sizeName].filter(Boolean).join(" / ") || "সাইজ";
-          const stock = Number(sr.stock ?? sr.quantity ?? 0);
+          const stock = Math.max(0, Number(sr.stockQuantity ?? cr.stockQuantity ?? sr.stock ?? sr.quantity ?? 0) - Number(sr.reservedQuantity ?? cr.reservedQuantity ?? 0));
           chips.push({ label, stock: Number.isFinite(stock) ? stock : 0 });
         }
-      } else if (cr.stock !== undefined) {
-        const stock = Number(cr.stock ?? 0);
+      } else if (cr.stockQuantity !== undefined || cr.stock !== undefined) {
+        const stock = Math.max(0, Number(cr.stockQuantity ?? cr.stock ?? 0) - Number(cr.reservedQuantity ?? 0));
         chips.push({ label: colorName || "কালার", stock: Number.isFinite(stock) ? stock : 0 });
       }
     }
     return chips;
   }
-
+  if (data.stockQuantity !== undefined || data.stock !== undefined) { const stock = Math.max(0, Number(data.stockQuantity ?? data.stock ?? 0) - Number(data.reservedQuantity ?? 0)); chips.push({ label: String(data.sku ?? "Stock"), stock: Number.isFinite(stock) ? stock : 0 }); }
+  
   return chips;
 }
 
