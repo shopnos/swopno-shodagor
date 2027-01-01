@@ -65,7 +65,7 @@ function printPackingSlip(o: Order) {
             <div style="font-weight:600;font-size:13px;">${escapeHtml(x.productName ?? "")}</div>
             ${x.variantName ? `<div style="font-size:11px;color:#555;">${escapeHtml(x.variantName)}</div>` : ""}
           </div>
-          <div style="font-weight:700;font-size:13px;white-space:nowrap;">× ${escapeHtml(x.quantity ?? 1)}</div>
+          <div style="font-weight:700;font-size:13px;white-space:nowrap;">× ${escapeHtml(Number(x.quantity ?? 1).toLocaleString("bn-BD"))}</div>
         </div>
       `;
     })
@@ -256,7 +256,7 @@ export default function PackerPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{x.productName}</p>
                     <p className="policy-muted mt-0.5 text-xs">
-                      {x.variantName ? x.variantName + " · " : ""}× {x.quantity}
+                      {x.variantName ? x.variantName + " · " : ""}× {Number(x.quantity ?? 1).toLocaleString("bn-BD")}
                     </p>
                   </div>
                 </div>
