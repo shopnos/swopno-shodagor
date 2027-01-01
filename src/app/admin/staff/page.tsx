@@ -38,7 +38,7 @@ export default function StaffPage() {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [pendingRequests, setPendingRequests] = useState<PendingRequest[]>([]);
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("manager");
+  const [role, setRole] = useState("manager"); const [roleEdits, setRoleEdits] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -305,7 +305,7 @@ export default function StaffPage() {
                 <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold" style={{ borderColor: "var(--line)" }}>
                   {roleNames[s.role] ?? s.role}
                   {s.disabled ? " · Disabled" : ""}
-                </span>
+                </span>{s.role !== "super_admin" && (<div className="flex flex-wrap items-center gap-2"><select value={roleEdits[s.uid] ?? s.role} onChange={(e) => setRoleEdits((prev) => ({ ...prev, [s.uid]: e.target.value }))} className="rounded-lg border px-2.5 py-1 text-xs outline-none" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }}><option value="manager">Manager</option><option value="packer">Packer</option><option value="customer">Customer</option></select><button type="button" onClick={() => void assignRole(s.email, roleEdits[s.uid] ?? s.role)} disabled={busy || (roleEdits[s.uid] ?? s.role) === s.role} className="rounded-lg px-3 py-1 text-xs font-semibold text-white disabled:opacity-50" style={{ background: "#06452f" }}>রোল পরিবর্তন</button><button type="button" onClick={() => void assignRole(s.email, "customer")} disabled={busy} className="rounded-lg border border-red-400/60 px-3 py-1 text-xs font-semibold text-red-400 disabled:opacity-50">বাতিল করুন</button></div>)}
               </div>
             ))}
           </div>
