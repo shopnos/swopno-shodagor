@@ -26,6 +26,9 @@ export default function AdminProductsPage() {
   const [publishingAll, setPublishingAll] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "draft">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "simple" | "variable">("all");
 
   const loadProducts = useCallback(async () => {
     setBusy(true);
@@ -120,6 +123,17 @@ export default function AdminProductsPage() {
   }
 
   const draftCount = products.filter((item) => item.status === "draft").length;
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredProducts = products.filter((product) => {
+    if (statusFilter !== "all" && product.status !== statusFilter) return false;
+    if (typeFilter !== "all" && product.productType !== typeFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      product.name.toLowerCase().includes(normalizedQuery) ||
+      (product.sku ?? "").toLowerCase().includes(normalizedQuery) ||
+      product.id.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-7 text-[#172c27]">
@@ -143,11 +157,25 @@ export default function AdminProductsPage() {
 
         {notice && <div role="status" className="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">{notice}</div>}
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
-        <section className="mt-6 overflow-hidden rounded-2xl bg-white shadow-sm">
+        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border p-3.5" style={{ background: "var(--panel)", borderColor: "var(--line)", color: "var(--ink)" }}>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="পণ্য খুঁজুন..." className="min-w-[200px] flex-1 rounded-lg border px-3 py-2 text-sm outline-none placeholder:opacity-60" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }} />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "draft")} className="rounded-lg border px-3 py-2 text-sm outline-none" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }}>
+            <option value="all">সব স্ট্যাটাস</option>
+            <option value="active">প্রকাশিত</option>
+            <option value="draft">Draft</option>
+          </select>
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as "all" | "simple" | "variable")} className="rounded-lg border px-3 py-2 text-sm outline-none" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }}>
+            <option value="all">সব ধরন</option>
+            <option value="simple">Simple</option>
+            <option value="variable">Variable</option>
+          </select>
+          <span className="text-xs font-semibold" style={{ color: "var(--ink)" }}>মোট: {filteredProducts.length.toLocaleString("bn-BD")}টি</span>
+        </div>
+        <section className="mt-4 overflow-hidden rounded-2xl bg-white shadow-sm">
           {busy ? <p className="p-6 text-sm text-[#617169]">পণ্যের তালিকা লোড হচ্ছে...</p> :
             products.length === 0 ? <div className="p-8 text-center"><h2 className="font-semibold">এখনো কোনো পণ্য পাওয়া যায়নি</h2><p className="mt-2 text-sm text-[#617169]">প্রথম পণ্যটি যোগ করতে “নতুন পণ্য” বাটনে চাপ দিন।</p></div> :
             <div className="divide-y divide-[#edf1ed]">
-              {products.map((product) => (
+              {filteredProducts.length === 0 ? <div className="p-8 text-center text-sm text-[#617169]">ফিল্টারের সাথে মিলছে এমন কোনো পণ্য পাওয়া যায়নি।</div> : filteredProducts.map((product) => (
                 <article key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
