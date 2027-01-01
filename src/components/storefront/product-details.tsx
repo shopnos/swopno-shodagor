@@ -54,8 +54,6 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [zoomState, setZoomState] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
   const [copied, setCopied] = useState(false);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [lightboxZoomed, setLightboxZoomed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -71,14 +69,29 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
               ? data.items
               : [];
         const others = list.filter((item) => item && item.id !== product.id);
-        const currentCategory = product.categoryName?.trim().toLowerCase();
-        const sameCategory = currentCategory
-          ? others.filter((item) => item.categoryName?.trim().toLowerCase() === currentCategory)
-          : [];
-        const otherCategories = currentCategory
-          ? others.filter((item) => item.categoryName?.trim().toLowerCase() !== currentCategory)
-          : others;
-        setRelatedProducts([...sameCategory, ...otherCategories].slice(0, 4));
+        const currentCategory = product.categoryName?.trim().toLowerCase() ?? "";
+        const stopWords = new Set(["the", "and", "for", "with", "from", "set", "new", "piece"]);
+        const nameTokens = new Set(
+          cleanProductText(product.name)
+            .toLowerCase()
+            .split(/[^a-z0-9\u0980-\u09ff]+/)
+            .filter((word) => word.length >= 3 && !stopWords.has(word)),
+        );
+        const scoreItem = (item: Product) => {
+          let score = 0;
+          if (currentCategory && item.categoryName?.trim().toLowerCase() === currentCategory) {
+            score += 100;
+          }
+          const tokens = cleanProductText(item.name)
+            .toLowerCase()
+            .split(/[^a-z0-9\u0980-\u09ff]+/);
+          for (const t of tokens) {
+            if (nameTokens.has(t)) score += 10;
+          }
+          return score;
+        };
+        const ranked = [...others].sort((a, b) => scoreItem(b) - scoreItem(a));
+        setRelatedProducts(ranked);
       })
       .catch(() => {
         if (active) setRelatedProducts([]);
@@ -156,9 +169,12 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
 
       <section className="product-gallery">
         <div
-          className="main-product-image relative cursor-zoom-in"
-          onClick={() => { setLightboxZoomed(false); setLightboxOpen(true); }}
-          style={{ overflow: "hidden", cursor: "zoom-in" }}
+          className="main-product-image relative select-none"
+          style={{
+            overflow: "hidden",
+            cursor: zoomState.active ? "zoom-out" : "zoom-in",
+            touchAction: zoomState.active ? "none" : "pan-y",
+          }}
           onMouseMove={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
             const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
@@ -166,21 +182,37 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             setZoomState({ x, y, active: true });
           }}
           onMouseLeave={() => setZoomState((prev) => ({ ...prev, active: false }))}
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            if (!touch) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = Math.min(100, Math.max(0, ((touch.clientX - rect.left) / rect.width) * 100));
+            const y = Math.min(100, Math.max(0, ((touch.clientY - rect.top) / rect.height) * 100));
+            setZoomState({ x, y, active: true });
+          }}
+          onTouchMove={(event) => {
+            const touch = event.touches[0];
+            if (!touch) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = Math.min(100, Math.max(0, ((touch.clientX - rect.left) / rect.width) * 100));
+            const y = Math.min(100, Math.max(0, ((touch.clientY - rect.top) / rect.height) * 100));
+            setZoomState({ x, y, active: true });
+          }}
+          onTouchEnd={() => setZoomState((prev) => ({ ...prev, active: false }))}
+          onTouchCancel={() => setZoomState((prev) => ({ ...prev, active: false }))}
         >
           {/* Product images are expected to be trusted HTTPS URLs from the catalog. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={gallery[imageIndex]}
             alt={cleanProductText(product.name)}
+            draggable={false}
             style={{
               transformOrigin: `${zoomState.x}% ${zoomState.y}%`,
-              transform: zoomState.active ? "scale(1.85)" : "scale(1)",
-              transition: zoomState.active ? "transform 0.1s ease-out" : "transform 0.25s ease-out",
+              transform: zoomState.active ? "scale(2.1)" : "scale(1)",
+              transition: zoomState.active ? "transform 0.08s ease-out" : "transform 0.22s ease-out",
             }}
           />
-          <span className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
-            🔍 জুম করুন
-          </span>
         </div>
         <div className="flex flex-nowrap gap-3 overflow-x-auto px-1 py-2">
           {productType === "variable" && colors.length > 0
@@ -434,42 +466,6 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
           <Button variant="primary" size="sm" className="whitespace-nowrap" disabled={!canBuy} onClick={buyNow}>এখনই কিনুন</Button>
         </div>
       </div>
-      {lightboxOpen && gallery[imageIndex] && (
-        <div
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/95 p-3 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label="পণ্যের বড় ছবি"
-          onClick={() => { setLightboxOpen(false); setLightboxZoomed(false); }}
-        >
-          <div className="mb-3 flex w-full max-w-3xl items-center justify-between text-white">
-            <span className="text-xs font-medium text-white/80">
-              {lightboxZoomed ? "স্বাভাবিক করতে ছবিতে ট্যাপ করুন" : "বড় করে দেখতে ছবিতে ট্যাপ করুন"}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); setLightboxOpen(false); setLightboxZoomed(false); }}
-              className="rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-white/25"
-              aria-label="বন্ধ করুন"
-            >
-              ✕ বন্ধ করুন
-            </button>
-          </div>
-          <div
-            className="relative flex max-h-[82vh] w-full max-w-3xl items-center justify-center overflow-auto rounded-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={gallery[imageIndex]}
-              alt={product.name}
-              onClick={() => setLightboxZoomed((prev) => !prev)}
-              className={`max-h-[80vh] w-auto cursor-pointer rounded-lg object-contain transition-transform duration-300 ${
-                lightboxZoomed ? "scale-[1.85] sm:scale-[2.1] cursor-zoom-out" : "scale-100 cursor-zoom-in"
-              }`}
-            />
-          </div>
-        </div>
-      )}
     </main>
   );
 }
