@@ -102,7 +102,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         <Link href="/" className="text-sm font-semibold text-[#0b6844]">← Siyabah Yasmin</Link>
         <p className="mt-8 text-xs font-bold tracking-[.16em] text-[#c99a32]">SIYABAH YASMIN</p>
         <h1 className="mt-2 text-2xl font-bold">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-[#6d7a73]">ইমেইল ও পাসওয়ার্ড ব্যবহার করে নিরাপদে প্রবেশ করুন।</p>
+        <p className="mt-2 text-sm leading-6 text-[#6d7a73]">{mode === "reset" ? "আপনার অ্যাকাউন্টের ইমেইল দিন, পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।" : mode === "register" ? "সহজেই নতুন অ্যাকাউন্ট তৈরি করুন ও অর্ডার ট্র্যাক করুন।" : "ইমেইল ও পাসওয়ার্ড ব্যবহার করে নিরাপদে প্রবেশ করুন।"}</p>
 
         {!isFirebaseConfigured && (
           <div role="status" className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
