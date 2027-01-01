@@ -150,7 +150,7 @@ export default function AdminCouponsPage() {
         <div>
           <Link
             href="/admin/settings"
-            className="text-xs font-semibold text-[var(--green)] hover:underline"
+            className="text-xs font-semibold hover:underline" style={{ color: "var(--gold, #d9ad45)" }}
           >
             ← স্টোর সেটিংসে ফিরে যান
           </Link>
@@ -232,7 +232,7 @@ export default function AdminCouponsPage() {
                     <button
                       type="button"
                       onClick={() => deleteCoupon(coupon.id)}
-                      className="rounded-lg border border-[#f2c6c2] px-3 py-1.5 text-xs font-semibold text-[#b42318] hover:bg-red-50"
+                      className="rounded-lg border border-red-400/60 px-3 py-1.5 text-xs font-semibold text-red-500 hover:bg-red-50"
                     >
                       ডিলিট
                     </button>
