@@ -218,7 +218,7 @@ export function CartCheckout() {
     <h1 className="mt-6 text-2xl font-bold">অর্ডার সম্পন্ন করুন</h1>
     <section className="policy-card mt-5 space-y-3 rounded-xl p-4">
       {lines.map(({ cartItem, unitPrice, stock, variantName }) => <div key={[cartItem.productId,cartItem.colorId,cartItem.sizeId].join(":")} className="flex justify-between gap-3 text-sm">
-        <div><strong>{decodeHtmlEntities(cartItem.name)}</strong><p className="text-xs text-[#617169] dark:text-[#a7bab0]">{variantName} · {cartItem.quantity} × ৳{unitPrice.toLocaleString("bn-BD")} · স্টক {stock}</p></div>
+        <div><strong>{decodeHtmlEntities(cartItem.name)}</strong><p className="text-xs text-[#617169] dark:text-[#a7bab0]">{[variantName, `${cartItem.quantity} × ৳${unitPrice.toLocaleString("bn-BD")}`, `স্টক ${stock}`].filter(Boolean).join(" · ")}</p></div>
         <strong className="whitespace-nowrap">৳{(unitPrice*cartItem.quantity).toLocaleString("bn-BD")}</strong>
       </div>)}
     </section>
