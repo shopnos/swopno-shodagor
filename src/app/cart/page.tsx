@@ -30,9 +30,9 @@ export default function CartPage() {
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-2"><Link href="/shop" className="text-sm font-semibold text-[#0b6844]">← শপে ফিরে যান</Link><Link href="/order-tracking" className="text-xs font-semibold text-[#617169] dark:text-[#b4c4bc] hover:underline">অর্ডার ট্র্যাক</Link></div>
       <h1 className="mt-4 text-2xl font-bold text-[#172c27] dark:text-[#f3f7f4]">আপনার শপিং কার্ট</h1>
-      {!hydrated ? <section className="mt-6 rounded-xl bg-white dark:bg-[#132920] border border-[var(--border)] p-8 text-center"><p className="text-sm text-[#617169] dark:text-[#b4c4bc]">কার্ট লোড হচ্ছে...</p></section> : !items.length ? <section className="mt-6 rounded-xl bg-white dark:bg-[#132920] border border-[var(--border)] p-8 text-center">
-        <h2 className="font-semibold text-[#172c27] dark:text-[#f3f7f4]">কার্ট এখনো খালি</h2>
-        <p className="mt-2 text-sm text-[#617169] dark:text-[#b4c4bc]">পছন্দের পণ্য কার্টে যোগ করে অর্ডার সম্পন্ন করুন।</p>
+      {!hydrated ? <section className="mt-6 rounded-xl border p-8 text-center" style={{ background: "var(--panel)", borderColor: "var(--line)" }}><p className="text-sm" style={{ color: "var(--muted)" }}>কার্ট লোড হচ্ছে...</p></section> : !items.length ? <section className="mt-6 rounded-xl border p-8 text-center" style={{ background: "var(--panel)", borderColor: "var(--line)" }}>
+        <h2 className="font-semibold" style={{ color: "var(--ink)" }}>কার্ট এখনো খালি</h2>
+        <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>পছন্দের পণ্য কার্টে যোগ করে অর্ডার সম্পন্ন করুন।</p>
         <Link href="/shop" className="mt-5 inline-block rounded-lg bg-[#06452f] px-5 py-3 text-sm font-semibold text-white">পণ্য দেখুন</Link>
       </section> : <>
         <div className="mt-5 space-y-3">{items.map((item) => <article key={[item.productId,item.colorId,item.sizeId].join(":")} className="flex gap-3 rounded-xl bg-white dark:bg-[#132920] border border-[var(--border)] p-4 shadow-sm">
