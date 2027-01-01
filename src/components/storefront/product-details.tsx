@@ -276,7 +276,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             <button
               type="button"
               onClick={copyLink}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2.5 py-1.5 text-xs font-medium transition hover:bg-[var(--surface-soft,#f8fafc)]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2.5 py-1.5 text-xs font-medium transition hover:bg-[var(--bg)]"
             >
               {copied ? "কপি হয়েছে ✓" : "লিংক কপি"}
             </button>
@@ -332,7 +332,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1ebe5d]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#075E54] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#054c44]"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
               <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.06 0 1.21.88 2.38 1.01 2.55.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29-.25-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.25-.64.79-.78.96-.14.16-.29.18-.53.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.34-.76-1.83-.2-.48-.41-.41-.55-.42-.14-.01-.31-.01-.47-.01" />
@@ -424,7 +424,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
               const itemHref = `/products/${item.slug || item.id}`;
               return (
                 <article key={item.id} className="sy-product-card group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm">
-                  <Link href={itemHref} className="relative block aspect-square overflow-hidden bg-[var(--surface-soft,#f8fafc)]">
+                  <Link href={itemHref} className="relative block aspect-square overflow-hidden bg-[var(--bg)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={itemImage} alt={item.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                     {itemDiscount > 0 && (
