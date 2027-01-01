@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { auth } from "@/lib/firebase/client";
 import { Button } from "@/components/ui/button";
+import { uploadProductMedia } from "@/lib/media/imagekit-upload";
 
 type HeroBannerItem = {
   id: string;
@@ -86,6 +87,42 @@ export default function MediaSettingsPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [uploadingKey, setUploadingKey] = useState("");
+  const [uploadStatus, setUploadStatus] = useState<Record<string, { type: "success" | "error"; text: string }>>({});
+
+  const handleBannerUpload = async (
+    key: string,
+    file: File | undefined,
+    onUploaded: (url: string) => void
+  ) => {
+    if (!file) return;
+    setUploadingKey(key);
+    setUploadStatus((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    setError("");
+    setMessage("");
+    try {
+      const url = await uploadProductMedia(file, "banners");
+      onUploaded(url);
+      setUploadStatus((prev) => ({
+        ...prev,
+        [key]: { type: "success", text: "ছবি সফলভাবে আপলোড হয়েছে।" },
+      }));
+    } catch (cause) {
+      setUploadStatus((prev) => ({
+        ...prev,
+        [key]: {
+          type: "error",
+          text: cause instanceof Error ? cause.message : "ছবি আপলোড করা যায়নি।",
+        },
+      }));
+    } finally {
+      setUploadingKey("");
+    }
+  };
 
   const apiCall = useCallback(async (method = "GET", body?: unknown) => {
     if (!auth?.currentUser) throw new Error("আবার Admin account দিয়ে লগইন করুন।");
@@ -330,26 +367,86 @@ export default function MediaSettingsPage() {
                         className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm"
                       />
                     </label>
-                    <label className="block text-xs font-semibold text-[var(--ink)]">
-                      <span className="mb-1 block">ডেস্কটপ Image URL</span>
-                      <input
-                        type="text"
-                        value={item.imageUrl}
-                        onChange={(e) => updateHeroBanner(idx, { imageUrl: e.target.value })}
-                        placeholder="https://... বা /banners/..."
-                        className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 font-mono text-xs"
-                      />
-                    </label>
-                    <label className="block text-xs font-semibold text-[var(--ink)]">
-                      <span className="mb-1 block">মোবাইল Image URL</span>
-                      <input
-                        type="text"
-                        value={item.mobileImageUrl}
-                        onChange={(e) => updateHeroBanner(idx, { mobileImageUrl: e.target.value })}
-                        placeholder="https://... বা /banners/..."
-                        className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 font-mono text-xs"
-                      />
-                    </label>
+                    <div className="block min-w-0 text-xs font-semibold text-[var(--ink)]">
+                      <label className="block">
+                        <span className="mb-1 block">ডেস্কটপ Image URL</span>
+                        <input
+                          type="text"
+                          value={item.imageUrl}
+                          onChange={(e) => updateHeroBanner(idx, { imageUrl: e.target.value })}
+                          placeholder="https://... বা /banners/..."
+                          className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 font-mono text-xs"
+                        />
+                      </label>
+                      <div className="mt-1.5 min-w-0">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingKey === `hero-desktop-${idx}`}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.currentTarget.value = "";
+                            void handleBannerUpload(`hero-desktop-${idx}`, file, (url) =>
+                              updateHeroBanner(idx, { imageUrl: url })
+                            );
+                          }}
+                          className="w-full max-w-full min-w-0 text-xs file:mr-2 file:rounded-md file:border file:border-[var(--line)] file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[var(--green)]"
+                        />
+                        {uploadingKey === `hero-desktop-${idx}` ? (
+                          <p className="mt-1 text-[11px] font-medium text-[var(--muted)]">আপলোড হচ্ছে...</p>
+                        ) : uploadStatus[`hero-desktop-${idx}`] ? (
+                          <p
+                            className={`mt-1 text-[11px] font-medium ${
+                              uploadStatus[`hero-desktop-${idx}`].type === "success"
+                                ? "text-[#065f46]"
+                                : "text-[#b42318]"
+                            }`}
+                          >
+                            {uploadStatus[`hero-desktop-${idx}`].text}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="block min-w-0 text-xs font-semibold text-[var(--ink)]">
+                      <label className="block">
+                        <span className="mb-1 block">মোবাইল Image URL</span>
+                        <input
+                          type="text"
+                          value={item.mobileImageUrl}
+                          onChange={(e) => updateHeroBanner(idx, { mobileImageUrl: e.target.value })}
+                          placeholder="https://... বা /banners/..."
+                          className="w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 font-mono text-xs"
+                        />
+                      </label>
+                      <div className="mt-1.5 min-w-0">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingKey === `hero-mobile-${idx}`}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.currentTarget.value = "";
+                            void handleBannerUpload(`hero-mobile-${idx}`, file, (url) =>
+                              updateHeroBanner(idx, { mobileImageUrl: url })
+                            );
+                          }}
+                          className="w-full max-w-full min-w-0 text-xs file:mr-2 file:rounded-md file:border file:border-[var(--line)] file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[var(--green)]"
+                        />
+                        {uploadingKey === `hero-mobile-${idx}` ? (
+                          <p className="mt-1 text-[11px] font-medium text-[var(--muted)]">আপলোড হচ্ছে...</p>
+                        ) : uploadStatus[`hero-mobile-${idx}`] ? (
+                          <p
+                            className={`mt-1 text-[11px] font-medium ${
+                              uploadStatus[`hero-mobile-${idx}`].type === "success"
+                                ? "text-[#065f46]"
+                                : "text-[#b42318]"
+                            }`}
+                          >
+                            {uploadStatus[`hero-mobile-${idx}`].text}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
                     <label className="block text-xs font-semibold text-[var(--ink)]">
                       <span className="mb-1 block">বাটন টেক্সট</span>
                       <input
@@ -535,21 +632,54 @@ export default function MediaSettingsPage() {
                 className="w-full rounded-lg border border-[var(--line)] px-3 py-2 text-sm"
               />
             </label>
-            <label className="block text-xs font-semibold text-[var(--ink)]">
-              <span className="mb-1 block">ইমেজ URL</span>
-              <input
-                type="text"
-                value={form.promoBanner.imageUrl}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    promoBanner: { ...prev.promoBanner, imageUrl: e.target.value },
-                  }))
-                }
-                placeholder="https://... বা /promo/..."
-                className="w-full rounded-lg border border-[var(--line)] px-3 py-2 font-mono text-xs"
-              />
-            </label>
+            <div className="block min-w-0 text-xs font-semibold text-[var(--ink)]">
+              <label className="block">
+                <span className="mb-1 block">ইমেজ URL</span>
+                <input
+                  type="text"
+                  value={form.promoBanner.imageUrl}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      promoBanner: { ...prev.promoBanner, imageUrl: e.target.value },
+                    }))
+                  }
+                  placeholder="https://... বা /promo/..."
+                  className="w-full rounded-lg border border-[var(--line)] px-3 py-2 font-mono text-xs"
+                />
+              </label>
+              <div className="mt-1.5 min-w-0">
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingKey === "promo-image"}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.currentTarget.value = "";
+                    void handleBannerUpload("promo-image", file, (url) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        promoBanner: { ...prev.promoBanner, imageUrl: url },
+                      }))
+                    );
+                  }}
+                  className="w-full max-w-full min-w-0 text-xs file:mr-2 file:rounded-md file:border file:border-[var(--line)] file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[var(--green)]"
+                />
+                {uploadingKey === "promo-image" ? (
+                  <p className="mt-1 text-[11px] font-medium text-[var(--muted)]">আপলোড হচ্ছে...</p>
+                ) : uploadStatus["promo-image"] ? (
+                  <p
+                    className={`mt-1 text-[11px] font-medium ${
+                      uploadStatus["promo-image"].type === "success"
+                        ? "text-[#065f46]"
+                        : "text-[#b42318]"
+                    }`}
+                  >
+                    {uploadStatus["promo-image"].text}
+                  </p>
+                ) : null}
+              </div>
+            </div>
             <label className="block text-xs font-semibold text-[var(--ink)]">
               <span className="mb-1 block">লিংক</span>
               <input
