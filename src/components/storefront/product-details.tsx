@@ -423,7 +423,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
               const itemImage = (item as Product & { imageUrl?: string }).imageUrl || item.imageUrls?.[0] || firstColor?.imageUrls?.[0] || "/placeholder-product.png";
               const itemHref = `/products/${item.slug || item.id}`;
               return (
-                <article key={item.id} className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm transition hover:shadow-md">
+                <article key={item.id} className="sy-product-card group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm">
                   <Link href={itemHref} className="relative block aspect-square overflow-hidden bg-[var(--surface-soft,#f8fafc)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={itemImage} alt={item.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
