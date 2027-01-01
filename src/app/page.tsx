@@ -399,7 +399,7 @@ export default async function HomePage() {
         <nav className="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <Link href="/">হোম</Link><a href="#categories">ক্যাটাগরি</a><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a>
         </nav>
-        <div className="flex items-center gap-2"><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/cart">কার্ট</Link><Link className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/10" href="/order-tracking">অর্ডার ট্র্যাক</Link><Link className="header-action hidden sm:inline-flex" href="/shop">শপিং শুরু করুন <span>↗</span></Link></div>
+        <div className="flex items-center gap-1.5 sm:gap-2"><Link className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px] font-semibold transition hover:bg-black/5 sm:px-2.5 sm:text-xs" href="/cart">কার্ট</Link><Link className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-[11px] font-semibold transition hover:bg-black/5 sm:px-2.5 sm:text-xs" href="/order-tracking"><span className="sm:hidden">ট্র্যাক</span><span className="hidden sm:inline">অর্ডার ট্র্যাক</span></Link><Link className="rounded-lg bg-[#06452f] px-2 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0b6844] sm:px-2.5 sm:text-xs" href="/account">লগইন</Link><Link className="header-action hidden sm:inline-flex" href="/shop">শপিং শুরু করুন <span>↗</span></Link></div>
       </header>
 
       <section className="hero py-6 sm:py-10">
