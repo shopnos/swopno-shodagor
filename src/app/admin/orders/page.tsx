@@ -227,7 +227,7 @@ export default function AdminOrdersPage() {
                           type="button"
                           onClick={() => void copyOrderNumber(order.id, order.orderNumber)}
                           title="অর্ডার নম্বর কপি করুন"
-                          className="rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 font-mono text-sm font-bold text-[#172c27] hover:bg-neutral-100"
+                          className="rounded-md border px-2.5 py-0.5 font-mono text-sm font-bold" style={{ background: "var(--bg)", borderColor: "var(--line)", color: "var(--ink)" }}
                         >
                           {order.orderNumber}
                         </button>
@@ -236,7 +236,7 @@ export default function AdminOrdersPage() {
                           {statusText[order.status] ?? order.status}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs text-[#617169]">
+                      <p className="mt-1.5 text-xs" style={{ color: "var(--muted)" }}>
                         {order.createdAt ? new Date(order.createdAt).toLocaleString("bn-BD") : ""}
                       </p>
                     </div>
@@ -258,10 +258,10 @@ export default function AdminOrdersPage() {
                       )}
                     </div>
                     <OrderFraudBadge phone={order.customer.phone} excludeOrderId={order.id} />
-                    {order.customer.address && <p className="mt-1 text-[#617169]">{order.customer.address}</p>}
+                    {order.customer.address && <p className="mt-1" style={{ color: "var(--muted)" }}>{order.customer.address}</p>}
                   </div>
 
-                  <div className="mt-3 divide-y divide-neutral-100 rounded-lg border border-neutral-100 bg-neutral-50/50">
+                  <div className="mt-3 divide-y rounded-lg border" style={{ background: "var(--bg)", borderColor: "var(--line)" }}>
                     {order.items.map((item, i) => {
                       const imageUrl = typeof (item as { imageUrl?: unknown }).imageUrl === "string"
                         ? ((item as { imageUrl?: string }).imageUrl ?? "").trim()
@@ -280,12 +280,12 @@ export default function AdminOrdersPage() {
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-[#172c27]">{item.productName}</p>
-                            <p className="mt-0.5 text-xs text-[#617169]">
+                            <p className="font-semibold" style={{ color: "var(--ink)" }}>{item.productName}</p>
+                            <p className="mt-0.5 text-xs" style={{ color: "var(--muted)" }}>
                               {item.variantName ? item.variantName + " · " : ""}× {item.quantity}
                             </p>
                           </div>
-                          <div className="shrink-0 font-semibold text-[#172c27]">
+                          <div className="shrink-0 font-semibold" style={{ color: "var(--ink)" }}>
                             ৳{Number(item.lineTotal ?? 0).toLocaleString("bn-BD")}
                           </div>
                         </div>
