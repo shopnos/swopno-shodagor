@@ -36,36 +36,41 @@ const ROLE_GUIDES = {
 export function RoleOnboardingModal() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [ackKey, setAckKey] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
 
   const role = user?.role === "packer" || user?.role === "manager" ? user.role : null;
   const isLoginRoute = pathname === "/admin/login";
+  const storageKey = user && role ? `sy_role_ack_${user.uid}_${role}` : null;
 
   useEffect(() => {
-    if (loading || !user || !role || isLoginRoute) {
-      setOpen(false);
-      return;
-    }
-    const key = `sy_role_ack_${user.uid}_${role}`;
-    try {
-      const ack = window.localStorage.getItem(key);
-      setOpen(ack !== "1");
-    } catch {
-      setOpen(true);
-    }
-  }, [loading, user, role, isLoginRoute]);
+    if (!storageKey) return;
+    queueMicrotask(() => {
+      try {
+        if (window.localStorage.getItem(storageKey) === "1") {
+          setAckKey(storageKey);
+        }
+      } catch {
+        // ignore storage errors
+      }
+      setReady(true);
+    });
+  }, [storageKey]);
 
   function accept() {
-    if (!user || !role) return;
+    if (!storageKey) return;
     try {
-      window.localStorage.setItem(`sy_role_ack_${user.uid}_${role}`, "1");
+      window.localStorage.setItem(storageKey, "1");
     } catch {
       // ignore storage errors
     }
-    setOpen(false);
+    setAckKey(storageKey);
   }
 
-  if (!open || !role) return null;
+  if (loading || !user || !role || !storageKey || isLoginRoute || !ready || ackKey === storageKey) {
+    return null;
+  }
+
   const guide = ROLE_GUIDES[role];
 
   return (
