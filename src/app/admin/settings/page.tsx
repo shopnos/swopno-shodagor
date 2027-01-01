@@ -14,6 +14,14 @@ type SettingItem = {
 
 const SETTINGS_SECTIONS: SettingItem[] = [
   {
+    number: "০",
+    title: "ফন্ট ও অফার পপআপ",
+    description: "বাংলা ও ইংরেজি ফন্ট পরিবর্তন ও প্রমোশনাল অফার পপআপ পরিচালনা করুন।",
+    href: "/admin/settings/appearance",
+    status: "active",
+  },
+  
+  {
     number: "১",
     title: "ব্র্যান্ড ও পরিচিতি",
     description: "স্টোরের বাংলা/ইংরেজি নাম, ট্যাগলাইন, লোগো, ফেভিকন, মূল রঙ ও SEO তথ্য।",
