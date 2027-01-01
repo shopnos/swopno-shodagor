@@ -84,9 +84,9 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
         const data: unknown = catRes.value;
         const raw: StoreCategoryItem[] = Array.isArray(data)
           ? data
-          : typeof data === "object" && "categories" in data && Array.isArray((data as { categories: unknown }).categories)
+          : data !== null && typeof data === "object" && "categories" in data && Array.isArray((data as { categories: unknown }).categories)
             ? (data as { categories: StoreCategoryItem[] }).categories
-            : typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items)
+            : data !== null && typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items)
               ? (data as { items: StoreCategoryItem[] }).items
               : [];
         const mains = raw.filter((c) => !c.parentId && typeof c.name === "string" && c.name.trim());
@@ -105,9 +105,9 @@ export function AdminAddProductForm({ onSave, onUploadImage, onUploadVideo, init
         const data: unknown = prodRes.value;
         const rawProducts: StoreProductItem[] = Array.isArray(data)
           ? data
-          : typeof data === "object" && "products" in data && Array.isArray((data as { products: unknown }).products)
+          : data !== null && typeof data === "object" && "products" in data && Array.isArray((data as { products: unknown }).products)
             ? (data as { products: StoreProductItem[] }).products
-            : typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items)
+            : data !== null && typeof data === "object" && "items" in data && Array.isArray((data as { items: unknown }).items)
               ? (data as { items: StoreProductItem[] }).items
               : [];
         rawProducts.forEach((p) => {
