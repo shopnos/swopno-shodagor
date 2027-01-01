@@ -135,7 +135,7 @@ export default function PosPage() {
   return (
     <main className="policy-page px-4 py-6 sm:py-8">
       <div className="mx-auto max-w-3xl">
-        <Link href="/account" className="policy-link text-sm">← অ্যাকাউন্ট</Link>
+        <Link href="/admin/dashboard" className="policy-link text-sm font-semibold">← ড্যাশবোর্ডে ফিরুন</Link>
         <h1 className="policy-heading mt-4 text-2xl font-bold">POS · সরাসরি বিক্রয়</h1>
         <p className="policy-muted mt-1 text-sm">
           বিক্রয় নিশ্চিত হলে স্টক কমবে এবং বিক্রয়টি সম্পন্ন অর্ডার হিসেবে রিপোর্টে যুক্ত হবে। একই অনুরোধ পুনরায় পাঠালে দ্বিতীয়বার স্টক কমবে না।
@@ -228,7 +228,7 @@ export default function PosPage() {
             />
           </label>
 
-          <div className="policy-item-card rounded-lg p-3.5 text-sm">
+          {selectedProduct && (() => { const prodRec = selectedProduct as unknown as Record<string, unknown>; const colorRec = (color ?? null) as unknown as Record<string, unknown> | null; const imgs = Array.isArray(prodRec.images) ? prodRec.images : []; const thumbUrl = typeof colorRec?.imageUrl === "string" && colorRec.imageUrl ? colorRec.imageUrl : typeof prodRec.imageUrl === "string" && prodRec.imageUrl ? prodRec.imageUrl : typeof imgs[0] === "string" ? imgs[0] : ""; return (<div className="policy-item-card flex items-center gap-3 rounded-lg p-3.5 text-sm">{thumbUrl && <img src={thumbUrl} alt={decodeHtmlEntities(selectedProduct.name)} className="h-20 w-20 rounded-xl object-cover border" />}<div className="min-w-0 flex-1"><p className="font-semibold">{decodeHtmlEntities(selectedProduct.name)}</p><p className="text-xs opacity-80">স্টক: {Number((color as unknown as Record<string, unknown> | undefined)?.stockQuantity ?? prodRec.stockQuantity ?? 0).toLocaleString("bn-BD")}</p></div></div>); })()}<div className="policy-item-card rounded-lg p-3.5 text-sm">
             প্রতি পিস: <strong style={{ color: "var(--price-color)" }}>৳{Number(unitPrice).toLocaleString("bn-BD")}</strong>
             <br />
             মোট: <strong style={{ color: "var(--price-color)" }}>৳{Number(unitPrice * quantity).toLocaleString("bn-BD")}</strong>
