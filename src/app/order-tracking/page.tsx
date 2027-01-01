@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { StoreHeader, StoreFooter } from "@/components/storefront/site-chrome";
 
 type TrackedOrder = {
   orderNumber: string;
@@ -65,7 +66,7 @@ export default function OrderTrackingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background,#f7f5ef)] px-4 py-9 text-[var(--foreground,#172c27)]">
+  <><StoreHeader />  <main className="min-h-screen bg-[var(--background,#f7f5ef)] px-4 py-9 text-[var(--foreground,#172c27)]">
       <div className="mx-auto max-w-xl">
         <Link href="/" className="text-sm font-semibold text-[#0b6844] dark:text-[#6ee7b7]">
           ← Siyabah Yasmin
@@ -179,6 +180,6 @@ export default function OrderTrackingPage() {
           </div>
         )}
       </div>
-    </main>
+    </main><StoreFooter /></>
   );
 }
