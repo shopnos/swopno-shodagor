@@ -68,7 +68,7 @@ footer{background:#043723;color:#e8eee8;padding:35px max(28px,calc((100% - 1124p
 .brand-hero-logo{position:relative;z-index:1;width:min(290px,82%);aspect-ratio:1/1;border:2px solid var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f5d67e;text-align:center;background:radial-gradient(circle at 50% 35%,#0b6844 0%,#06452f 68%,#043723 100%);box-shadow:0 18px 45px #02271955}.brand-hero-logo:before{content:"✿";font-size:38px;line-height:1;margin-bottom:8px;color:#f5d67e}.brand-hero-logo span{font-family:Georgia,serif;font-size:54px;font-style:italic;line-height:1;text-shadow:0 3px 8px #001b11}.brand-hero-logo strong{font-family:Georgia,serif;font-size:32px;line-height:1.05;margin-top:9px}.brand-hero-logo small{font-size:12px;margin-top:8px;color:#f5d67e}@media(max-width:760px){.brand-hero-logo{width:min(260px,82%)}.brand-hero-logo strong{font-size:29px}}
 
 /* Siyabah Yasmin feminine botanical brand system */
-:root{--green:#06452f;--green2:#0b6844;--cream:#fbf7ef;--ink:#26372f;--muted:#778078;--line:#e9e1d1;--gold:#d9ad45;--rose:#f7e9e7;--blush:#fbf2ee}
+:root{--green:#06452f;--green2:#0b6844;--cream:#fbf7ef;--ink:#26372f;--muted:#4f5c54;--line:#e9e1d1;--gold:#d9ad45;--rose:#f7e9e7;--blush:#fbf2ee}
 body{background:#fffdf9}
 .announcement{background:linear-gradient(90deg,#043723,#0b6844,#043723);color:#f6df9a;letter-spacing:.06em}
 .site-header{background:#fffdf9}
@@ -79,10 +79,10 @@ body{background:#fffdf9}
 .hero h1{font-family:Georgia,"Noto Serif Bengali",serif;color:#06452f}
 .hero h1 em,.section-heading h2 em{color:#b78b2f}
 .primary-button{background:linear-gradient(135deg,#06452f,#0b6844);border-radius:30px;box-shadow:0 9px 22px #06452f22}
-.header-action{border-color:#d9ad45;border-radius:24px;color:#06452f;background:#fffaf0}
-.hero-note .note-icon{background:#f5e8d0;color:#946c1d}
+.header-action{border-color:#d9ad45;border-radius:24px;color:#06452f;background:#fffaf0} .header-action span{color:#8a651b}
+.hero-note .note-icon{background:#f5e8d0;color:#6e5012}
 .benefits{background:linear-gradient(90deg,#fbf5eb,#f8f0ec,#fbf5eb);border-top:1px solid #eee2c9;border-bottom:1px solid #eee2c9}
-.benefit-number{color:#b78b2f}
+.benefit-number{color:#7d5d1a}
 .categories-section{position:relative}
 .categories-section:before{content:"❀";position:absolute;right:26px;top:34px;font-size:44px;color:#d9ad45;opacity:.22}
 .section-heading h2{font-family:Georgia,"Noto Serif Bengali",serif;color:#06452f}
@@ -117,7 +117,7 @@ html[data-theme="dark"] body{background:#0e1714;color:#f3f1ea}
 html[data-theme="dark"] .site-header{background:#0e1714;border-bottom:1px solid #233830}
 html[data-theme="dark"] .brand strong,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-heading h2,html[data-theme="dark"] main:not(.home-main) h1,html[data-theme="dark"] main:not(.home-main) h2{color:#f3f1ea}
 html[data-theme="dark"] .desktop-nav,html[data-theme="dark"] .brand small,html[data-theme="dark"] .hero-copy>p,html[data-theme="dark"] .benefit p,html[data-theme="dark"] .section-side-note,html[data-theme="dark"] .category-info small,html[data-theme="dark"] .coming-note{color:#b7c4be}
-html[data-theme="dark"] .header-action{background:#15231e;color:#f3f1ea;border-color:#d9ad45}
+html[data-theme="dark"] .header-action{background:#15231e;color:#f3f1ea;border-color:#d9ad45} html[data-theme="dark"] .header-action span{color:#d9ad45}
 html[data-theme="dark"] .hero{background:linear-gradient(135deg,#0e1714 0%,#12201b 60%,#15231e 100%)}
 html[data-theme="dark"] .benefits{background:#15231e;border-color:#233830}
 html[data-theme="dark"] .benefit{border-color:#233830}
@@ -130,7 +130,7 @@ html[data-theme="dark"] .size-editor,html[data-theme="dark"] .main-product-image
 html[data-theme="dark"] main:not(.home-main) input,html[data-theme="dark"] main:not(.home-main) select,html[data-theme="dark"] main:not(.home-main) textarea,html[data-theme="dark"] .admin-product-form input:not([type=radio]),html[data-theme="dark"] .admin-product-form textarea{background:#0e1714;border-color:#233830;color:#f3f1ea}
 html[data-theme="dark"] .admin-product-form button,html[data-theme="dark"] .integration-settings>button{background:#15231e;border-color:#d9ad45;color:#f3f1ea}
 html[data-theme="dark"] .primary-button,html[data-theme="dark"] .buy-now-button,html[data-theme="dark"] .sheet-total button,html[data-theme="dark"] main:not(.home-main) button[type=submit]{background:linear-gradient(135deg,#0b6844,#06452f);color:#f3f1ea;border:1px solid #d9ad45}
-html[data-theme="dark"] footer{background:#0a120f;border-top:2px solid #d9ad45}
+html[data-theme="dark"] footer{background:#0a120f;border-top:2px solid #d9ad45} html[data-theme="dark"] .stock-available { color: #6ee7b7 !important; }
 
 /* Global contrast & dark-mode overrides for Tailwind utility surfaces/links */
 html:not([data-theme="dark"]) a.bg-\[\#06452f\],
