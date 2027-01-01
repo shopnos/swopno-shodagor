@@ -16,6 +16,16 @@ import {
   type DeliveryZoneKey,
   type PaymentMethodKey,
 } from "@/components/storefront/use-checkout-settings";
+function createSafeRequestId(): string {
+  if (
+    typeof globalThis !== "undefined" &&
+    globalThis.crypto &&
+    typeof globalThis.crypto.randomUUID === "function"
+  ) {
+    return globalThis.crypto.randomUUID();
+  }
+  return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 function SingleProductCheckout() {
   const { deliverySettings, paymentSettings } = useCheckoutSettings();
@@ -26,7 +36,7 @@ function SingleProductCheckout() {
   const sizeId = params.get("sizeId") ?? "";
   const quantity = Number(params.get("quantity") ?? "1");
   const [product, setProduct] = useState<Product | null>(null);
-  const [requestId] = useState(() => crypto.randomUUID());
+  const [requestId] = useState(() => createSafeRequestId());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [name, setName] = useState("");
@@ -155,7 +165,32 @@ function SingleProductCheckout() {
     finally { setBusy(false); }
   }
 
-  if (invalidSelection) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p>পণ্যের নির্বাচন সঠিক নয়। পণ্যের পেজ থেকে আবার নির্বাচন করুন।</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
+  if (invalidSelection) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4 py-12">
+        <section className="w-full rounded-2xl border border-[var(--border)] bg-[var(--card,#ffffff)] p-6 text-center shadow-sm">
+          <h1 className="text-xl font-bold">চেকআউট করার জন্য পণ্য নির্বাচন করুন</h1>
+          <p className="mt-2 text-sm text-[var(--muted,#617169)]">
+            সরাসরি অর্ডার করতে শপ থেকে পণ্য নির্বাচন করুন অথবা আপনার কার্ট চেকআউট করুন।
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/cart"
+              className="rounded-lg bg-[#06452f] px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              কার্ট দেখুন
+            </Link>
+            <Link
+              href="/shop"
+              className="rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-semibold"
+            >
+              শপে ফিরে যান
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
   if (loading) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center">পণ্যের তথ্য যাচাই হচ্ছে...</main>;
   if (confirmed) return <main className="mx-auto min-h-screen max-w-xl bg-white px-5 py-12 text-[#172c27]"><section className="rounded-2xl border border-[#dce8df] p-6"><h1 className="text-2xl font-bold">অর্ডার গ্রহণ করা হয়েছে</h1><p className="mt-3">অর্ডার নম্বর: <strong>{confirmed.orderNumber}</strong></p><p className="mt-2">সর্বমোট: <strong>৳{confirmed.total.toLocaleString("bn-BD")}</strong></p><p className="mt-4 text-sm leading-7">পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করবেন। অর্ডার নিশ্চিত করতে আমাদের প্রতিনিধি প্রয়োজনে যোগাযোগ করবেন।</p><Link href="/" className="mt-6 inline-block rounded-lg bg-[#06452f] px-5 py-3 font-semibold text-white">শপে ফিরে যান</Link></section></main>;
   if (!product) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p role="alert">{error}</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
