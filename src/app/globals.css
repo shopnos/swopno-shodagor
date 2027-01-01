@@ -1837,3 +1837,61 @@ html[data-theme="dark"] .cta-add-cart {
 html[data-theme="dark"] body {
   --ink: #f3f1ea !important;
 }
+
+/* Dark mode form controls readability */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #13231d !important;
+  color: #f3f1ea !important;
+  border-color: #2c4a3f !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #93a69c !important;
+}
+
+/* Dark mode product card readability */
+html[data-theme="dark"] .sy-product-card h2,
+html[data-theme="dark"] .sy-product-card h3 {
+  color: #f3f1ea !important;
+}
+html[data-theme="dark"] .sy-product-card .price,
+html[data-theme="dark"] .sy-product-card strong {
+  color: #f6df9a !important;
+}
+html[data-theme="dark"] .sy-card-price {
+  color: #f6df9a !important;
+}
+
+/* StoreHeader dark mode and mobile overflow fix */
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .site-header-luxury {
+  background: #0f1d18 !important;
+  color: #f3f1ea !important;
+}
+@media (max-width: 640px) {
+  .site-header,
+  .site-header-luxury {
+    padding: 0.5rem 0.6rem !important;
+    overflow-x: clip;
+  }
+  .site-header-top {
+    flex-wrap: wrap !important;
+    gap: 0.4rem !important;
+  }
+  .site-header-top .brand {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .header-actions-group {
+    flex-wrap: wrap !important;
+    justify-content: flex-end;
+    gap: 0.3rem !important;
+    max-width: 100%;
+  }
+  .header-pill {
+    padding: 0.28rem 0.48rem !important;
+    font-size: 0.68rem !important;
+  }
+}
