@@ -1,4 +1,5 @@
 "use client";
+import { OrderMemo, type MemoItem } from "@/components/storefront/order-memo";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -53,7 +54,8 @@ function SingleProductCheckout() {
   const [couponBusy, setCouponBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState<{ orderNumber: string; total: number } | null>(null);
-
+  const [memoSnapshot, setMemoSnapshot] = useState<{ customerName: string; customerPhone: string; customerAddress: string; items: MemoItem[]; paymentMethod: string } | null>(null);
+  
   const invalidSelection = !productId || !slug || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20;
 
   useEffect(() => {
@@ -160,6 +162,7 @@ function SingleProductCheckout() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "অর্ডার গ্রহণ করা যায়নি।");
+      setMemoSnapshot({ customerName: name.trim(), customerPhone: phone.trim(), customerAddress: address.trim(), paymentMethod: activePaymentMethod, items: product ? [{ productName: decodeHtmlEntities(product.name), variantName: product.productType === "variable" ? [color?.name, size?.size].filter(Boolean).join(" / ") || undefined : undefined, quantity, lineTotal: unitPrice * quantity }] : [] });
       setConfirmed(result.order);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "অর্ডার গ্রহণ করা যায়নি।"); }
     finally { setBusy(false); }
@@ -192,7 +195,7 @@ function SingleProductCheckout() {
     );
   }
   if (loading) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center">পণ্যের তথ্য যাচাই হচ্ছে...</main>;
-  if (confirmed) return <main className="mx-auto min-h-screen max-w-xl bg-white px-5 py-12 text-[#172c27]"><section className="rounded-2xl border border-[#dce8df] p-6"><h1 className="text-2xl font-bold">অর্ডার গ্রহণ করা হয়েছে</h1><p className="mt-3">অর্ডার নম্বর: <strong>{confirmed.orderNumber}</strong></p><p className="mt-2">সর্বমোট: <strong>৳{confirmed.total.toLocaleString("bn-BD")}</strong></p><p className="mt-4 text-sm leading-7">পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করবেন। অর্ডার নিশ্চিত করতে আমাদের প্রতিনিধি প্রয়োজনে যোগাযোগ করবেন।</p><Link href="/" className="mt-6 inline-block rounded-lg bg-[#06452f] px-5 py-3 font-semibold text-white">শপে ফিরে যান</Link></section></main>;
+  if (confirmed) { return (<OrderMemo orderNumber={confirmed.orderNumber} total={confirmed.total} paymentMethod={memoSnapshot?.paymentMethod ?? activePaymentMethod} customerName={memoSnapshot?.customerName} customerPhone={memoSnapshot?.customerPhone} customerAddress={memoSnapshot?.customerAddress} items={memoSnapshot?.items} />); }
   if (!product) return <main className="mx-auto min-h-screen max-w-xl p-8 text-center"><p role="alert">{error}</p><Link href="/">হোম পেজে ফিরুন</Link></main>;
 
   return <main className="policy-page px-4 py-8 sm:py-10"><div className="policy-card mx-auto max-w-xl p-5 sm:p-7">
