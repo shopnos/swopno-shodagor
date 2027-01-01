@@ -270,7 +270,7 @@ export default function ShopPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="পণ্যের নাম দিয়ে খুঁজুন..."
-              className="shop-compact-input w-full rounded-lg border border-[#d6ddd8] bg-[#fafbf9] py-1.5 pl-3 pr-8 text-xs text-[#172c27] outline-none focus:border-[#06452f] dark:border-[#2a3b34] dark:bg-[#101916] dark:text-[#edf3ef] sm:py-2 sm:text-sm"
+              className="shop-compact-input w-full rounded-lg border border-[var(--line)] bg-[var(--panel)] py-1.5 pl-3 pr-8 text-xs text-[var(--ink)] outline-none focus:border-[var(--green)] sm:py-2 sm:text-sm"
             />
             {search ? (
               <button
@@ -290,7 +290,7 @@ export default function ShopPage() {
               aria-label="ক্যাটাগরি ফিল্টার"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              className="shop-compact-select w-full truncate rounded-lg border border-[#d6ddd8] bg-[#fafbf9] px-2 py-1.5 text-xs text-[#172c27] outline-none focus:border-[#06452f] dark:border-[#2a3b34] dark:bg-[#101916] dark:text-[#edf3ef] sm:px-3 sm:py-2 sm:text-sm"
+              className="shop-compact-select w-full truncate rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2 py-1.5 text-xs text-[var(--ink)] outline-none focus:border-[var(--green)] sm:px-3 sm:py-2 sm:text-sm"
             >
               <option value="সব">সব ক্যাটাগরি</option>
               {categories
@@ -305,7 +305,7 @@ export default function ShopPage() {
               aria-label="পণ্য সাজানোর ক্রম"
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as SortOption)}
-              className="shop-compact-select w-full truncate rounded-lg border border-[#d6ddd8] bg-[#fafbf9] px-2 py-1.5 text-xs text-[#172c27] outline-none focus:border-[#06452f] dark:border-[#2a3b34] dark:bg-[#101916] dark:text-[#edf3ef] sm:px-3 sm:py-2 sm:text-sm"
+              className="shop-compact-select w-full truncate rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2 py-1.5 text-xs text-[var(--ink)] outline-none focus:border-[var(--green)] sm:px-3 sm:py-2 sm:text-sm"
             >
               <option value="default">সাজান: ডিফল্ট</option>
               <option value="price_asc">দাম: কম থেকে বেশি</option>
@@ -444,12 +444,12 @@ export default function ShopPage() {
                           {product.categoryName}
                         </span>
                       ) : null}
-                      <h2 className="line-clamp-2 min-h-[2.25rem] text-xs font-semibold leading-snug text-[#172c27] dark:text-[#edf3ef] sm:min-h-[2.5rem] sm:text-sm">
+                      <h2 className="line-clamp-2 min-h-[2.25rem] text-xs font-semibold leading-snug text-[var(--ink)] sm:min-h-[2.5rem] sm:text-sm">
                         {product.name}
                       </h2>
                       <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
                         <p
-                          className="text-base font-extrabold text-[#06452f] dark:text-[#f6df9a] sm:text-lg"
+                          className="sy-card-price text-base font-extrabold text-[var(--green)] dark:text-[#f6df9a] sm:text-lg"
                           style={{ color: "var(--price-color)" }}
                         >
                           ৳{(product.salePrice ?? product.price).toLocaleString("bn-BD")}
