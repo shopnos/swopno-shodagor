@@ -68,7 +68,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
             : Array.isArray(data.items)
               ? data.items
               : [];
-        const others = list.filter((item) => item && item.id !== product.id);
+        const seen = new Set<string>(); const others = list.filter((item) => { if (!item || item.id === product.id) return false; const key = cleanProductText(item.name).trim().toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; });
         const currentCategory = product.categoryName?.trim().toLowerCase() ?? "";
         const stopWords = new Set(["the", "and", "for", "with", "from", "set", "new", "piece"]);
         const nameTokens = new Set(
@@ -423,10 +423,10 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
               const itemImage = (item as Product & { imageUrl?: string }).imageUrl || item.imageUrls?.[0] || firstColor?.imageUrls?.[0] || "/placeholder-product.png";
               const itemHref = `/products/${item.slug || item.id}`;
               return (
-                <article key={item.id} className="sy-product-card group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm">
+                <article key={item.id} className="sy-product-card group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-sm">
                   <Link href={itemHref} className="relative block aspect-square overflow-hidden bg-[var(--bg)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={itemImage} alt={item.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                    <img src={itemImage} alt={cleanProductText(item.name)} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                     {itemDiscount > 0 && (
                       <span className="absolute left-2 top-2 rounded-full bg-[#b42318] px-2 py-0.5 text-xs font-bold text-white">
                         -{itemDiscount.toLocaleString("bn-BD")}%
@@ -434,7 +434,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
                     )}
                   </Link>
                   <div className="flex flex-1 flex-col gap-2 p-3">
-                    <h3 className="line-clamp-2 text-sm font-semibold">{item.name}</h3>
+                    <h3 className="line-clamp-2 text-sm font-semibold">{cleanProductText(item.name)}</h3>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-sm font-bold">৳{itemPrice.toLocaleString("bn-BD")}</span>
                       {itemDiscount > 0 && (
@@ -443,7 +443,7 @@ export function ProductDetailsPage({ product, onProceedToCheckout, onAddToCart }
                     </div>
                     <Link
                       href={itemHref}
-                      className="mt-auto inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold transition hover:bg-[var(--surface-soft,#f1f5f9)]"
+                      className="mt-auto inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold transition hover:bg-[var(--bg)]"
                     >
                       বিস্তারিত দেখুন
                     </Link>
