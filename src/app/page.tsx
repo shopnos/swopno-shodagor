@@ -56,7 +56,7 @@ type FooterContactLink = {
 };
 
 function formatPrice(value: number): string {
-  return `৳${Number(value || 0).toLocaleString("en-US")}`;
+  return `৳${Number(value || 0).toLocaleString("bn-BD")}`;
 }
 
 function decodeHtmlEntities(value: string): string {
@@ -450,7 +450,7 @@ export default async function HomePage() {
           ) : (
             <>
               {settings.mainLogoUrl && <img src={settings.mainLogoUrl} alt={storeName} className="hero-logo" />}
-              <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
+              
               <div className="art-card card-front"><span className="art-spark">✳</span><strong>{storeName}</strong>{settings.tagline && <><span className="art-line" /><small>{settings.tagline}</small></>}</div>
               <span className="floating-dot dot-one">✦</span><span className="floating-dot dot-two">✿</span>
             </>
@@ -561,7 +561,7 @@ export default async function HomePage() {
                       <div className="home-product-noimg">ছবি নেই</div>
                     )}
                     {product.discountPercent > 0 && (
-                      <span className="home-product-badge">-{product.discountPercent}%</span>
+                      <span className="home-product-badge">-{product.discountPercent.toLocaleString("bn-BD")}%</span>
                     )}
                   </Link>
                   <div className="home-product-body">
