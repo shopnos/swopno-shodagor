@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"; import { StoreFooter } from "@/components/storefront/site-chrome";
 
 type SortOption = "default" | "price_asc" | "price_desc" | "newest";
 
@@ -448,7 +448,7 @@ export default function ShopPage() {
               {visible.map((product) => (
                 <article
                   key={product.id}
-                  className="overflow-hidden rounded-xl border border-[#e3e7e2] bg-white shadow-xs transition hover:shadow-md dark:border-[#24342d] dark:bg-[#16211d]"
+                  className="sy-product-card overflow-hidden rounded-xl border border-[#e3e7e2] bg-white shadow-xs transition hover:shadow-md dark:border-[#24342d] dark:bg-[#16211d]"
                 >
                   <Link
                     href={"/products/" + encodeURIComponent(product.slug)}
@@ -542,34 +542,7 @@ export default function ShopPage() {
           </>
         )}
 
-        <footer className="luxury-footer mt-10">
-          <div className="luxury-footer-grid">
-            <div className="luxury-footer-brand">
-              <p className="text-lg font-bold text-[#f6df9a]">Siyabah Yasmin</p>
-              <p className="luxury-footer-desc">
-                ক্যাশ অন ডেলিভারি · দ্রুত হোম ডেলিভারি · ৩ দিনে সহজ রিটার্ন।
-              </p>
-            </div>
-            <div className="luxury-footer-col">
-              <h3 className="luxury-footer-title">প্রয়োজনীয় লিংক</h3>
-              <nav className="luxury-footer-links" aria-label="তথ্য ও নীতিমালা">
-                <Link href="/">হোম</Link>
-                <Link href="/cart">শপিং কার্ট</Link>
-                <Link href="/order-tracking">অর্ডার ট্র্যাক</Link>
-                <Link href="/account">অ্যাকাউন্ট</Link>
-                <Link href="/about">আমাদের সম্পর্কে</Link>
-                <Link href="/contact">যোগাযোগ</Link>
-                <Link href="/return-policy">রিটার্ন নীতি</Link>
-                <Link href="/privacy-policy">প্রাইভেসি পলিসি</Link>
-                <Link href="/terms">শর্তাবলি</Link>
-              </nav>
-            </div>
-          </div>
-          <div className="luxury-footer-bottom">
-            <span>© {new Date().getFullYear()} সিয়াবাহ ইয়াসমিন (Siyabah Yasmin)</span>
-            <span>ঢাকা, বাংলাদেশ</span>
-          </div>
-        </footer>
+        <StoreFooter />
       </div>
     </main>
   );
