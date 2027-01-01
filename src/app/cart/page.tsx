@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { readCart, removeCartItem, updateCartQuantity, type CartItem } from "@/lib/storefront/cart";
+import { StoreHeader, StoreFooter } from "@/components/storefront/site-chrome";
 
 function decodeHtmlEntities(value: string): string {
   return value
@@ -26,7 +27,7 @@ export default function CartPage() {
     };
   }, []);
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  return <main className="min-h-screen bg-[#f7f5ef] dark:bg-[#0e1714] px-4 py-8 text-[#172c27] dark:text-[#f3f7f4]">
+  return <><StoreHeader /><main className="min-h-screen bg-[#f7f5ef] dark:bg-[#0e1714] px-4 py-8 text-[#172c27] dark:text-[#f3f7f4]">
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-2"><Link href="/shop" className="text-sm font-semibold text-[#0b6844]">← শপে ফিরে যান</Link><Link href="/order-tracking" className="text-xs font-semibold text-[#617169] dark:text-[#b4c4bc] hover:underline">অর্ডার ট্র্যাক</Link></div>
       <h1 className="mt-4 text-2xl font-bold text-[#172c27] dark:text-[#f3f7f4]">আপনার শপিং কার্ট</h1>
@@ -57,5 +58,5 @@ export default function CartPage() {
         </section>
       </>}
     </div>
-  </main>;
+  </main><StoreFooter /></>;
 }
