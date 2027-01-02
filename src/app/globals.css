@@ -1953,3 +1953,10 @@ html[data-theme="dark"] .eyebrow {
     z-index: 2;
   }
 }
+
+html[data-theme="dark"] .mobile-sticky-order-bar button,
+html[data-theme="dark"] .mobile-sticky-order-bar .cta-order-now {
+  background: linear-gradient(135deg, #f6df9a 0%, #d9ad45 100%) !important;
+  color: #06452f !important;
+  border-color: #b78b2f !important;
+}
