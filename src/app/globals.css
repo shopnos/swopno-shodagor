@@ -1895,3 +1895,61 @@ html[data-theme="dark"] .site-header-luxury {
     font-size: 0.68rem !important;
   }
 }
+
+/* 1. Lift floating WhatsApp/contact bubble above mobile sticky cart & order bars */
+@media (max-width: 768px) {
+  a[href*="wa.me"],
+  a[aria-label*="WhatsApp"],
+  a[aria-label="Messenger-এ মেসেজ দিন"],
+  a[aria-label="কল করুন"],
+  a[aria-label="IMO-তে যোগাযোগ করুন"],
+  a.fixed.bottom-5.right-5.z-50 {
+    bottom: 92px !important;
+  }
+}
+
+/* 2. Dark mode category filter pills on /shop */
+html[data-theme="dark"] .category-chip,
+html[data-theme="dark"] .filter-pill,
+html[data-theme="dark"] a.rounded-full.bg-white,
+html[data-theme="dark"] button.rounded-full.bg-white,
+html[data-theme="dark"] .rounded-full.border.bg-white {
+  background-color: #162a22 !important;
+  color: #e5efe9 !important;
+  border-color: #2a4a3d !important;
+}
+html[data-theme="dark"] .category-chip.active,
+html[data-theme="dark"] .category-chip[aria-current="page"],
+html[data-theme="dark"] .category-chip[aria-pressed="true"],
+html[data-theme="dark"] .filter-pill.active,
+html[data-theme="dark"] a.rounded-full[class*="bg-[#0b6844]"],
+html[data-theme="dark"] a.rounded-full[class*="bg-[var(--green"],
+html[data-theme="dark"] button.rounded-full[aria-pressed="true"] {
+  background-color: #0b6844 !important;
+  color: #f6df9a !important;
+  border-color: #0b6844 !important;
+}
+
+/* 3. Hero eyebrow contrast in dark mode & prevent decorative overlap on mobile */
+html[data-theme="dark"] .hero-eyebrow,
+html[data-theme="dark"] .eyebrow {
+  color: #f6df9a !important;
+}
+@media (max-width: 768px) {
+  .hero::before,
+  .hero::after,
+  .hero-copy::before,
+  .hero-copy::after,
+  .hero-flower,
+  .hero-ornament,
+  .hero-petal {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  .hero-copy,
+  .hero-eyebrow,
+  .eyebrow {
+    position: relative;
+    z-index: 2;
+  }
+}
